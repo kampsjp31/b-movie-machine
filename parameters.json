@@ -1,140 +1,194 @@
 [
   {
     "id": "play",
+    "initialValue": 0,
     "min": 0,
-    "max": 1,
-    "initialValue": 0
+    "max": 1
   },
   {
     "id": "scene",
+    "initialValue": 0,
     "min": 0,
-    "max": 7,
-    "initialValue": 0
+    "max": 7
   },
   {
     "id": "tension",
+    "initialValue": 0.65,
     "min": 0,
-    "max": 1,
-    "initialValue": 0.65
+    "max": 1
   },
   {
     "id": "danger",
+    "initialValue": 0.4,
     "min": 0,
-    "max": 1,
-    "initialValue": 0.4
+    "max": 1
   },
   {
     "id": "cheese",
+    "initialValue": 0.2,
     "min": 0,
-    "max": 1,
-    "initialValue": 0.2
+    "max": 1
   },
   {
     "id": "complexity",
+    "initialValue": 0.35,
     "min": 0,
-    "max": 1,
-    "initialValue": 0.35
+    "max": 1
   },
   {
     "id": "darkness",
+    "initialValue": 0.55,
     "min": 0,
-    "max": 1,
-    "initialValue": 0.55
+    "max": 1
   },
   {
     "id": "era",
+    "initialValue": 1984,
     "min": 1978,
-    "max": 1990,
-    "initialValue": 1984
+    "max": 1990
   },
   {
     "id": "seed",
+    "initialValue": 84,
     "min": 1,
-    "max": 9999,
-    "initialValue": 84
+    "max": 9999
   },
   {
     "id": "volume",
+    "initialValue": 0.65,
     "min": 0,
-    "max": 1,
-    "initialValue": 0.65
+    "max": 1
   },
   {
     "id": "development",
+    "initialValue": 0.78,
     "min": 0,
-    "max": 1,
-    "initialValue": 0.78
+    "max": 1
   },
   {
     "id": "harmony",
+    "initialValue": 0.62,
     "min": 0,
-    "max": 1,
-    "initialValue": 0.62
+    "max": 1
   },
   {
     "id": "scale",
+    "initialValue": 0.7,
     "min": 0,
-    "max": 1,
-    "initialValue": 0.7
+    "max": 1
   },
   {
     "id": "rhythm",
+    "initialValue": 0.45,
     "min": 0,
-    "max": 1,
-    "initialValue": 0.45
+    "max": 1
   },
   {
     "id": "dynamics",
+    "initialValue": 0.8,
     "min": 0,
-    "max": 1,
-    "initialValue": 0.8
+    "max": 1
   },
   {
     "id": "theme",
+    "initialValue": 0.65,
     "min": 0,
-    "max": 1,
-    "initialValue": 0.65
+    "max": 1
   },
   {
     "id": "space",
+    "initialValue": 0.72,
     "min": 0,
-    "max": 1,
-    "initialValue": 0.72
+    "max": 1
   },
   {
     "id": "mixbass",
+    "initialValue": 0.8,
     "min": 0,
-    "max": 1,
-    "initialValue": 0.8
+    "max": 1
   },
   {
     "id": "mixarp",
+    "initialValue": 0.75,
     "min": 0,
-    "max": 1,
-    "initialValue": 0.75
+    "max": 1
   },
   {
     "id": "mixlead",
+    "initialValue": 0.8,
     "min": 0,
-    "max": 1,
-    "initialValue": 0.8
+    "max": 1
   },
   {
     "id": "mixpad",
+    "initialValue": 0.85,
     "min": 0,
-    "max": 1,
-    "initialValue": 0.85
+    "max": 1
   },
   {
     "id": "mixdrums",
+    "initialValue": 0.75,
     "min": 0,
-    "max": 1,
-    "initialValue": 0.75
+    "max": 1
   },
   {
     "id": "mixfx",
+    "initialValue": 0.75,
     "min": 0,
-    "max": 1,
-    "initialValue": 0.75
+    "max": 1
+  },
+  {
+    "id": "tonality",
+    "initialValue": 0.75,
+    "min": 0,
+    "max": 1
+  },
+  {
+    "id": "movement",
+    "initialValue": 0.5,
+    "min": 0,
+    "max": 1
+  },
+  {
+    "id": "organization",
+    "initialValue": 0.65,
+    "min": 0,
+    "max": 1
+  },
+  {
+    "id": "melody",
+    "initialValue": 0.7,
+    "min": 0,
+    "max": 1
+  },
+  {
+    "id": "repetition",
+    "initialValue": 0.4,
+    "min": 0,
+    "max": 1
+  },
+  {
+    "id": "orchestration",
+    "initialValue": 0.7,
+    "min": 0,
+    "max": 1
+  },
+  {
+    "id": "synthetic",
+    "initialValue": 0.65,
+    "min": 0,
+    "max": 1
+  },
+  {
+    "id": "experimental",
+    "initialValue": 0.3,
+    "min": 0,
+    "max": 1
+  },
+  {
+    "id": "production",
+    "initialValue": 0.5,
+    "min": 0,
+    "max": 1
   }
 ]
