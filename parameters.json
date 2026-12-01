@@ -1,0 +1,140 @@
+[
+  {
+    "id": "play",
+    "min": 0,
+    "max": 1,
+    "initialValue": 0
+  },
+  {
+    "id": "scene",
+    "min": 0,
+    "max": 7,
+    "initialValue": 0
+  },
+  {
+    "id": "tension",
+    "min": 0,
+    "max": 1,
+    "initialValue": 0.65
+  },
+  {
+    "id": "danger",
+    "min": 0,
+    "max": 1,
+    "initialValue": 0.4
+  },
+  {
+    "id": "cheese",
+    "min": 0,
+    "max": 1,
+    "initialValue": 0.2
+  },
+  {
+    "id": "complexity",
+    "min": 0,
+    "max": 1,
+    "initialValue": 0.35
+  },
+  {
+    "id": "darkness",
+    "min": 0,
+    "max": 1,
+    "initialValue": 0.55
+  },
+  {
+    "id": "era",
+    "min": 1978,
+    "max": 1990,
+    "initialValue": 1984
+  },
+  {
+    "id": "seed",
+    "min": 1,
+    "max": 9999,
+    "initialValue": 84
+  },
+  {
+    "id": "volume",
+    "min": 0,
+    "max": 1,
+    "initialValue": 0.65
+  },
+  {
+    "id": "development",
+    "min": 0,
+    "max": 1,
+    "initialValue": 0.78
+  },
+  {
+    "id": "harmony",
+    "min": 0,
+    "max": 1,
+    "initialValue": 0.62
+  },
+  {
+    "id": "scale",
+    "min": 0,
+    "max": 1,
+    "initialValue": 0.7
+  },
+  {
+    "id": "rhythm",
+    "min": 0,
+    "max": 1,
+    "initialValue": 0.45
+  },
+  {
+    "id": "dynamics",
+    "min": 0,
+    "max": 1,
+    "initialValue": 0.8
+  },
+  {
+    "id": "theme",
+    "min": 0,
+    "max": 1,
+    "initialValue": 0.65
+  },
+  {
+    "id": "space",
+    "min": 0,
+    "max": 1,
+    "initialValue": 0.72
+  },
+  {
+    "id": "mixbass",
+    "min": 0,
+    "max": 1,
+    "initialValue": 0.8
+  },
+  {
+    "id": "mixarp",
+    "min": 0,
+    "max": 1,
+    "initialValue": 0.75
+  },
+  {
+    "id": "mixlead",
+    "min": 0,
+    "max": 1,
+    "initialValue": 0.8
+  },
+  {
+    "id": "mixpad",
+    "min": 0,
+    "max": 1,
+    "initialValue": 0.85
+  },
+  {
+    "id": "mixdrums",
+    "min": 0,
+    "max": 1,
+    "initialValue": 0.75
+  },
+  {
+    "id": "mixfx",
+    "min": 0,
+    "max": 1,
+    "initialValue": 0.75
+  }
+]
