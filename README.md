@@ -1,3 +1,6 @@
+# v0.6 — Score languages & harmonic rhythm
+Open B-Movie Machine v0.6.maxpat and export after testing. Eight independent score styles, eight harmonic families, five seed-derived harmonic pace classes, and a sixteenth-note harmonic clock. Movement ranges from 128 ticks to 2 ticks per chord at extremes. Danger changes event density, articulation, accents and fills as well as modest tempo variation. Tension changes dissonance and textures, Darkness has a wider filter range, Complexity adds counterpoint and rhythmic events, and Cheesiness favors triadic hooks. Four arrangement sections and additional synthesized models including a feedback plucked-string approximation. Website indicates seed-derived style, harmonic grammar and pace; actual chords and timing vary with controls and scene. All 32 parameters preserved; v0.5 remains deployed until new export. Simulated 88 seed/scene combinations with approximate DSP; native RNBO compilation and listening still required.
+
 # B-Movie Machine — v0.5: Ensemble & Groove
 
 Download the project ZIP and open **B-Movie Machine v0.5.maxpat**. Test in Max, then export `patch.export.json`. The existing v0.4 compiled engine stays playable until that new export is installed.
