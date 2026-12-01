@@ -1,0 +1,402 @@
+// B-Movie Machine v0.3 | autonomous stereo score engine
+// Inputs: play, scene, tension, danger, cheese, complexity, darkness,
+// era (1978-1990), seed, volume. All except scene/era/seed are 0..1.
+@state cueBar = -1;
+@state phrase = 0;
+@state arc = 0.25;
+@state gateBass = 0;
+@state gateArp = 0;
+@state gateLead = 0;
+@state gatePad = 0;
+@state gateDrum = 0;
+@state gateFx = 0;
+@state pad4Hz = 196;
+@state pad4Smooth = 196;
+@state pad1Smooth = 110;
+@state pad2Smooth = 130;
+@state pad3Smooth = 164;
+@state counterHz = 330;
+@state counterEnv = 0;
+@state counterOsc = new phasor();
+@state extraPadL = new phasor();
+@state extraPadR = new phasor();
+@state subOsc = new phasor();
+@state brassOsc = new phasor();
+@state bellOsc = new phasor();
+@state swell = 0;
+@state breath = 0;
+@state smoothLead = 440;
+@state smoothBass = 55;
+@state drumGate = 0;
+@state delayL = new delay();
+@state delayR = new delay();
+@state hallA = new delay();
+@state hallB = new delay();
+@state hallC = new delay();
+@state hallD = new delay();
+@state chorusL = new delay();
+@state chorusR = new delay();
+@state gateDelay = new delay();
+@state echoL = 0;
+@state echoR = 0;
+@state rvA = 0;
+@state rvB = 0;
+@state rvC = 0;
+@state rvD = 0;
+@state clock = 1;
+@state tick = -1;
+@state bar = -1;
+@state sceneNow = 0;
+@state seedNow = 84;
+@state meter = 16;
+@state beatTempo = 100;
+@state running = 0;
+@state fade = 0;
+@state bassHz = 55;
+@state arpHz = 220;
+@state leadHz = 440;
+@state pad1Hz = 110;
+@state pad2Hz = 130.81;
+@state pad3Hz = 164.81;
+@state root = 45;
+@state chordRoot = 45;
+@state third = 3;
+@state bassEnv = 0;
+@state arpEnv = 0;
+@state leadEnv = 0;
+@state kickEnv = 0;
+@state snareEnv = 0;
+@state hatEnv = 0;
+@state tomEnv = 0;
+@state hitEnv = 0;
+@state padEnv = 0;
+@state bassFilter = 0;
+@state arpFilter = 0;
+@state padFilter = 0;
+@state oldNoise = 0;
+@state noiseLow = 0;
+@state prevLead = 0;
+@state prevPad = 0;
+@state pBass = new phasor();
+@state pArp = new phasor();
+@state pLead = new phasor();
+@state pLead2 = new phasor();
+@state p1 = new phasor();
+@state p2 = new phasor();
+@state p3 = new phasor();
+@state p4 = new phasor();
+@state p5 = new phasor();
+@state p6 = new phasor();
+@state kickOsc = new phasor();
+@state snareOsc = new phasor();
+@state tomOsc = new phasor();
+@state hitOsc = new phasor();
+@state hitOsc2 = new phasor();
+@state lfo = new phasor();
+@state hiss = new noise();
+
+function bmm_limit(x, lo, hi) { return min(hi,max(lo,x)); }
+function bmm_frac(x) { return x-floor(x); }
+function bmm_hash(x) { return bmm_frac(sin(x*12.9898+78.233)*43758.5453); }
+function bmm_hz(n) { return 440*pow(2,(n-69)/12); }
+function bmm_wave(p, color) {
+    let s = sin(p*6.28318530718);
+    let a = s + color*(0.45*sin(p*12.56637061436)+0.24*sin(p*18.84955592154)+0.12*sin(p*25.13274122872));
+    return a*0.66;
+}
+function bmm_motif(i, seed) {
+    let q = floor(bmm_hash(seed*7+i*13)*7);
+    let nn = 0;
+    if (q == 1) nn = 2;
+    if (q == 2) nn = 3;
+    if (q == 3) nn = 5;
+    if (q == 4) nn = 7;
+    if (q == 5) nn = 8;
+    if (q == 6) nn = 10;
+    if (i == 0 || i == 7) nn = 0;
+    if (i == 3) nn = 7;
+    if (i == 4) nn = 12;
+    return nn;
+}
+function bmm_mod(x,y) { return x-floor(x/y)*y; }
+function bmm_voice(nn,last) {
+    let x = nn;
+    if (x-last > 6) x = x-12;
+    if (x-last < -6) x = x+12;
+    return bmm_limit(x,45,84);
+}
+function bmm_harm(k,sc,ad) {
+    let sh = 0;
+    if (sc == 1 || sc == 4) {
+        if (k == 1) sh=3;
+        if (k == 2) sh=5;
+        if (k == 3) sh=8;
+        if (k == 4) sh=10;
+        if (k == 5) sh=1;
+        if (k == 6) sh=6;
+        if (k == 7) sh=7;
+    } else if (sc == 2 || sc == 6) {
+        if (k == 1) sh=1;
+        if (k == 2) sh=6;
+        if (k == 3) sh=3;
+        if (k == 4) sh=9;
+        if (k == 5) sh=4;
+        if (k == 6) sh=8;
+        if (k == 7) sh=11;
+    } else {
+        if (k == 1) sh=8;
+        if (k == 2) sh=3;
+        if (k == 3) sh=5;
+        if (k == 4) sh=10;
+        if (k == 5) sh=4;
+        if (k == 6) sh=9;
+        if (k == 7) sh=7;
+    }
+    if (ad < 0.35 && (sh == 1 || sh == 4 || sh == 6 || sh == 9 || sh == 11)) sh=5;
+    return sh;
+}
+
+let sr = samplerate();
+let play = in1 > 0.5;
+let requested = floor(bmm_limit(in2,0,7)+0.5);
+let tension = bmm_limit(in3,0,1);
+let danger = bmm_limit(in4,0,1);
+let cheese = bmm_limit(in5,0,1);
+let complexity = bmm_limit(in6,0,1);
+let darkness = bmm_limit(in7,0,1);
+let era = bmm_limit((in8-1978)/12,0,1);
+let seed = floor(bmm_limit(in9,1,9999));
+let vol = bmm_limit(in10,0,1);
+let development = bmm_limit(in11,0,1);
+let harmony = bmm_limit(in12,0,1);
+let scale = bmm_limit(in13,0,1);
+let rhythm = bmm_limit(in14,0,1);
+let dynamics = bmm_limit(in15,0,1);
+let theme = bmm_limit(in16,0,1);
+let space = bmm_limit(in17,0,1);
+let mixbass = bmm_limit(in18,0,1);
+let mixarp = bmm_limit(in19,0,1);
+let mixlead = bmm_limit(in20,0,1);
+let mixpad = bmm_limit(in21,0,1);
+let mixdrums = bmm_limit(in22,0,1);
+let mixfx = bmm_limit(in23,0,1);
+let d = 1/sr;
+
+// Composer: persistent themes, scene-local form, slowly evolving harmony.
+if (play && running == 0) {
+    clock=1; tick=-1; bar=-1; cueBar=-1; meter=16;
+    sceneNow=requested; seedNow=seed; running=1;
+    bassEnv=0; arpEnv=0; leadEnv=0; counterEnv=0;
+    kickEnv=0; snareEnv=0; hatEnv=0; tomEnv=0; hitEnv=0;
+}
+if (!play) running=0;
+if (play) {
+    clock=clock+beatTempo*4*d/60;
+    if (clock >= 1) {
+        clock=clock-1; tick=tick+1;
+        if (tick >= meter || tick == 0) {
+            tick=0; bar=bar+1; cueBar=cueBar+1;
+            if (sceneNow != requested || seedNow != seed) {
+                cueBar=0; sceneNow=requested; seedNow=seed;
+            }
+            phrase=floor(cueBar/8);
+            let form=bmm_mod(cueBar,32);
+            let chapter=floor(cueBar/32);
+            let peak=0.2;
+            if (form < 6) peak=0.15+form*0.065;
+            else if (form < 16) peak=0.42+(form-6)*0.035;
+            else if (form < 22) peak=0.77+(form-16)*0.038;
+            else if (form < 26) peak=0.92-(form-22)*0.19;
+            else peak=0.22+(form-26)*0.075;
+            arc=0.45+(peak-0.45)*development;
+            let choice=bmm_hash(seedNow*9+phrase*47+sceneNow*17);
+            let action=sceneNow==1 || sceneNow==4 || sceneNow==7;
+            gateBass=bmm_limit((arc+0.14)*1.3,0,1);
+            gateArp=bmm_limit((arc-0.16)*1.6,0,1);
+            gateLead=bmm_limit((arc-0.1)*1.6,0,1);
+            gatePad=0.85;
+            gateDrum=bmm_limit((arc-0.26)*1.8,0,1);
+            gateFx=bmm_limit(arc*1.2,0,1);
+            if (action) { gateBass=max(0.32,gateBass); gateDrum=max(0.2,gateDrum); }
+            if (sceneNow==2 || sceneNow==6) {
+                gateBass=gateBass*0.55; gateArp=gateArp*0.42;
+                gateLead=gateLead*0.5; gateDrum=gateDrum*0.28;
+            }
+            if (sceneNow==3) { gateArp=gateArp*0.42; gateDrum=gateDrum*0.16; gateLead=max(0.35,gateLead); }
+            if (development>0.45) {
+                if (form<3 || (form>=23 && form<26)) { gateDrum=0; gateArp=0; gateLead=gateLead*0.2; }
+                if (choice<0.22 && form<17) gateLead=0;
+                if (choice>0.76 && form<16) gateBass=0;
+                if (choice>0.44 && choice<0.56) gatePad=0.22;
+            }
+            root=43+floor(bmm_hash(seedNow*1.31)*10);
+            if (chapter>0 && harmony>0.45) {
+                let modChoice=floor(bmm_hash(seedNow+chapter*71)*4);
+                if (modChoice==1) root=root+3;
+                if (modChoice==2) root=root+5;
+                if (modChoice==3) root=root-2;
+            }
+            meter=16;
+            if (complexity>0.65 && (sceneNow==4 || sceneNow==1 || sceneNow==6) && bmm_mod(cueBar,4)==2) meter=14;
+            if (complexity>0.87 && sceneNow==4 && bmm_mod(cueBar,4)==3) meter=20;
+            let hold=2;
+            if (sceneNow==2 || sceneNow==6) hold=4;
+            if (sceneNow==3) hold=2;
+            if (action && arc>0.64) hold=1;
+            if (form==0 || bmm_mod(cueBar,hold)==0 || bmm_mod(cueBar,8)==7) {
+                let k=floor(bmm_hash(seedNow*3+floor(cueBar/hold)*19+sceneNow*89)*8);
+                if (bmm_mod(cueBar,8)==0) k=0;
+                if (bmm_mod(cueBar,8)==7) k=7;
+                if (form==31) k=0;
+                let shift=bmm_harm(k,sceneNow,harmony);
+                chordRoot=root+shift;
+                third=3;
+                if (shift==3 || shift==8 || shift==10 || shift==7 || sceneNow==7 || sceneNow==5) third=4;
+                let fifth=7; let extension=10;
+                if (sceneNow==3 || sceneNow==5 || sceneNow==7) extension=14;
+                if (sceneNow==2 && harmony>0.45) { third=5; fifth=6; extension=13; }
+                if (sceneNow==6 && tension>0.55) { third=5; extension=13; }
+                if (sceneNow==7 && harmony>0.5 && k==0) extension=18;
+                if (harmony<0.3) extension=12;
+                let voicing=chordRoot+12;
+                if (voicing>65) voicing=voicing-12;
+                pad1Hz=bmm_hz(voicing); pad2Hz=bmm_hz(voicing+third);
+                pad3Hz=bmm_hz(voicing+fifth); pad4Hz=bmm_hz(voicing+extension);
+            }
+            if (form==16 || form==22 || (action && bmm_mod(cueBar,8)==0)) hitEnv=0.7+0.3*danger;
+        }
+        let r=bmm_hash(seedNow*17+bar*31+tick*7);
+        let rr=bmm_hash(seedNow*33+bar*13+tick*41);
+        let six=bmm_mod(tick,4); let eighth=bmm_mod(tick,2);
+        let action=sceneNow==1 || sceneNow==4 || sceneNow==7;
+        let ambient=sceneNow==2 || sceneNow==6;
+        let localBar=bmm_mod(cueBar,4);
+        let pulse=bmm_limit(rhythm*0.75+danger*0.25,0,1);
+        let bassNote=chordRoot;
+        if (ambient || (sceneNow==1 && localBar<2)) bassNote=root;
+        if (six==2 && r<complexity*0.45) bassNote=bassNote+7;
+        if (six==3 && rr<complexity*0.35) bassNote=bassNote+12;
+        let bassTrig=tick==0 || (action && eighth==0 && (six==0 || r<pulse)) || (!ambient && tick==8);
+        if (bassTrig && gateBass>0.05) { bassHz=bmm_hz(bassNote-12); bassEnv=(0.55+0.4*r)*gateBass; }
+        let arpi=bmm_mod(tick+localBar,6);
+        let arpn=chordRoot+24;
+        if (arpi==1) arpn=arpn+third;
+        if (arpi==2) arpn=arpn+7;
+        if (arpi==3) arpn=arpn+12;
+        if (arpi==4) arpn=arpn+7;
+        if (arpi==5) arpn=arpn+third;
+        if (r<gateArp*(0.2+0.8*pulse) && (eighth==0 || action)) { arpHz=bmm_hz(arpn); arpEnv=0.45+0.5*rr; }
+        let mi=bmm_mod(localBar*2+floor(tick/8),8);
+        if (action) mi=bmm_mod(localBar*4+floor(tick/4),8);
+        let variation=bmm_mod(phrase,6);
+        if (variation==2) mi=7-mi;
+        let m=bmm_motif(mi,seedNow);
+        if (variation==3) m=12-m;
+        if (variation==4) m=bmm_motif(mi,seedNow+137);
+        if (variation==5 && harmony>0.5) m=m+2;
+        if (ambient && harmony>0.5 && rr<0.3) m=m+1;
+        let leadTrig=tick==0 || tick==8;
+        if (action) leadTrig=six==0 || (tick==10 && rr<complexity);
+        if (ambient) leadTrig=tick==0 && localBar==1 || tick==11 && localBar==3;
+        if (sceneNow==3) leadTrig=tick==0 || tick==11;
+        if (leadTrig && r<gateLead*theme+0.05 && gateLead>0.05) {
+            leadHz=bmm_hz(root+24+m); leadEnv=0.55+0.45*rr;
+        }
+        if ((tick==6 || tick==14) && rr<gateLead*theme*complexity && phrase>0) {
+            counterHz=bmm_hz(chordRoot+19+bmm_motif(7-mi,seedNow+137)); counterEnv=0.6;
+        }
+        if (gateDrum>0.05) {
+            if (tick==0 || (action && (tick==7 || tick==10 || tick==12) && r<pulse) || (six==0 && rr<gateDrum*pulse*0.6)) kickEnv=(0.7+0.25*r)*gateDrum;
+            if ((tick==4 || tick==12 || (meter==14 && tick==10)) && rr<gateDrum*(0.6+0.4*pulse)) { snareEnv=0.85; drumGate=1; }
+            if ((eighth==0 || complexity>0.7) && r<gateDrum*pulse) hatEnv=0.35+0.4*rr;
+            if (tick>=meter-4 && (localBar==3 || arc>0.85) && rr<gateDrum) tomEnv=0.65+0.25*r;
+        }
+    }
+}
+
+// Scene-dependent orchestration and tempo. All scenes share the seed-derived theme.
+let bpm = 100; let bm = 0.8; let am = 0.65; let lm = 0.75; let pm = 0.8; let dm = 0.6;
+if (sceneNow == 1) { bpm=132; bm=1; am=1; lm=0.65; pm=0.42; dm=1; }
+if (sceneNow == 2) { bpm=68; bm=0.52; am=0.45; lm=0.4; pm=1; dm=0.15; }
+if (sceneNow == 3) { bpm=74; bm=0.32; am=0.25; lm=1; pm=1; dm=0.12; }
+if (sceneNow == 4) { bpm=144; bm=1; am=0.85; lm=1; pm=0.7; dm=1; }
+if (sceneNow == 5) { bpm=112; bm=0.8; am=0.62; lm=1; pm=0.85; dm=0.7; }
+if (sceneNow == 6) { bpm=82; bm=0.75; am=0.8; lm=0.35; pm=0.9; dm=0.28; }
+if (sceneNow == 7) { bpm=116; bm=0.9; am=0.8; lm=0.85; pm=0.75; dm=0.85; }
+let desiredTempo=bpm*(0.82+0.36*danger)*(0.95+arc*0.1);
+beatTempo=beatTempo+(desiredTempo-beatTempo)*min(1,d*2);
+let expressive=1+(arc-0.5)*dynamics*0.8;
+let amb=0;
+if (sceneNow==2 || sceneNow==6) amb=1;
+smoothLead=smoothLead+(leadHz-smoothLead)*min(1,d*(35+danger*50));
+smoothBass=smoothBass+(bassHz-smoothBass)*min(1,d*65);
+pad1Smooth=pad1Smooth+(pad1Hz-pad1Smooth)*min(1,d*18);
+pad2Smooth=pad2Smooth+(pad2Hz-pad2Smooth)*min(1,d*18);
+pad3Smooth=pad3Smooth+(pad3Hz-pad3Smooth)*min(1,d*18);
+pad4Smooth=pad4Smooth+(pad4Hz-pad4Smooth)*min(1,d*18);
+swell=swell+(gateFx-swell)*min(1,d*0.8);
+breath=breath+(gatePad-breath)*min(1,d*1.4);
+let wobble = sin(lfo.next(0.23+era*0.21)*6.28318530718);
+let n = hiss.next();
+let highNoise = (n-oldNoise)*0.5; oldNoise = n;
+noiseLow = noiseLow+(n-noiseLow)*min(1,3600*d*6.2831853);
+let bass = bmm_wave(pBass.next(smoothBass),0.65+era*0.3);
+bass=bass*0.78+0.22*sin(subOsc.next(smoothBass*0.5)*6.2831853);
+let arpPhase=pArp.next(arpHz);
+let arp=0.7*bmm_wave(arpPhase,0.3+era*0.5)+0.3*sin(arpPhase*6.2831853+era*sin(arpPhase*17.2));
+let leadA = pLead.next(smoothLead*(1+wobble*0.003));
+let leadB = pLead2.next(smoothLead*1.005);
+let lead = 0.66*bmm_wave(leadA,0.65+cheese*0.3)+0.34*sin(leadB*6.2831853+era*1.7*sin(leadA*12.5663706));
+let padL=(bmm_wave(p1.next(pad1Smooth*(1+wobble*0.0015)),0.5)+bmm_wave(p2.next(pad2Smooth),0.38)+bmm_wave(p3.next(pad3Smooth),0.4)+0.7*bmm_wave(extraPadL.next(pad4Smooth),0.22))/3.7;
+let padR=(bmm_wave(p4.next(pad1Smooth*1.003),0.5)+bmm_wave(p5.next(pad2Smooth*0.997),0.38)+bmm_wave(p6.next(pad3Smooth*1.006),0.4)+0.7*bmm_wave(extraPadR.next(pad4Smooth*0.999),0.22))/3.7;
+let brassPhase=brassOsc.next(pad1Smooth*0.5);
+let brass=bmm_wave(brassPhase,0.9)*swell*swell;
+let bellPhase=bellOsc.next(counterHz);
+let counter=sin(counterOsc.next(counterHz)*6.2831853+1.8*sin(bellPhase*13.7))*counterEnv;
+bassFilter = bassFilter+(bass-bassFilter)*min(1,(140+1800*(1-darkness)+900*bassEnv)*d*6.2831853);
+arpFilter = arpFilter+(arp-arpFilter)*min(1,(400+4200*(1-darkness))*d*6.2831853);
+padFilter = padFilter+((padL+padR)*0.5-padFilter)*min(1,(180+1500*(1-darkness))*d*6.2831853);
+let kick = sin(kickOsc.next(42+105*kickEnv*kickEnv)*6.28318530718)*kickEnv*kickEnv;
+let snare = (noiseLow*0.66+sin(snareOsc.next(165+65*snareEnv)*6.28318530718)*0.34)*snareEnv;
+let hat = highNoise*hatEnv;
+let tom = sin(tomOsc.next(75+150*tomEnv)*6.28318530718)*tomEnv;
+let impact = (sin(hitOsc.next(chordRoot*3)*6.28318530718)+0.45*sin(hitOsc2.next(chordRoot*4.25)*6.28318530718))*hitEnv*hitEnv;
+let leadSig=lead*leadEnv*lm*0.14*mixlead*theme;
+let bassSig=bassFilter*bassEnv*bm*0.3*mixbass;
+let arpSig=arpFilter*arpEnv*am*(0.075+complexity*0.07)*mixarp;
+let drumSig=dm*(kick*0.29+snare*0.17+hat*0.06+tom*0.23)*mixdrums;
+let gatedSnare=gateDelay.next(snare*dm*mixdrums,sr*0.065)*drumGate*cheese*0.11;
+let drone=(padFilter*0.65+noiseLow*0.035)*pm*padEnv*darkness*(0.08+amb*0.16)*mixpad;
+let pads=pm*padEnv*breath*(0.19+scale*0.09)*mixpad;
+let fx=(impact*0.22+brass*scale*0.09)*mixfx*gateFx;
+let csig=counter*theme*mixlead*0.08;
+let chL=chorusL.next(padL*pads,sr*(0.016+wobble*0.003));
+let chR=chorusR.next(padR*pads,sr*(0.021-wobble*0.003));
+let dryL=(bassSig+leadSig+arpSig*0.8+drumSig+gatedSnare+padL*pads+chR*0.35+drone+fx+csig*0.5)*expressive;
+let dryR=(bassSig+leadSig*0.94+arpSig+drumSig+gatedSnare+padR*pads+chL*0.35+drone+fx*0.85+csig)*expressive;
+// Cross-feedback tape echoes and four decorrelated hall taps.
+echoL=delayL.next((leadSig+arpSig*0.6+csig+echoR*0.29)*fade,sr*(0.29+wobble*0.002));
+echoR=delayR.next((leadSig*0.8+csig+echoL*0.31)*fade,sr*(0.43-wobble*0.003));
+rvA=hallA.next((dryL*0.34+rvB*0.52+rvD*0.13)*fade,sr*0.071);
+rvB=hallB.next((dryR*0.34+rvA*0.48-rvC*0.14)*fade,sr*0.113);
+rvC=hallC.next((dryL*0.25+rvD*0.52-rvA*0.12)*fade,sr*0.163);
+rvD=hallD.next((dryR*0.25+rvC*0.48+rvB*0.13)*fade,sr*0.197);
+let left=dryL+space*(echoL*0.6+(rvA+rvC)*0.62);
+let right=dryR+space*(echoR*0.6+(rvB+rvD)*0.62);
+counterEnv=counterEnv*max(0,1-d*2.4);
+drumGate=drumGate*max(0,1-d*4);
+// Exponential envelopes and fade; bounded soft clip for safe headroom.
+bassEnv = bassEnv*max(0,1-d*(2.2+8*tension));
+arpEnv = arpEnv*max(0,1-d*(4+13*tension));
+leadEnv = leadEnv*max(0,1-d*(0.65+3.5*danger));
+kickEnv = kickEnv*max(0,1-d*12);
+snareEnv = snareEnv*max(0,1-d*(9-4*cheese));
+hatEnv = hatEnv*max(0,1-d*32);
+tomEnv = tomEnv*max(0,1-d*7);
+hitEnv = hitEnv*max(0,1-d*3);
+let target = 0;
+if (play) target = 1;
+padEnv = padEnv+(target-padEnv)*min(1,d*2);
+fade = fade+(target-fade)*min(1,d*18);
+out1 = (left/(1+abs(left)))*fade*vol;
+out2 = (right/(1+abs(right)))*fade*vol;
