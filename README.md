@@ -1,3 +1,18 @@
+# B-Movie Machine — v0.5: Ensemble & Groove
+
+Download the project ZIP and open **B-Movie Machine v0.5.maxpat**. Test in Max, then export `patch.export.json`. The existing v0.4 compiled engine stays playable until that new export is installed.
+
+- 8 seed-derived ensemble masks, including missing sustained chord bed, lead, drums, bass or ostinato. A missing role is silent across all scenes. Some existing chord players are short articulated instruments rather than continuous pads.
+- 12 synthesized instrument models with different spectra and envelopes: analog, FM electric piano, pulse, organ, plucked, metallic bell, bowed, brass, mallet, guitar-style, string machine and flute-style. These are approximations, not samples or complete acoustic models.
+- 4 original synthesized drum kits inspired by electronic drum machines: 808-style long low body, 909-style punch, digital gated, deep electronic. Dedicated kick transient/body, snare noise/body, clap coloration and metallic open/closed hats.
+- Film/scene-specific recurring chord cycles and themes, with end credits able to recall the opening material.
+- Car chase: denser accented sixteenth-note ostinatos, four recurring kick patterns, backbeat, alternating hat accents, swing and periodic fills. Drumless ensembles remain drumless; available pitched instruments carry motion.
+- Existing 32 controls retained. Website identifies the v0.5 export from its filename and displays the generated base ensemble and kit.
+- Test seeds: 1 no lead, 2 no chord bed, 3 full, 4 chamber/no drums/no ostinato, 5 no drums, 7 no bass/no drums, 8 rhythm section/no lead/no bed, 11 no ostinato.
+- Verification: 40 arithmetic simulation runs across eight masks and five scenes, using approximate DSP stand-ins, confirmed absent roles produce zero direct signal and all tested combinations produce finite nonzero output. Native compilation, CPU use and audible quality remain unverified. Previous v0.4 compiled export commit: 3158a6aca638569f7a9d59ad5c8e2f24e55c8865.
+
+## Previous version documentation
+
 # B-Movie Machine — Procedural Cinema (v0.4)
 The v0.4 Max patch is a new engine. The previous working compiled web engine remains deployed until a v0.4 export is provided.
 
