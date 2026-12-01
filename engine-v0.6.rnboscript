@@ -2,6 +2,8 @@
 // Inputs: play, scene, tension, danger, cheese, complexity, darkness,
 // era (1978-1990), seed, volume. All except scene/era/seed are 0..1.
 @state styleCode = 0;
+@state harmonicFamily = 0;
+@state harmonicPace = 0;
 @state phraseShape = 0;
 @state chordGate = 0;
 @state chordGateSmooth = 0;
@@ -352,6 +354,34 @@ function bmm_styleProg(ss,sc,idx,style,tonal) {
     if (0.3>tonal && pos!=0) pick=floor(bmm_gene(ss,201+sc*13+pos)*7);
     return pick;
 }
+// Independent root movement families and harmonic clock.
+function bmm_root6(idx,ss,sc,fam,mode,tonal,style) {
+    let pos=bmm_mod(idx,8);
+    let rot=floor(bmm_gene(ss,241+sc)*3);
+    let v=0;
+    if (fam==0) v=bmm_degree(bmm_styleProg(ss,sc,idx,style,tonal),mode);
+    if (fam==1) { if (pos==1 || pos==5) v=3+rot; if (pos==2 || pos==6) v=8-rot; if (pos==3) v=7; if (pos==7) v=10; }
+    if (fam==2) { if (pos==3 || pos==7) v=2+rot; if (pos==5) v=5; }
+    if (fam==3) { v=bmm_mod(12-pos*(1+rot),12); if (pos==7) v=7; }
+    if (fam==4) v=bmm_mod(pos*5,12);
+    if (fam==5) { let p12=bmm_mod(idx,12); if (p12==4 || p12==5 || p12==9) v=5; if (p12==8 || p12==11) v=7; }
+    if (fam==6) { v=bmm_mod(pos*(2+rot),12); if (pos==7) v=0; }
+    if (fam==7) { if (pos==1 || pos==4) v=1; if (pos==2 || pos==6) v=6; if (pos==3 || pos==7) v=9; }
+    if (0.25>tonal && pos!=0) v=bmm_mod(v+floor(bmm_gene(ss,280+sc*13+pos)*5)-2,12);
+    return v;
+}
+function bmm_duration6(pace,mov,sc,idx,ss,urgency) {
+    let base=64/pow(2,pace);
+    let dur=base*pow(2,4*(0.5-mov));
+    let shape=bmm_gene(ss,300+bmm_mod(idx,8)+sc*13);
+    if (shape>0.72) dur=dur*1.5;
+    if (0.25>shape) dur=dur*0.5;
+    if (sc==2 || sc==6) dur=dur*2;
+    if (sc==1 || sc==4) dur=dur*(1-0.45*urgency);
+    if (0.06>mov) dur=128;
+    if (mov>0.96) dur=2;
+    return bmm_limit(2*floor(dur/2+0.5),2,128);
+}
 function bmm_phrase6(idx,ss,style) {
     let ii=bmm_mod(idx,8);
     let shape=floor(bmm_gene(ss,180)*4);
@@ -466,7 +496,9 @@ if (play && (restart || sceneNow!=requested || seedNow!=seed || filmEra!=floor(i
         dnaC=bmm_gene(seedNow,7); dnaD=bmm_gene(seedNow,8);
         dnaE=bmm_gene(seedNow,9); dnaF=bmm_gene(seedNow,10);
         ensemble=floor(bmm_gene(seedNow,110)*8);
-        styleCode=floor(bmm_gene(seedNow,130)*8);
+        styleCode=floor(bmm_gene(seedNow*7+113,130)*8);
+        harmonicFamily=floor(bmm_gene(seedNow*11+97,140)*8);
+        harmonicPace=floor(bmm_gene(seedNow*13+41,141)*5);
         phraseShape=floor(bmm_gene(seedNow,131)*3);
         kit=floor(bmm_gene(seedNow,111)*4);
         bassModel=floor(bmm_gene(seedNow,112)*5);
@@ -540,7 +572,7 @@ let phaseArc=bmm_mod(cueTime,72+48*dnaB)/(72+48*dnaB);
 arc=0.5+(0.45*sin(phaseArc*6.2831853-1.5707963))*development;
 let density=bmm_limit(0.15+0.65*orchestration+0.2*arc,0,1);
 let section=bmm_mod(floor(max(0,cueBar)/8),4);
-let desired=bpm*(0.85+0.30*danger)*(0.96+0.08*arc);
+let desired=bpm*(0.96+0.08*danger)*(0.96+0.08*arc);
 if (sceneNow==3) desired=desired*(1+0.12*(1-organization)*sin(cueTime*0.64));
 beatTempo=beatTempo+(desired-beatTempo)*min(1,d*2);
 if (play) {
@@ -565,43 +597,46 @@ if (play) {
             if (sceneNow==3) meter=12;
             if (sceneNow==7) meter=12;
             if (organization>0.92) meter=16;
-            harmonyAge=harmonyAge+1;
-            if (harmonyAge>=harmonyLength || cueBar==0) {
-                harmonyAge=0;
-                harmonyLength=1+floor((1-movement)*4);
-                if (sceneNow==1 || sceneNow==5) harmonyLength=1+floor((1-movement)*2);
-                if (sceneNow==2 || sceneNow==6) harmonyLength=harmonyLength+2;
-                if (sceneNow==4) harmonyLength=max(1,harmonyLength-2);
-                chordCount=chordCount+1;
-                let harmonicChoice=bmm_gene(cueSeed+chordCount*7,35);
-                let step=bmm_styleProg(seedNow,sceneNow,chordCount,styleCode,tonality);
-                if (sceneNow==5 && repetition>0.6) step=bmm_styleProg(seedNow,0,chordCount,styleCode,tonality);
-                if (0.25>repetition && chordCount>5 && harmonicChoice>0.7) step=floor(harmonicChoice*7);
-                chordStep=step;
-                root=43+filmKey;
-                chordRoot=root+bmm_degree(step,effectiveMode);
-                third=bmm_degree(step+2,effectiveMode)-bmm_degree(step,effectiveMode);
-                fifthSize=bmm_degree(step+4,effectiveMode)-bmm_degree(step,effectiveMode);
-                extSize=bmm_degree(step+6,effectiveMode)-bmm_degree(step,effectiveMode);
-                if (styleCode==2 || styleCode==7) { extSize=10; if (bmm_mod(chordCount,2)==1) extSize=14; }
-                if (styleCode==0 || styleCode==6) { third=7; fifthSize=12; extSize=19; }
-                if (styleCode==4 && sceneNow!=3) { third=1; fifthSize=6; extSize=13; }
-                if (styleCode==5) { third=5; extSize=14; }
-                if (sceneNow==3) extSize=14;
-                if (sceneNow==6) { third=5; extSize=13; }
-                if (sceneNow==2) { third=1+floor(dnaD*5); fifthSize=6; extSize=13; }
-                if (sceneNow==7) { third=4; fifthSize=7; extSize=14; }
-                if ((1-tonality)*experimental>0.28) chordRoot=chordRoot+floor(harmonicChoice*5)-2;
-                if (harmony>0.7 && tension>0.6 && harmonicChoice>0.5 && sceneNow!=3) { extSize=13; fifthSize=6; }
-                if (0.25>harmony && sceneNow!=2 && sceneNow!=6) extSize=12;
-                if (sceneNow==6 && tension>0.8) third=1;
-                padTarget1=bmm_fit(chordRoot+12,padTarget1,48,72);
-                padTarget2=bmm_fit(chordRoot+12+third,padTarget2,52,77);
-                padTarget3=bmm_fit(chordRoot+12+fifthSize,padTarget3,55,81);
-                padTarget4=bmm_fit(chordRoot+12+extSize,padTarget4,60,86);
-                pad1Hz=bmm_hz(padTarget1); pad2Hz=bmm_hz(padTarget2);
-                pad3Hz=bmm_hz(padTarget3); pad4Hz=bmm_hz(padTarget4); chordHit=1; chordAtk=0;
-            }
+        }
+        // Independent clock: chords can change within a bar or last many bars.
+        harmonyAge=harmonyAge+1;
+        harmonyLength=bmm_duration6(harmonicPace,movement,sceneNow,max(0,chordCount),seedNow,danger);
+        if (harmonyAge>=harmonyLength || chordCount== -1) {
+            harmonyAge=0; chordCount=chordCount+1;
+            let harmonicChoice=bmm_gene(cueSeed+chordCount*7,35);
+            let hScene=sceneNow;
+            if (sceneNow==5 && repetition>0.6) hScene=0;
+            let step=bmm_styleProg(seedNow,hScene,chordCount,styleCode,tonality);
+            let fam=harmonicFamily;
+            if (0.2>harmony) fam=0;
+            if (harmony>0.85 && tension>0.7) fam=7;
+            let offset=bmm_root6(chordCount,seedNow,hScene,fam,effectiveMode,tonality,styleCode);
+            if (0.22>repetition && chordCount>5 && harmonicChoice>0.7) offset=bmm_mod(offset+5,12);
+            chordStep=step;
+            root=43+filmKey; chordRoot=root+offset;
+            third=bmm_degree(step+2,effectiveMode)-bmm_degree(step,effectiveMode);
+            fifthSize=bmm_degree(step+4,effectiveMode)-bmm_degree(step,effectiveMode);
+            extSize=12;
+            if (fam==1) { third=3+floor(harmonicChoice*2); fifthSize=7; }
+            if (fam==2) { third=5; fifthSize=7; extSize=14; }
+            if (fam==3) { third=3; fifthSize=7; extSize=10; }
+            if (fam==4 || fam==5) { third=4; fifthSize=7; extSize=10; }
+            if (fam==6) { third=5; fifthSize=10; extSize=15; }
+            if (fam==7) { third=3; fifthSize=6; extSize=9; }
+            if ((styleCode==0 || styleCode==6) && 0.45>harmony) { third=7; fifthSize=12; extSize=19; }
+            if ((styleCode==2 || styleCode==7 || sceneNow==3) && harmony>0.35 && fam!=7) extSize=14;
+            if (harmony>0.55 && fam==0) extSize=bmm_degree(step+6,effectiveMode)-bmm_degree(step,effectiveMode);
+            if (tension>0.8 && harmonicChoice>0.3) { third=1; fifthSize=6; extSize=13; }
+            if (0.15>tension && fam==0) { fifthSize=7; extSize=12; }
+            if (sceneNow==7 && tension>0.3 && 0.8>tension) { third=4; fifthSize=7; }
+            if (sceneNow==2 && experimental>0.5) { third=1+floor(dnaD*5); fifthSize=6; extSize=13; }
+            padTarget1=bmm_fit(chordRoot+12,padTarget1,48,72);
+            padTarget2=bmm_fit(chordRoot+12+third,padTarget2,52,77);
+            padTarget3=bmm_fit(chordRoot+12+fifthSize,padTarget3,55,81);
+            padTarget4=bmm_fit(chordRoot+12+extSize,padTarget4,60,86);
+            pad1Hz=bmm_hz(padTarget1); pad2Hz=bmm_hz(padTarget2);
+            pad3Hz=bmm_hz(padTarget3); pad4Hz=bmm_hz(padTarget4); chordHit=1; chordAtk=0;
+            if (hasBass==1 && sceneNow!=2) { bassHz=bmm_hz(chordRoot-12); bassEnv=0.7; bassAttack=0; }
         }
         let rr=bmm_gene(seedNow+evt*13,60+sceneNow);
         let zz=bmm_gene(seedNow+evt*23,71+sceneNow);
@@ -618,11 +653,26 @@ if (play) {
         if (sceneNow==5 && phraseCount>1) degree=bmm_themeDegree(themeIndex,seedNow+129);
         if (0.45>melody && zz>0.5) degree=degree+floor(rr*9)-4;
         let note=root+24+bmm_degree(degree,effectiveMode);
+        if (themeIndex==0 || themeIndex==4 || (tonality>0.8 && local==0)) {
+            note=chordRoot+24;
+            if (rr>0.33) note=note+third;
+            if (rr>0.66) note=chordRoot+24+fifthSize;
+        }
+        if (cheese>0.7 && sceneNow!=2 && sceneNow!=6) {
+            note=chordRoot+24; if (bmm_mod(themeIndex,4)==1) note=note+third;
+            if (bmm_mod(themeIndex,4)==2) note=note+fifthSize;
+            if (bmm_mod(themeIndex,4)==3) note=note+12;
+        }
+        if (tension>0.75 && rr>0.5) note=note+1;
         if (0.45>tonality && rr>tonality) note=note+floor(zz*9)-4;
         if (experimental>0.7 && tonality>0.45 && rr>0.8) note=note+0.25+0.5*zz;
         let leadTrig=0; let bassTrig=0; let arpTrig=0; let counterTrig=0;
         let kickTrig=0; let snareTrig=0; let hatTrig=0; let tomTrig=0;
-        let bassNote=chordRoot-12; let arpNote=chordRoot+12+bmm_degree(bmm_mod(patternIndex,4)*2,effectiveMode);
+        let bassNote=chordRoot-12; let arpNote=chordRoot+12;
+        let chordTone=bmm_mod(patternIndex,4);
+        if (chordTone==1) arpNote=arpNote+third;
+        if (chordTone==2) arpNote=arpNote+fifthSize;
+        if (chordTone==3) arpNote=arpNote+extSize;
         // 0: opening titles — long phrases and cadences; no relentless beat.
         if (sceneNow==0) {
             if (tick==0 || (tick==10 && melody>0.4)) leadTrig=1;
@@ -772,6 +822,20 @@ if (play) {
             if (zz>0.6) arpTrig=0;
         }
         if (rhythm>0.85 && sceneNow!=2 && sceneNow!=3 && sceneNow!=6) { if (tick==7 || tick==15) kickTrig=1; }
+        if (sceneNow!=2 && sceneNow!=3 && sceneNow!=6) {
+            if (danger>0.65) {
+                if (local==2 || (danger>0.85 && local==3)) bassTrig=1;
+                if (local==1 || local==3) arpTrig=1;
+                if (tick==7 || tick==15) kickTrig=1;
+                if (danger>0.85 && bmm_mod(bar,2)==1 && tick>=meter-3) tomTrig=1;
+            }
+            if (0.18>danger && sceneNow!=1) { if (local!=0) arpTrig=0; if (tick!=0) kickTrig=0; tomTrig=0; }
+        }
+        if (complexity>0.8 && sceneNow!=2 && sceneNow!=3 && sceneNow!=6 && rr>0.67) {
+            if (bmm_mod(evt,5)==0) counterTrig=1;
+            if (bmm_mod(evt,7)==0) arpTrig=1;
+        }
+        if (0.18>complexity && sceneNow!=1) { if (local!=0) arpTrig=0; counterTrig=0; }
         if (0.15>rhythm || hasKit==0) { kickTrig=0; snareTrig=0; hatTrig=0; tomTrig=0; }
         if (hasLead==0) {
             if (leadTrig && hasArp==1) { arpTrig=1; if (sceneNow!=1) arpNote=note; }
@@ -903,14 +967,14 @@ let padR=(bmm_voice5(qq1,bmm_frac(qq1*2),padType,bright*0.45,chordHit,dnaD)+bmm_
 let cp=counterOsc.next(counterHz); let cq=bellOsc.next(counterHz*(1.4+3*dnaE));
 let counter=bmm_voice5(cp,cq,bmm_mod(leadType+3,12),bright,counterEnv,dnaE)*counterEnv*counterAttack;
 let tx=textureOsc.next(textureHz); let ty=textureOscB.next(textureHz*(1.414+experimental*dnaF));
-let texture=(sin(tx*6.2831853+3*sin(ty*6.2831853))*0.7+lowTexture*0.3)*textureEnv;
+let texture=(sin(tx*6.2831853+(1+5*tension)*sin(ty*6.2831853))*0.7+lowTexture*0.3)*textureEnv;
 // DC blocking keeps pulse-based instruments and nonlinear stages centered.
 bassDC=bassDC+(bass-bassDC)*min(1,d*35); bass=bass-bassDC;
 leadDC=leadDC+(lead-leadDC)*min(1,d*35); lead=lead-leadDC;
 arpDC=arpDC+(arp-arpDC)*min(1,d*35); arp=arp-arpDC;
 chordDCL=chordDCL+(padL-chordDCL)*min(1,d*35); padL=padL-chordDCL;
 chordDCR=chordDCR+(padR-chordDCR)*min(1,d*35); padR=padR-chordDCR;
-let cut=120+2000*(1-darkness)+1800*bright;
+let cut=90+5600*pow(1-darkness,2)+1100*bright;
 if (styleCode==6) cut=cut*1.6;
 if (styleCode==5) cut=cut*0.55;
 bassFilter=bassFilter+(bass-bassFilter)*min(1,d*6.2831853*(cut*0.5+600*bassEnv));
@@ -946,7 +1010,7 @@ tomPhase=bmm_frac(tomPhase+d*(65+110*tomEnv*tomEnv));
 let tom=sin(tomPhase*6.2831853)*tomEnv+0.2*sin(tomPhase*12.5663706)*tomEnv*tomEnv;
 let impact=(sin(hitOsc.next(36+60*hitEnv)*6.2831853)+0.4*sin(hitOsc2.next(93+60*hitEnv)*6.2831853))*hitEnv*hitEnv;
 let brass=bmm_wave(brassOsc.next(pad1Smooth*0.5),0.85);
-let expressive=0.75+0.5*arc*dynamics;
+let expressive=(0.96-0.30*dynamics)+0.85*arc*dynamics;
 let gpad=bmm_limit((0.2+0.8*density)*pm,0,1)*hasBed;
 if (sceneNow==1) gpad=gpad*0.65;
 if (sceneNow==2) gpad=gpad*0.8;
@@ -963,6 +1027,7 @@ if (hasLead==0 && sceneNow!=1) asig=asig*1.35;
 let cs=counter*mixlead*theme*0.16*hasLead;
 let drums=dm*mixdrums*hasKit*(kick*0.54+snare*0.38+hat*0.19+tom*0.32);
 if (sceneNow==1 || sceneNow==4) drums=drums*1.2;
+drums=drums*(0.72+0.56*danger);
 let gsn=gateDelay.next(snare*dm*mixdrums*hasKit,sr*0.065)*drumGate*(0.1+digital*0.2);
 let pads=breath*mixpad*hasBed*(0.32+0.12*scale);
 if (styleCode==0 || styleCode==6) pads=pads*0.45;
@@ -977,7 +1042,8 @@ if (styleCode==1 || styleCode==2 || styleCode==6) {
 }
 if (sceneNow==1 && padType!=1 && padType!=4 && padType!=8 && padType!=9 && padType!=5) pads=pads*0.5;
 if (sceneNow==6 && hasBed==0 && hasLead==0 && hasBass==1) bs=bs*1.3;
-let ts=texture*mixfx*0.25;
+if (tension>0.7) pads=pads*(0.72+0.28*sin(cueTime*(2+6*tension)));
+let ts=texture*mixfx*(0.16+0.2*danger);
 let fx=impact*mixfx*0.22;
 if ((sceneNow==7 || sceneNow==4) && hasLead==1) fx=fx+brass*swell*leadEnv*mixfx*0.14*scale;
 let chL=chorusL.next(padLowL*pads,sr*(0.016+wobble*0.003));
@@ -994,7 +1060,7 @@ reverbToneL=reverbToneL+((rvA+rvC)-reverbToneL)*min(1,d*(1000+5000*digital));
 reverbToneR=reverbToneR+((rvB+rvD)-reverbToneR)*min(1,d*(1000+5000*digital));
 let left=dryL+space*(echoL*0.6+reverbToneL*0.65);
 let right=dryR+space*(echoR*0.6+reverbToneR*0.65);
-let ldRate=0.7+3*(1-melody)+2*danger;
+let ldRate=0.5+3*(1-melody)+5*danger;
 if (sceneNow==3) ldRate=0.6+1.5*dnaF;
 if (sceneNow==6) ldRate=0.5;
 leadEnv=leadEnv*max(0,1-d*bmm_decay5(leadType,ldRate));
