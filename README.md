@@ -1,37 +1,23 @@
-# B-Movie Machine — v0.1
+# B-Movie Machine — cinematic edition (v0.3 source)
+Original procedural cinema music, composed and synthesized by RNBO. The web UI uses a neon VHS aesthetic, with live waveform, director cues, score controls, mixer, optional automatic movie mode and browser audio recording.
 
-A self-contained, original, procedural synth soundtrack engine for fictional movies. The score is composed and synthesized inside RNBO; the browser only controls it and shows the waveform. No samples, backend, or API key needed.
+## Compile the new engine
+1. Download [B-Movie Machine v0.3.maxpat](https://github.com/kampsjp31/b-movie-machine.github.io/blob/main/B-Movie%20Machine%20v0.3.maxpat) using GitHub's Raw/Download button.
+2. Open in Max with RNBO. Turn on audio and click play 1. Test multiple scenes and the new attributes.
+3. Export RNBO Web Export as patch.export.json, then replace the repository root's current export. The browser recognizes the new parameters automatically.
+4. Hard refresh the website after deployment.
 
-## First: test in Max
+## Compatibility
+The currently deployed compiled engine is v0.2 until the v0.3 Max export replaces it. The website automatically enables only parameters provided by the export. The original B-Movie Machine.maxpat and engine.rnboscript remain unchanged as v0.2 sources. The previous compiled export is available in commit 93349e9a4c665e2ecee04865c323c4bcdc381a89.
 
-1. Open `B-Movie Machine.maxpat` in Max with RNBO installed and authorized.
-2. Make sure the patch is locked (Cmd+E toggles editing). Double-click `rnbo~` if you need to inspect the engine or see its compilation status.
-3. Turn on audio using the speaker icon, then click the `play 1` message. Keep your listening volume low initially. `play 0` stops the engine.
-4. Click any scene message. Changes to the scene and theme seed apply at the next bar. Adjust the other attributes in real time.
-5. Try changing `seed` to 123 or 1986. The same seed retains the same original motif across scenes; the drum timbre has a small random noise component.
-
-## Then: export for GitHub Pages
-
-1. Double-click `rnbo~` to open the RNBO patcher.
-2. Open the Export sidebar and choose Web Export.
-3. Export into this folder, using the filename **patch.export.json**. Enable the WebAssembly/JavaScript export as offered by your version of RNBO. No sample dependencies are required.
-4. Send the exported JSON to ChatGPT or commit it alongside `index.html` and `app.js` in the root of your GitHub repository. Enable GitHub Pages from the main branch/root in Settings > Pages.
-5. Open the HTTPS GitHub Pages URL, then click Start soundtrack. For local preview, serve this folder using `python3 -m http.server 8000` and open `http://localhost:8000`; do not double-click the HTML file for audio playback.
-
-The website loads the matching RNBO runtime version from Cycling '74's CDN using the version recorded in the export. It will report missing export files or missing parameters instead of substituting Web Audio synthesis.
-
-## What's inside
-
-- Eight scenes: opening credits, car chase, alien encounter, love scene, final battle, end credits, suspense, hero arrives.
-- Seed-derived four-note leitmotif, harmonic progression, evolving rhythms, scene-dependent instrumentation and tempo.
-- Analog-style bass, arpeggiator, lead, three-note stereo pads, drone, synthetic kick/snare/hat/toms and dramatic impact.
-- Complexity introduces syncopation, 7/8 and 5/4 in selected scenes.
-- Production year morphs timbre, harmonic content and modulation; it is not a literal emulation of specific historical hardware.
-- Scene changes are quantized to the next bar. Play/stop fades output; restarting resets the score's transport.
-- RNBO source is embedded in the patch. `engine.rnboscript` is a separate reference copy, not a live dependency. `parameters.json` documents the public parameters.
+## New RNBO source
+- 32-bar dramatic arcs with sparse opening, development, build, climax, release and return; phrase and chapter decisions vary the material, and scene changes restart the cue arc while retaining the seed.
+- Eight-note seed-derived thematic material with retrograde, inversion, secondary theme, transposition, changes in articulation and rhythmic placement.
+- Scene-specific harmonic pools, changing chord duration, pedal bass, seventh/ninth/suspended/altered voicings, tonal-center shifts, optional asymmetric meters.
+- Independently gated instrument entries, counterline, gradual dynamics, softened pitch and pad transitions, restrained drums.
+- Sub bass, FM-colored ostinato and counterline, four-tone stereo pads, synthesized brass swell, noise texture, deep impacts, chorus, cross-feedback echoes, four-tap hall-like ambience and short gated snare reflection.
+- All 23 RNBO parameters, including seven cinematic controls and six mixer groups, are documented in parameters.json. The browser provides mute and solo by writing mixer gains.
+- Automatic movie mode issues scene cues from the browser according to a proportional timeline (8, 20 or 90 minutes). Recording uses MediaRecorder in supported browsers, output format varies by browser. Neither substitutes Web Audio synthesis for RNBO.
 
 ## Verification and limits
-
-The Max patch JSON and every patch-cord endpoint were checked programmatically; the browser JavaScript passed Node's syntax checker. A JavaScript translation of the DSP arithmetic with simulated oscillator objects was tested across all eight scenes and stop fade. This is NOT a test of native RNBO compilation or audio playback. Max/RNBO is not available in the authoring environment, so compile and audition in Max before publishing. The web export is intentionally not included: it must come from the actual RNBO compiler. The first version does not include full gated reverb, tape delay, recording, saved scene timelines, or separate instrument mixer controls.
-
-If compilation fails, copy the first red RNBO console error and send it back, along with your Max/RNBO version. The embedded codebox source can also be restored from `engine.rnboscript` if necessary.
+The new source has passed a JavaScript syntax translation and finite-output arithmetic simulation across all eight scenes with approximated phasor/delay operators, plus patch endpoint checks. The actual native RNBO compiler, real-time CPU load, final timbre, delay behavior and browser playback of the v0.3 export remain unverified. The sounds are synthesized approximations rather than literal vintage synth or orchestral emulations; the hall and gated effects are simplified. Automatic movie mode is a preset scene timeline, not an editable timeline or a complete narrative composer. Recording depends on browser support.
