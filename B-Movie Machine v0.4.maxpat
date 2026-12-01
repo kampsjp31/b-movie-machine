@@ -1,0 +1,3034 @@
+{
+  "patcher": {
+    "fileversion": 1,
+    "appversion": {
+      "major": 9,
+      "minor": 0,
+      "revision": 0,
+      "architecture": "x64",
+      "modernui": 1
+    },
+    "classnamespace": "box",
+    "rect": [
+      40,
+      60,
+      1200,
+      1100
+    ],
+    "default_fontname": "Arial",
+    "default_fontsize": 12,
+    "boxes": [
+      {
+        "box": {
+          "id": "obj-1",
+          "maxclass": "comment",
+          "patching_rect": [
+            25,
+            15,
+            850,
+            42
+          ],
+          "numinlets": 1,
+          "numoutlets": 0,
+          "text": "B-MOVIE MACHINE",
+          "fontsize": 29,
+          "fontface": 1
+        }
+      },
+      {
+        "box": {
+          "id": "obj-2",
+          "maxclass": "comment",
+          "patching_rect": [
+            27,
+            59,
+            750,
+            24
+          ],
+          "numinlets": 1,
+          "numoutlets": 0,
+          "text": "PROCEDURAL CINEMA / RNBO v0.4",
+          "fontsize": 14
+        }
+      },
+      {
+        "box": {
+          "id": "obj-3",
+          "maxclass": "comment",
+          "patching_rect": [
+            27,
+            90,
+            975,
+            24
+          ],
+          "numinlets": 1,
+          "numoutlets": 0,
+          "text": "1. Audio on. 2. PLAY. 3. Choose scene. Change seed for a new musical world."
+        }
+      },
+      {
+        "box": {
+          "id": "obj-4",
+          "maxclass": "newobj",
+          "patching_rect": [
+            30,
+            490,
+            165,
+            24
+          ],
+          "numinlets": 1,
+          "numoutlets": 3,
+          "text": "rnbo~",
+          "patcher": {
+            "fileversion": 1,
+            "appversion": {
+              "major": 9,
+              "minor": 0,
+              "revision": 0,
+              "architecture": "x64",
+              "modernui": 1
+            },
+            "classnamespace": "rnbo",
+            "rect": [
+              40,
+              40,
+              1600,
+              1120
+            ],
+            "default_fontname": "Arial",
+            "default_fontsize": 12,
+            "boxes": [
+              {
+                "box": {
+                  "id": "obj-1",
+                  "maxclass": "newobj",
+                  "patching_rect": [
+                    25,
+                    30,
+                    210,
+                    23
+                  ],
+                  "numinlets": 2,
+                  "numoutlets": 2,
+                  "text": "param play 0 @min 0 @max 1",
+                  "rnbo_classname": "param",
+                  "rnbo_serial": 1,
+                  "rnbo_uniqueid": "play",
+                  "rnbo_extra_attributes": {
+                    "minimum": 0,
+                    "maximum": 1,
+                    "sendinit": 1,
+                    "preset": 1,
+                    "steps": 0
+                  },
+                  "outlettype": [
+                    "",
+                    ""
+                  ]
+                }
+              },
+              {
+                "box": {
+                  "id": "obj-2",
+                  "maxclass": "newobj",
+                  "patching_rect": [
+                    245,
+                    30,
+                    210,
+                    23
+                  ],
+                  "numinlets": 2,
+                  "numoutlets": 2,
+                  "text": "param scene 0 @min 0 @max 7",
+                  "rnbo_classname": "param",
+                  "rnbo_serial": 2,
+                  "rnbo_uniqueid": "scene",
+                  "rnbo_extra_attributes": {
+                    "minimum": 0,
+                    "maximum": 7,
+                    "sendinit": 1,
+                    "preset": 1,
+                    "steps": 0
+                  },
+                  "outlettype": [
+                    "",
+                    ""
+                  ]
+                }
+              },
+              {
+                "box": {
+                  "id": "obj-3",
+                  "maxclass": "newobj",
+                  "patching_rect": [
+                    465,
+                    30,
+                    210,
+                    23
+                  ],
+                  "numinlets": 2,
+                  "numoutlets": 2,
+                  "text": "param tension 0.65 @min 0 @max 1",
+                  "rnbo_classname": "param",
+                  "rnbo_serial": 3,
+                  "rnbo_uniqueid": "tension",
+                  "rnbo_extra_attributes": {
+                    "minimum": 0,
+                    "maximum": 1,
+                    "sendinit": 1,
+                    "preset": 1,
+                    "steps": 0
+                  },
+                  "outlettype": [
+                    "",
+                    ""
+                  ]
+                }
+              },
+              {
+                "box": {
+                  "id": "obj-4",
+                  "maxclass": "newobj",
+                  "patching_rect": [
+                    685,
+                    30,
+                    210,
+                    23
+                  ],
+                  "numinlets": 2,
+                  "numoutlets": 2,
+                  "text": "param danger 0.4 @min 0 @max 1",
+                  "rnbo_classname": "param",
+                  "rnbo_serial": 4,
+                  "rnbo_uniqueid": "danger",
+                  "rnbo_extra_attributes": {
+                    "minimum": 0,
+                    "maximum": 1,
+                    "sendinit": 1,
+                    "preset": 1,
+                    "steps": 0
+                  },
+                  "outlettype": [
+                    "",
+                    ""
+                  ]
+                }
+              },
+              {
+                "box": {
+                  "id": "obj-5",
+                  "maxclass": "newobj",
+                  "patching_rect": [
+                    905,
+                    30,
+                    210,
+                    23
+                  ],
+                  "numinlets": 2,
+                  "numoutlets": 2,
+                  "text": "param cheese 0.2 @min 0 @max 1",
+                  "rnbo_classname": "param",
+                  "rnbo_serial": 5,
+                  "rnbo_uniqueid": "cheese",
+                  "rnbo_extra_attributes": {
+                    "minimum": 0,
+                    "maximum": 1,
+                    "sendinit": 1,
+                    "preset": 1,
+                    "steps": 0
+                  },
+                  "outlettype": [
+                    "",
+                    ""
+                  ]
+                }
+              },
+              {
+                "box": {
+                  "id": "obj-6",
+                  "maxclass": "newobj",
+                  "patching_rect": [
+                    25,
+                    105,
+                    210,
+                    23
+                  ],
+                  "numinlets": 2,
+                  "numoutlets": 2,
+                  "text": "param complexity 0.35 @min 0 @max 1",
+                  "rnbo_classname": "param",
+                  "rnbo_serial": 6,
+                  "rnbo_uniqueid": "complexity",
+                  "rnbo_extra_attributes": {
+                    "minimum": 0,
+                    "maximum": 1,
+                    "sendinit": 1,
+                    "preset": 1,
+                    "steps": 0
+                  },
+                  "outlettype": [
+                    "",
+                    ""
+                  ]
+                }
+              },
+              {
+                "box": {
+                  "id": "obj-7",
+                  "maxclass": "newobj",
+                  "patching_rect": [
+                    245,
+                    105,
+                    210,
+                    23
+                  ],
+                  "numinlets": 2,
+                  "numoutlets": 2,
+                  "text": "param darkness 0.55 @min 0 @max 1",
+                  "rnbo_classname": "param",
+                  "rnbo_serial": 7,
+                  "rnbo_uniqueid": "darkness",
+                  "rnbo_extra_attributes": {
+                    "minimum": 0,
+                    "maximum": 1,
+                    "sendinit": 1,
+                    "preset": 1,
+                    "steps": 0
+                  },
+                  "outlettype": [
+                    "",
+                    ""
+                  ]
+                }
+              },
+              {
+                "box": {
+                  "id": "obj-8",
+                  "maxclass": "newobj",
+                  "patching_rect": [
+                    465,
+                    105,
+                    210,
+                    23
+                  ],
+                  "numinlets": 2,
+                  "numoutlets": 2,
+                  "text": "param era 1984 @min 1978 @max 1990",
+                  "rnbo_classname": "param",
+                  "rnbo_serial": 8,
+                  "rnbo_uniqueid": "era",
+                  "rnbo_extra_attributes": {
+                    "minimum": 1978,
+                    "maximum": 1990,
+                    "sendinit": 1,
+                    "preset": 1,
+                    "steps": 0
+                  },
+                  "outlettype": [
+                    "",
+                    ""
+                  ]
+                }
+              },
+              {
+                "box": {
+                  "id": "obj-9",
+                  "maxclass": "newobj",
+                  "patching_rect": [
+                    685,
+                    105,
+                    210,
+                    23
+                  ],
+                  "numinlets": 2,
+                  "numoutlets": 2,
+                  "text": "param seed 84 @min 1 @max 9999",
+                  "rnbo_classname": "param",
+                  "rnbo_serial": 9,
+                  "rnbo_uniqueid": "seed",
+                  "rnbo_extra_attributes": {
+                    "minimum": 1,
+                    "maximum": 9999,
+                    "sendinit": 1,
+                    "preset": 1,
+                    "steps": 0
+                  },
+                  "outlettype": [
+                    "",
+                    ""
+                  ]
+                }
+              },
+              {
+                "box": {
+                  "id": "obj-10",
+                  "maxclass": "newobj",
+                  "patching_rect": [
+                    905,
+                    105,
+                    210,
+                    23
+                  ],
+                  "numinlets": 2,
+                  "numoutlets": 2,
+                  "text": "param volume 0.65 @min 0 @max 1",
+                  "rnbo_classname": "param",
+                  "rnbo_serial": 10,
+                  "rnbo_uniqueid": "volume",
+                  "rnbo_extra_attributes": {
+                    "minimum": 0,
+                    "maximum": 1,
+                    "sendinit": 1,
+                    "preset": 1,
+                    "steps": 0
+                  },
+                  "outlettype": [
+                    "",
+                    ""
+                  ]
+                }
+              },
+              {
+                "box": {
+                  "id": "obj-11",
+                  "maxclass": "codebox~",
+                  "patching_rect": [
+                    25,
+                    365,
+                    1450,
+                    500
+                  ],
+                  "numinlets": 32,
+                  "numoutlets": 2,
+                  "code": "// B-Movie Machine v0.4 | autonomous stereo score engine\n// Inputs: play, scene, tension, danger, cheese, complexity, darkness,\n// era (1978-1990), seed, volume. All except scene/era/seed are 0..1.\n@state filmKind = 0;\n@state filmScale = 0;\n@state filmKey = 0;\n@state filmMeter = 16;\n@state dnaA = 0.5;\n@state dnaB = 0.5;\n@state dnaC = 0.5;\n@state dnaD = 0.5;\n@state dnaE = 0.5;\n@state dnaF = 0.5;\n@state filmEra = -1;\n@state filmNumber = -1;\n@state evt = 0;\n@state cueTime = 0;\n@state phraseCount = 0;\n@state nextAlien = 0;\n@state nextSuspense = 0;\n@state nextLove = 0;\n@state harmonyAge = 0;\n@state harmonyLength = 2;\n@state motifMemory = 0;\n@state motifLast = 0;\n@state motifAccent = 0;\n@state motifCursor = 0;\n@state lastMelody = 60;\n@state lastCounter = 67;\n@state chordStep = 0;\n@state chordMode = 0;\n@state fifthSize = 7;\n@state extSize = 12;\n@state padTarget1 = 55;\n@state padTarget2 = 60;\n@state padTarget3 = 64;\n@state padTarget4 = 67;\n@state leadAttack = 0;\n@state bassAttack = 0;\n@state counterAttack = 0;\n@state arpAttack = 0;\n@state lowTexture = 0;\n@state textureEnv = 0;\n@state textureHz = 80;\n@state textureOsc = new phasor();\n@state textureOscB = new phasor();\n@state driftOsc = new phasor();\n@state bassOscB = new phasor();\n@state leadFilter = 0;\n@state padLowL = 0;\n@state padLowR = 0;\n@state reverbToneL = 0;\n@state reverbToneR = 0;\n@state cueBar = -1;\n@state phrase = 0;\n@state arc = 0.25;\n@state gateBass = 0;\n@state gateArp = 0;\n@state gateLead = 0;\n@state gatePad = 0;\n@state gateDrum = 0;\n@state gateFx = 0;\n@state pad4Hz = 196;\n@state pad4Smooth = 196;\n@state pad1Smooth = 110;\n@state pad2Smooth = 130;\n@state pad3Smooth = 164;\n@state counterHz = 330;\n@state counterEnv = 0;\n@state counterOsc = new phasor();\n@state extraPadL = new phasor();\n@state extraPadR = new phasor();\n@state subOsc = new phasor();\n@state brassOsc = new phasor();\n@state bellOsc = new phasor();\n@state swell = 0;\n@state breath = 0;\n@state smoothLead = 440;\n@state smoothBass = 55;\n@state drumGate = 0;\n@state delayL = new delay();\n@state delayR = new delay();\n@state hallA = new delay();\n@state hallB = new delay();\n@state hallC = new delay();\n@state hallD = new delay();\n@state chorusL = new delay();\n@state chorusR = new delay();\n@state gateDelay = new delay();\n@state echoL = 0;\n@state echoR = 0;\n@state rvA = 0;\n@state rvB = 0;\n@state rvC = 0;\n@state rvD = 0;\n@state clock = 1;\n@state tick = -1;\n@state bar = -1;\n@state sceneNow = 0;\n@state seedNow = 84;\n@state meter = 16;\n@state beatTempo = 100;\n@state running = 0;\n@state fade = 0;\n@state bassHz = 55;\n@state arpHz = 220;\n@state leadHz = 440;\n@state pad1Hz = 110;\n@state pad2Hz = 130.81;\n@state pad3Hz = 164.81;\n@state root = 45;\n@state chordRoot = 45;\n@state third = 3;\n@state bassEnv = 0;\n@state arpEnv = 0;\n@state leadEnv = 0;\n@state kickEnv = 0;\n@state snareEnv = 0;\n@state hatEnv = 0;\n@state tomEnv = 0;\n@state hitEnv = 0;\n@state padEnv = 0;\n@state bassFilter = 0;\n@state arpFilter = 0;\n@state padFilter = 0;\n@state oldNoise = 0;\n@state noiseLow = 0;\n@state prevLead = 0;\n@state prevPad = 0;\n@state pBass = new phasor();\n@state pArp = new phasor();\n@state pLead = new phasor();\n@state pLead2 = new phasor();\n@state p1 = new phasor();\n@state p2 = new phasor();\n@state p3 = new phasor();\n@state p4 = new phasor();\n@state p5 = new phasor();\n@state p6 = new phasor();\n@state kickOsc = new phasor();\n@state snareOsc = new phasor();\n@state tomOsc = new phasor();\n@state hitOsc = new phasor();\n@state hitOsc2 = new phasor();\n@state lfo = new phasor();\n@state hiss = new noise();\n\nfunction bmm_limit(x, lo, hi) { return min(hi,max(lo,x)); }\nfunction bmm_frac(x) { return x-floor(x); }\nfunction bmm_hash(x) { return bmm_frac(sin(x*12.9898+78.233)*43758.5453); }\nfunction bmm_hz(n) { return 440*pow(2,(n-69)/12); }\nfunction bmm_wave(p, color) {\n    let s = sin(p*6.28318530718);\n    let a = s + color*(0.45*sin(p*12.56637061436)+0.24*sin(p*18.84955592154)+0.12*sin(p*25.13274122872));\n    return a*0.66;\n}\nfunction bmm_motif(i, seed) {\n    let q = floor(bmm_hash(seed*7+i*13)*7);\n    let nn = 0;\n    if (q == 1) nn = 2;\n    if (q == 2) nn = 3;\n    if (q == 3) nn = 5;\n    if (q == 4) nn = 7;\n    if (q == 5) nn = 8;\n    if (q == 6) nn = 10;\n    if (i == 0 || i == 7) nn = 0;\n    if (i == 3) nn = 7;\n    if (i == 4) nn = 12;\n    return nn;\n}\nfunction bmm_mod(x,y) { return x-floor(x/y)*y; }\nfunction bmm_voice(nn,last) {\n    let x = nn;\n    if (x-last > 6) x = x-12;\n    if (-6 > x-last) x = x+12;\n    return bmm_limit(x,45,84);\n}\nfunction bmm_harm(k,sc,ad) {\n    let sh = 0;\n    if (sc == 1 || sc == 4) {\n        if (k == 1) sh=3;\n        if (k == 2) sh=5;\n        if (k == 3) sh=8;\n        if (k == 4) sh=10;\n        if (k == 5) sh=1;\n        if (k == 6) sh=6;\n        if (k == 7) sh=7;\n    } else if (sc == 2 || sc == 6) {\n        if (k == 1) sh=1;\n        if (k == 2) sh=6;\n        if (k == 3) sh=3;\n        if (k == 4) sh=9;\n        if (k == 5) sh=4;\n        if (k == 6) sh=8;\n        if (k == 7) sh=11;\n    } else {\n        if (k == 1) sh=8;\n        if (k == 2) sh=3;\n        if (k == 3) sh=5;\n        if (k == 4) sh=10;\n        if (k == 5) sh=4;\n        if (k == 6) sh=9;\n        if (k == 7) sh=7;\n    }\n    if (0.35 > ad && (sh == 1 || sh == 4 || sh == 6 || sh == 9 || sh == 11)) sh=5;\n    return sh;\n}\n\nlet sr = samplerate();\nlet play = in1 > 0.5;\nlet requested = floor(bmm_limit(in2,0,7)+0.5);\nlet tension = bmm_limit(in3,0,1);\nlet danger = bmm_limit(in4,0,1);\nlet cheese = bmm_limit(in5,0,1);\nlet complexity = bmm_limit(in6,0,1);\nlet darkness = bmm_limit(in7,0,1);\nlet era = bmm_limit((in8-1978)/12,0,1);\nlet seed = floor(bmm_limit(in9,1,9999));\nlet vol = bmm_limit(in10,0,1);\nlet development = bmm_limit(in11,0,1);\nlet harmony = bmm_limit(in12,0,1);\nlet scale = bmm_limit(in13,0,1);\nlet rhythm = bmm_limit(in14,0,1);\nlet dynamics = bmm_limit(in15,0,1);\nlet theme = bmm_limit(in16,0,1);\nlet space = bmm_limit(in17,0,1);\nlet mixbass = bmm_limit(in18,0,1);\nlet mixarp = bmm_limit(in19,0,1);\nlet mixlead = bmm_limit(in20,0,1);\nlet mixpad = bmm_limit(in21,0,1);\nlet mixdrums = bmm_limit(in22,0,1);\nlet mixfx = bmm_limit(in23,0,1);\nlet tonality = bmm_limit(in24,0,1);\nlet movement = bmm_limit(in25,0,1);\nlet organization = bmm_limit(in26,0,1);\nlet melody = bmm_limit(in27,0,1);\nlet repetition = bmm_limit(in28,0,1);\nlet orchestration = bmm_limit(in29,0,1);\nlet synthetic = bmm_limit(in30,0,1);\nlet experimental = bmm_limit(in31,0,1);\nlet production = bmm_limit(in32,0,1);\nlet d = 1/sr;\n\n\n// Shared genetic grammar. Hashes deliberately use a small integer modulus;\n// the browser uses exactly the same arithmetic to describe each film.\nfunction bmm_gene(ss,ii) {\n    let z=bmm_mod(ss*73+ii*7919+1543,65521);\n    z=bmm_mod(z*z+31*z+17,65521);\n    return z/65521;\n}\nfunction bmm_degree(nn,mode) {\n    let oct=floor(nn/7); let dd=bmm_mod(nn,7);\n    let st=0;\n    if (mode==0) {\n        if (dd==1) st=2; if (dd==2) st=3; if (dd==3) st=5;\n        if (dd==4) st=7; if (dd==5) st=8; if (dd==6) st=10;\n    }\n    if (mode==1) {\n        if (dd==1) st=2; if (dd==2) st=4; if (dd==3) st=5;\n        if (dd==4) st=7; if (dd==5) st=9; if (dd==6) st=11;\n    }\n    if (mode==2) {\n        if (dd==1) st=1; if (dd==2) st=3; if (dd==3) st=5;\n        if (dd==4) st=7; if (dd==5) st=8; if (dd==6) st=10;\n    }\n    if (mode==3) {\n        if (dd==1) st=2; if (dd==2) st=4; if (dd==3) st=6;\n        if (dd==4) st=7; if (dd==5) st=9; if (dd==6) st=11;\n    }\n    if (mode==4) {\n        if (dd==1) st=2; if (dd==2) st=3; if (dd==3) st=5;\n        if (dd==4) st=6; if (dd==5) st=8; if (dd==6) st=9;\n    }\n    if (mode==5) {\n        if (dd==1) st=2; if (dd==2) st=3; if (dd==3) st=5;\n        if (dd==4) st=7; if (dd==5) st=9; if (dd==6) st=10;\n    }\n    return oct*12+st;\n}\nfunction bmm_themeDegree(idx,ss) {\n    let ii=bmm_mod(idx,8);\n    let nn=floor(bmm_gene(ss,20+ii)*7)-2;\n    if (ii==0) nn=0;\n    if (ii==3) nn=4;\n    if (ii==4) nn=5;\n    if (ii==7) nn=0;\n    return nn;\n}\nfunction bmm_timbre(ph,modph,typ,bright,shape) {\n    let sine=sin(ph*6.2831853);\n    let y=sine;\n    if (typ==0) y=bmm_wave(ph,bright);\n    if (typ==1) y=sin(ph*6.2831853+(0.5+shape*4)*sin(modph*6.2831853));\n    if (typ==2) {\n        let pw=0.16+0.64*shape;\n        let p=bmm_frac(ph+pw);\n        y=(ph-p+pw-0.5)*1.2;\n        y=y*bright+sine*(1-bright);\n    }\n    if (typ==3) y=sine*(0.55+0.45*sin(modph*6.2831853));\n    if (typ==4) y=0.7*sine+0.22*sin(ph*18.8495559)+0.08*sin(ph*31.4159265);\n    if (typ==5) y=0.72*sin(ph*6.2831853+1.7*sin(modph*6.2831853))+0.28*sin(ph*14.77);\n    return y*0.85;\n}\nfunction bmm_fit(nn,previous,lo,hi) {\n    let n2=nn;\n    if (n2-previous > 7) n2=n2-12;\n    if (previous-n2 > 7) n2=n2+12;\n    if (lo > n2) n2=n2+12;\n    if (n2 > hi) n2=n2-12;\n    return bmm_limit(n2,lo,hi);\n}\n// Film genetics are evaluated only on a cue/seed boundary.\nlet restart=0;\nif (play && running==0) { running=1; restart=1; }\nif (!play) running=0;\nif (play && (restart || sceneNow!=requested || seedNow!=seed || filmEra!=floor(in8))) {\n    let newFilm=seedNow!=seed || filmEra!=floor(in8) || filmNumber!=seed;\n    if (newFilm || restart) {\n        seedNow=seed; filmNumber=seed; filmEra=floor(in8);\n        filmKind=floor(bmm_gene(seedNow,1)*6);\n        filmScale=floor(bmm_gene(seedNow,2)*6);\n        filmKey=floor(bmm_gene(seedNow,3)*12);\n        filmMeter=16;\n        if (bmm_gene(seedNow,4)>0.7) filmMeter=12;\n        dnaA=bmm_gene(seedNow,5); dnaB=bmm_gene(seedNow,6);\n        dnaC=bmm_gene(seedNow,7); dnaD=bmm_gene(seedNow,8);\n        dnaE=bmm_gene(seedNow,9); dnaF=bmm_gene(seedNow,10);\n        motifMemory=0; motifLast=0; motifAccent=0;\n    }\n    sceneNow=requested; clock=1; tick=-1; bar=-1; cueBar=-1;\n    cueTime=0; evt=0; phraseCount=0; motifCursor=0;\n    nextAlien=0.12; nextSuspense=0.35; nextLove=0.1;\n    harmonyAge=999; harmonyLength=2; chordStep=0;\n    bassEnv=0; leadEnv=0; arpEnv=0; counterEnv=0;\n    kickEnv=0; snareEnv=0; hatEnv=0; tomEnv=0; hitEnv=0;\n    textureEnv=0; lastMelody=60+filmKey; lastCounter=67+filmKey;\n}\n// A film defines a musical culture; a scene defines a different event grammar.\nlet effectiveMode=filmScale;\nif (tonality>0.82 && filmScale==4) effectiveMode=0;\nif (tonality>0.9 && filmKind==3) effectiveMode=1;\nif (sceneNow==2 && experimental>0.4) effectiveMode=4;\nif (sceneNow==3 && tonality>0.45) effectiveMode=1;\nif (sceneNow==7 && tonality>0.45) effectiveMode=3;\nif (sceneNow==6 && tonality>0.45) effectiveMode=2;\nlet bpm=88+30*dnaA; let bm=0.7; let am=0.6; let lm=0.8; let pm=0.85; let dm=0.45;\nif (filmKind==0) { bpm=bpm-12; pm=1; dm=dm*0.5; }\nif (filmKind==1) { bpm=bpm-10; bm=0.9; lm=0.6; }\nif (filmKind==2) { bpm=bpm+14; bm=1; dm=0.8; }\nif (filmKind==3) { bpm=bpm-8; lm=1; pm=1; }\nif (filmKind==4) { pm=1; lm=0.95; }\nif (filmKind==5) { bpm=bpm+15; bm=0.85; dm=0.85; am=0.9; }\nif (sceneNow==1) { bpm=bpm+28; bm=1; am=1; lm=0.55; pm=0.5; dm=1; }\nif (sceneNow==2) { bpm=55; bm=0.25; am=0.3; lm=0.25; pm=0.95; dm=0; }\nif (sceneNow==3) { bpm=65+15*dnaA; bm=0.55; am=0.3; lm=1; pm=1; dm=0.08; }\nif (sceneNow==4) { bpm=bpm+36; bm=1; am=0.8; lm=0.95; pm=0.85; dm=1; }\nif (sceneNow==5) { bpm=bpm+4; lm=1; pm=1; dm=0.5; }\nif (sceneNow==6) { bpm=60+20*dnaA; bm=0.6; am=0.25; lm=0.35; pm=0.75; dm=0.1; }\nif (sceneNow==7) { bpm=bpm+8; bm=0.85; am=0.25; lm=1; pm=1; dm=0.65; }\nlet phaseArc=bmm_mod(cueTime,72+48*dnaB)/(72+48*dnaB);\narc=0.5+(0.45*sin(phaseArc*6.2831853-1.5707963))*development;\nlet density=bmm_limit(0.15+0.65*orchestration+0.2*arc,0,1);\nlet desired=bpm*(0.85+0.30*danger)*(0.96+0.08*arc);\nif (sceneNow==3) desired=desired*(1+0.12*(1-organization)*sin(cueTime*0.64));\nbeatTempo=beatTempo+(desired-beatTempo)*min(1,d*2);\nif (play) {\n    cueTime=cueTime+d;\n    clock=clock+beatTempo*4*d/60;\n    if (clock>=1) {\n        clock=clock-1; tick=tick+1; evt=evt+1;\n        if (tick>=meter || tick==0) {\n            tick=0; bar=bar+1; cueBar=cueBar+1;\n            phraseCount=floor(cueBar/4);\n            meter=filmMeter;\n            if (sceneNow==1) { meter=16; if (complexity>0.55 && dnaC>0.5) meter=14; }\n            if (sceneNow==4) {\n                meter=16;\n                if (complexity>0.4 && bmm_mod(cueBar,3)==1) meter=14;\n                if (complexity>0.75 && bmm_mod(cueBar,4)==3) meter=20;\n            }\n            if (sceneNow==3) meter=12;\n            if (sceneNow==7) meter=12;\n            if (organization>0.92) meter=16;\n            harmonyAge=harmonyAge+1;\n            if (harmonyAge>=harmonyLength || cueBar==0) {\n                harmonyAge=0;\n                harmonyLength=1+floor((1-movement)*5);\n                if (sceneNow==2 || sceneNow==6) harmonyLength=harmonyLength+2;\n                if (sceneNow==4) harmonyLength=max(1,harmonyLength-2);\n                let harmonicChoice=bmm_gene(seedNow+phraseCount*17+cueBar*7,35);\n                let step=floor(harmonicChoice*7);\n                if (tonality>0.65 && bmm_mod(cueBar,8)==0) step=0;\n                if (tonality>0.65 && bmm_mod(cueBar,8)==6) step=4;\n                if (sceneNow==6) step=0;\n                if (sceneNow==7) step=bmm_mod(chordStep+2,7);\n                if (sceneNow==5 && repetition>0.4) step=bmm_mod(cueBar,4)*2;\n                chordStep=step;\n                root=43+filmKey;\n                chordRoot=root+bmm_degree(step,effectiveMode);\n                third=bmm_degree(step+2,effectiveMode)-bmm_degree(step,effectiveMode);\n                fifthSize=bmm_degree(step+4,effectiveMode)-bmm_degree(step,effectiveMode);\n                extSize=bmm_degree(step+6,effectiveMode)-bmm_degree(step,effectiveMode);\n                if (sceneNow==3) extSize=14;\n                if (sceneNow==6) { third=5; extSize=13; }\n                if (sceneNow==2) { third=1+floor(dnaD*5); fifthSize=6; extSize=13; }\n                if (sceneNow==7) { third=4; fifthSize=7; extSize=14; }\n                if ((1-tonality)*experimental>0.28) chordRoot=chordRoot+floor(harmonicChoice*5)-2;\n                padTarget1=bmm_fit(chordRoot+12,padTarget1,48,72);\n                padTarget2=bmm_fit(chordRoot+12+third,padTarget2,52,77);\n                padTarget3=bmm_fit(chordRoot+12+fifthSize,padTarget3,55,81);\n                padTarget4=bmm_fit(chordRoot+12+extSize,padTarget4,60,86);\n                pad1Hz=bmm_hz(padTarget1); pad2Hz=bmm_hz(padTarget2);\n                pad3Hz=bmm_hz(padTarget3); pad4Hz=bmm_hz(padTarget4);\n            }\n        }\n        let rr=bmm_gene(seedNow+evt*13,60+sceneNow);\n        let zz=bmm_gene(seedNow+evt*23,71+sceneNow);\n        let local=bmm_mod(tick,4);\n        let patternIndex=bmm_mod(evt,8+floor(dnaC*4));\n        let phraseMod=bmm_mod(phraseCount,6);\n        let themeIndex=bmm_mod(motifCursor,8);\n        if (0.35>repetition && phraseMod==2) themeIndex=7-themeIndex;\n        let degree=bmm_themeDegree(themeIndex,seedNow);\n        if (0.4>repetition && phraseMod==3) degree=4-degree;\n        if (0.5>repetition && phraseMod==4) degree=bmm_themeDegree(themeIndex,seedNow+129);\n        if (sceneNow==5 && phraseCount>1) degree=bmm_themeDegree(themeIndex,seedNow+129);\n        if (0.45>melody && zz>0.5) degree=degree+floor(rr*9)-4;\n        let note=root+24+bmm_degree(degree,effectiveMode);\n        if (0.45>tonality && rr>tonality) note=note+floor(zz*9)-4;\n        let leadTrig=0; let bassTrig=0; let arpTrig=0; let counterTrig=0;\n        let kickTrig=0; let snareTrig=0; let hatTrig=0; let tomTrig=0;\n        let bassNote=chordRoot-12; let arpNote=chordRoot+12+bmm_degree(bmm_mod(patternIndex,4)*2,effectiveMode);\n        // 0: opening titles — long phrases and cadences; no relentless beat.\n        if (sceneNow==0) {\n            if (tick==0 || (tick==10 && melody>0.4)) leadTrig=1;\n            if (tick==0) bassTrig=1;\n            if (arc>0.4 && bmm_mod(tick,3)==0) arpTrig=1;\n            if (arc>0.6 && tick==0 && bmm_mod(bar,4)==0) kickTrig=1;\n            if (tick==7 && phraseCount>0) counterTrig=1;\n        }\n        // 1: chase — independent 3/5/7-cell ostinatos with syncopated accents.\n        if (sceneNow==1) {\n            let cycleSize=3+2*floor(dnaC*3);\n            if (organization>0.8) cycleSize=4;\n            bassTrig=bmm_mod(evt,cycleSize)==0 || (tick==0);\n            arpTrig=bmm_mod(evt+floor(dnaD*5),5)==0 || (rhythm>0.65 && bmm_mod(evt,2)==0);\n            bassNote=root-12;\n            if (rr>0.65) bassNote=chordRoot-12+7;\n            leadTrig=bmm_mod(bar,4)==3 && (tick==0 || tick==6 || tick==11);\n            kickTrig=local==0 || (tick==7 && rhythm>0.4);\n            snareTrig=tick==4 || tick==12;\n            hatTrig=bmm_mod(evt,2)==0 || (rhythm>0.7 && rr>0.45);\n            tomTrig=tick>=meter-3 && bmm_mod(bar,4)==3;\n        }\n        // 2: alien encounter — completely independent free-time event scheduler below.\n        // 3: love scene — separate elastic phrase scheduler below, sparse bass.\n        if (sceneNow==3) { bassTrig=tick==0 && bmm_mod(bar,2)==0; }\n        // 4: final battle — thematic antiphony, odd meters and dramatic attacks.\n        if (sceneNow==4) {\n            bassTrig=bmm_mod(evt,3)==0 || tick==0;\n            arpTrig=bmm_mod(evt,5)==0 || (rhythm>0.5 && local==2);\n            leadTrig=(tick==0 || tick==3 || tick==9) && bmm_mod(bar,2)==0;\n            counterTrig=(tick==2 || tick==7 || tick==11) && bmm_mod(bar,2)==1;\n            kickTrig=tick==0 || tick==6 || tick==10;\n            snareTrig=tick==4 || tick==meter-4;\n            hatTrig=bmm_mod(tick,2)==0 && rr>0.2;\n            tomTrig=tick>=meter-3;\n        }\n        // 5: end credits — recapitulation of shared film material, broader resolutions.\n        if (sceneNow==5) {\n            leadTrig=tick==0 || tick==6 || tick==12;\n            bassTrig=tick==0 || tick==8;\n            arpTrig=bmm_mod(tick,4)==2;\n            counterTrig=tick==10 && phraseCount>0;\n            kickTrig=tick==0; snareTrig=tick==8 && arc>0.5;\n            hatTrig=bmm_mod(tick,4)==0 && arc>0.4;\n        }\n        // 6: suspense — pedal, irregular free-time gestures, sparse clock events.\n        if (sceneNow==6) {\n            bassNote=root-12; bassTrig=tick==0 && bmm_mod(bar,3)==0;\n        }\n        // 7: hero arrives — compound-meter fanfare with staggered brass responses.\n        if (sceneNow==7) {\n            leadTrig=tick==0 || tick==3 || tick==6;\n            counterTrig=tick==9;\n            bassTrig=tick==0 || tick==6;\n            kickTrig=tick==0; tomTrig=tick==meter-2;\n            note=root+24+bmm_degree(bmm_mod(motifCursor,4)*2,effectiveMode);\n        }\n        // Film character modifies the composition, not simply the playback speed.\n        if (filmKind==5 && sceneNow!=2 && sceneNow!=6 && sceneNow!=3) {\n            if (tick==3 || tick==11) bassTrig=1;\n            if (tick==6 && rr>0.3) arpTrig=1;\n        }\n        if (filmKind==0 && sceneNow!=1 && sceneNow!=4 && sceneNow!=7) { kickTrig=0; snareTrig=0; hatTrig=0; }\n        if (filmKind==1 && sceneNow!=3 && sceneNow!=5 && sceneNow!=7) bassNote=root-12;\n        if (0.2>organization && sceneNow!=1 && sceneNow!=4) {\n            if (rr>0.5) leadTrig=0;\n            if (zz>0.6) arpTrig=0;\n        }\n        if (rhythm>0.85 && sceneNow!=2 && sceneNow!=3 && sceneNow!=6) { if (tick==7 || tick==15) kickTrig=1; }\n        if (0.15>rhythm) { kickTrig=0; snareTrig=0; hatTrig=0; tomTrig=0; }\n        if (leadTrig && theme>0.03 && rr>0.12*(1-theme) && (density>0.35 || tick==0)) {\n            lastMelody=bmm_fit(note,lastMelody,55,88);\n            leadHz=bmm_hz(lastMelody); leadEnv=0.45+0.45*rr; leadAttack=0;\n            motifLast=degree; motifMemory=degree; motifAccent=rr;\n            motifCursor=motifCursor+1;\n        }\n        if (bassTrig && density>0.2) { bassHz=bmm_hz(bassNote); bassEnv=0.45+0.45*zz; bassAttack=0; }\n        if (arpTrig && density>0.4 && rr>0.16*(1-rhythm)) {\n            if (0.4>repetition) arpNote=arpNote+floor(zz*5)-2;\n            arpHz=bmm_hz(arpNote); arpEnv=0.5+0.4*rr; arpAttack=0;\n        }\n        if (counterTrig && density>0.55 && theme>0.2) {\n            lastCounter=bmm_fit(root+19+bmm_degree(4-motifLast,effectiveMode),lastCounter,55,82);\n            counterHz=bmm_hz(lastCounter); counterEnv=0.6; counterAttack=0;\n        }\n        if (kickTrig) kickEnv=0.8; if (snareTrig) { snareEnv=0.8; drumGate=1; }\n        if (hatTrig) hatEnv=0.35+0.3*zz; if (tomTrig) tomEnv=0.75;\n        if (tick==0 && (sceneNow==4 || sceneNow==7) && bmm_mod(bar,4)==0) hitEnv=0.9;\n    }\n    // Free time uses elapsed seconds, not the metric clock.\n    if (sceneNow==2 && cueTime>=nextAlien) {\n        let ar=bmm_gene(seedNow+floor(cueTime*19),93);\n        let aq=bmm_gene(seedNow+floor(cueTime*19),94);\n        nextAlien=cueTime+0.4+(1-density)*4+ar*(1+5*(1-organization));\n        let alienNote=48+filmKey+floor(aq*24);\n        if (tonality>0.6) alienNote=48+filmKey+bmm_degree(floor(aq*14),effectiveMode);\n        textureHz=bmm_hz(alienNote-12)*(1+experimental*0.035*ar);\n        textureEnv=0.6+0.4*ar;\n        if (aq>0.48 && theme>0.15) { counterHz=bmm_hz(alienNote); counterEnv=0.7; counterAttack=0; }\n        if (ar>0.82 && density>0.45) hitEnv=0.55;\n    }\n    if (sceneNow==6 && cueTime>=nextSuspense) {\n        let sx=bmm_gene(seedNow+floor(cueTime*31),96);\n        nextSuspense=cueTime+1+sx*(2+6*(1-organization));\n        if (sx>0.42) {\n            leadHz=bmm_hz(root+24+1+floor(sx*5)); leadEnv=0.35; leadAttack=0;\n        } else { textureHz=bmm_hz(root-5); textureEnv=0.5; }\n        if (sx>0.86 && danger>0.45) hitEnv=0.55;\n    }\n    if (sceneNow==3 && cueTime>=nextLove) {\n        let lr=bmm_gene(seedNow+motifCursor*17,100);\n        let li=bmm_mod(motifCursor,8);\n        let ld=bmm_themeDegree(li,seedNow);\n        if (melody>0.5 && li>0 && 7>li) ld=bmm_limit(motifMemory+floor(lr*3)-1,-2,7);\n        if (li==7) ld=0;\n        lastMelody=bmm_fit(root+24+bmm_degree(ld,effectiveMode),lastMelody,55,84);\n        leadHz=bmm_hz(lastMelody); leadEnv=0.65+0.25*lr; leadAttack=0;\n        motifMemory=ld; motifLast=ld; motifCursor=motifCursor+1;\n        nextLove=cueTime+(60/beatTempo)*(0.75+lr*(0.5+2*(1-organization)));\n        if (density>0.55 && bmm_mod(motifCursor,4)==0) {\n            counterHz=bmm_hz(chordRoot+19); counterEnv=0.55; counterAttack=0;\n        }\n    }\n}\n// A fixed, flexible synth architecture with seed-generated spectra and envelopes.\nlet wobble=sin(lfo.next(0.12+0.4*dnaF)*6.2831853);\nlet drift=sin(driftOsc.next(0.031+0.12*dnaD)*6.2831853);\nlet n=hiss.next(); let hn=(n-oldNoise)*0.5; oldNoise=n;\nnoiseLow=noiseLow+(n-noiseLow)*min(1,2000*d*6.2831853);\nlowTexture=lowTexture+(n-lowTexture)*min(1,90*d*6.2831853);\nlet digital=bmm_limit(0.5*era+0.5*production,0,1);\nlet bright=bmm_limit(0.1+0.55*synthetic+0.3*dnaE-0.25*darkness,0.05,1);\nlet bassType=floor(dnaA*6);\nlet leadType=floor(dnaB*6);\nlet padType=floor(dnaD*6);\nlet arpType=floor(dnaC*6);\nif (0.25>digital) { bassType=2; if (leadType==1) leadType=0; }\nif (digital>0.7 && dnaB>0.4) leadType=1;\nif (0.2>synthetic) { leadType=4; padType=4; bassType=0; }\nif (sceneNow==3) leadType=1;\nif (sceneNow==7) leadType=0;\nif (sceneNow==2) { leadType=5; padType=3; }\nsmoothLead=smoothLead+(leadHz-smoothLead)*min(1,d*(12+120*(1-melody)));\nsmoothBass=smoothBass+(bassHz-smoothBass)*min(1,d*90);\nlet ps=4+18*movement;\npad1Smooth=pad1Smooth+(pad1Hz-pad1Smooth)*min(1,d*ps);\npad2Smooth=pad2Smooth+(pad2Hz-pad2Smooth)*min(1,d*ps);\npad3Smooth=pad3Smooth+(pad3Hz-pad3Smooth)*min(1,d*ps);\npad4Smooth=pad4Smooth+(pad4Hz-pad4Smooth)*min(1,d*ps);\nlet attack=3+22*dnaF+35*(1-melody);\nif (sceneNow==1 || sceneNow==4) attack=attack*2;\nleadAttack=leadAttack+(1-leadAttack)*min(1,d*attack);\nbassAttack=bassAttack+(1-bassAttack)*min(1,d*90);\narpAttack=arpAttack+(1-arpAttack)*min(1,d*120);\ncounterAttack=counterAttack+(1-counterAttack)*min(1,d*(8+40*dnaE));\nlet bp=pBass.next(smoothBass); let bq=bassOscB.next(smoothBass*(1+floor(dnaC*4)));\nlet bass=bmm_timbre(bp,bq,bassType,bright,dnaA)*0.8+0.2*sin(subOsc.next(smoothBass*0.5)*6.2831853);\nlet ap=pArp.next(arpHz); let arp=bmm_timbre(ap,bmm_frac(ap*(1+floor(dnaD*5))),arpType,bright,dnaC);\nlet lp=pLead.next(smoothLead*(1+wobble*(0.001+0.003*cheese)));\nlet lq=pLead2.next(smoothLead*(1+floor(dnaB*4)+0.003));\nlet lead=bmm_timbre(lp,lq,leadType,bright,dnaE);\nlet pp1=p1.next(pad1Smooth*(1+0.002*drift));\nlet pp2=p2.next(pad2Smooth); let pp3=p3.next(pad3Smooth);\nlet pp4=extraPadL.next(pad4Smooth);\nlet qq1=p4.next(pad1Smooth*1.004); let qq2=p5.next(pad2Smooth*0.997);\nlet qq3=p6.next(pad3Smooth*1.006); let qq4=extraPadR.next(pad4Smooth*0.998);\nlet padL=(bmm_timbre(pp1,bmm_frac(pp1*2),padType,bright*0.45,dnaD)+bmm_timbre(pp2,bmm_frac(pp2*3),padType,bright*0.45,dnaD)+density*bmm_timbre(pp3,bmm_frac(pp3*2),padType,bright*0.4,dnaE)+density*bmm_timbre(pp4,bmm_frac(pp4*2),padType,bright*0.3,dnaE))/4;\nlet padR=(bmm_timbre(qq1,bmm_frac(qq1*2),padType,bright*0.45,dnaD)+bmm_timbre(qq2,bmm_frac(qq2*3),padType,bright*0.45,dnaD)+density*bmm_timbre(qq3,bmm_frac(qq3*2),padType,bright*0.4,dnaE)+density*bmm_timbre(qq4,bmm_frac(qq4*2),padType,bright*0.3,dnaE))/4;\nlet cp=counterOsc.next(counterHz); let cq=bellOsc.next(counterHz*(1.4+3*dnaE));\nlet counter=bmm_timbre(cp,cq,5,bright,dnaE)*counterEnv*counterAttack;\nlet tx=textureOsc.next(textureHz); let ty=textureOscB.next(textureHz*(1.414+experimental*dnaF));\nlet texture=(sin(tx*6.2831853+3*sin(ty*6.2831853))*0.7+lowTexture*0.3)*textureEnv;\nlet cut=120+2000*(1-darkness)+1800*bright;\nbassFilter=bassFilter+(bass-bassFilter)*min(1,d*6.2831853*(cut*0.5+600*bassEnv));\nleadFilter=leadFilter+(lead-leadFilter)*min(1,d*6.2831853*cut);\narpFilter=arpFilter+(arp-arpFilter)*min(1,d*6.2831853*cut);\npadLowL=padLowL+(padL-padLowL)*min(1,d*6.2831853*cut*0.4);\npadLowR=padLowR+(padR-padLowR)*min(1,d*6.2831853*cut*0.4);\nlet kick=sin(kickOsc.next(38+90*kickEnv*kickEnv)*6.2831853)*kickEnv*kickEnv;\nlet snare=(noiseLow*0.7+sin(snareOsc.next(155+70*snareEnv)*6.2831853)*0.3)*snareEnv;\nlet hat=hn*hatEnv;\nlet tom=sin(tomOsc.next(55+110*tomEnv)*6.2831853)*tomEnv;\nlet impact=(sin(hitOsc.next(36+60*hitEnv)*6.2831853)+0.4*sin(hitOsc2.next(93+60*hitEnv)*6.2831853))*hitEnv*hitEnv;\nlet brass=bmm_wave(brassOsc.next(pad1Smooth*0.5),0.85);\nlet expressive=0.75+0.5*arc*dynamics;\nlet gpad=bmm_limit((0.2+0.8*density)*pm,0,1);\nif (sceneNow==1) gpad=gpad*0.65;\nif (sceneNow==2) gpad=gpad*0.8;\nif (sceneNow==6 && sin(cueTime*0.17)>0.65) gpad=gpad*0.15;\nbreath=breath+(gpad-breath)*min(1,d*0.8);\nswell=swell+(arc-swell)*min(1,d*0.7);\nlet bs=bassFilter*bassAttack*bassEnv*bm*0.27*mixbass;\nlet ls=leadFilter*leadAttack*leadEnv*lm*0.19*mixlead*theme;\nlet asig=arpFilter*arpAttack*arpEnv*am*0.12*mixarp;\nlet cs=counter*mixlead*theme*0.12;\nlet drums=dm*mixdrums*(kick*0.32+snare*0.2+hat*0.07+tom*0.27);\nlet gsn=gateDelay.next(snare*dm*mixdrums,sr*0.065)*drumGate*digital*0.13;\nlet pads=breath*mixpad*(0.23+0.11*scale);\nlet ts=texture*mixfx*0.25;\nlet fx=impact*mixfx*0.22;\nif (sceneNow==7 || sceneNow==4) fx=fx+brass*swell*leadEnv*mixfx*0.14*scale;\nlet chL=chorusL.next(padLowL*pads,sr*(0.016+wobble*0.003));\nlet chR=chorusR.next(padLowR*pads,sr*(0.021-wobble*0.003));\nlet dryL=(bs+ls+asig*0.7+cs*0.5+drums+gsn+padLowL*pads+chR*0.35+ts+fx)*expressive;\nlet dryR=(bs+ls*0.95+asig+cs+drums+gsn+padLowR*pads+chL*0.35+ts*0.8+fx)*expressive;\nechoL=delayL.next((ls+asig*0.6+cs+echoR*0.29)*fade,sr*(0.29+wobble*0.002));\nechoR=delayR.next((ls*0.8+cs+echoL*0.31)*fade,sr*(0.43-wobble*0.003));\nrvA=hallA.next((dryL*0.34+rvB*0.52+rvD*0.13)*fade,sr*0.071);\nrvB=hallB.next((dryR*0.34+rvA*0.48-rvC*0.14)*fade,sr*0.113);\nrvC=hallC.next((dryL*0.25+rvD*0.52-rvA*0.12)*fade,sr*0.163);\nrvD=hallD.next((dryR*0.25+rvC*0.48+rvB*0.13)*fade,sr*0.197);\nreverbToneL=reverbToneL+((rvA+rvC)-reverbToneL)*min(1,d*(1000+5000*digital));\nreverbToneR=reverbToneR+((rvB+rvD)-reverbToneR)*min(1,d*(1000+5000*digital));\nlet left=dryL+space*(echoL*0.6+reverbToneL*0.65);\nlet right=dryR+space*(echoR*0.6+reverbToneR*0.65);\nlet ldRate=0.7+3*(1-melody)+2*danger;\nif (sceneNow==3) ldRate=0.6+1.5*dnaF;\nif (sceneNow==6) ldRate=0.5;\nleadEnv=leadEnv*max(0,1-d*ldRate);\nbassEnv=bassEnv*max(0,1-d*(1.5+6*rhythm));\narpEnv=arpEnv*max(0,1-d*(3+13*rhythm));\ncounterEnv=counterEnv*max(0,1-d*(0.6+3*dnaE));\ntextureEnv=textureEnv*max(0,1-d*(0.25+1.3*dnaD));\nkickEnv=kickEnv*max(0,1-d*11);\nsnareEnv=snareEnv*max(0,1-d*(8-3*digital));\nhatEnv=hatEnv*max(0,1-d*32);\ntomEnv=tomEnv*max(0,1-d*6);\nhitEnv=hitEnv*max(0,1-d*2.5);\ndrumGate=drumGate*max(0,1-d*4);\nlet target=0; if (play) target=1;\nfade=fade+(target-fade)*min(1,d*18);\nout1=(left/(1+abs(left)))*fade*vol;\nout2=(right/(1+abs(right)))*fade*vol;\n",
+                  "rnbo_extra_attributes": {
+                    "code": "// B-Movie Machine v0.4 | autonomous stereo score engine\r\n// Inputs: play, scene, tension, danger, cheese, complexity, darkness,\r\n// era (1978-1990), seed, volume. All except scene/era/seed are 0..1.\r\n@state filmKind = 0;\r\n@state filmScale = 0;\r\n@state filmKey = 0;\r\n@state filmMeter = 16;\r\n@state dnaA = 0.5;\r\n@state dnaB = 0.5;\r\n@state dnaC = 0.5;\r\n@state dnaD = 0.5;\r\n@state dnaE = 0.5;\r\n@state dnaF = 0.5;\r\n@state filmEra = -1;\r\n@state filmNumber = -1;\r\n@state evt = 0;\r\n@state cueTime = 0;\r\n@state phraseCount = 0;\r\n@state nextAlien = 0;\r\n@state nextSuspense = 0;\r\n@state nextLove = 0;\r\n@state harmonyAge = 0;\r\n@state harmonyLength = 2;\r\n@state motifMemory = 0;\r\n@state motifLast = 0;\r\n@state motifAccent = 0;\r\n@state motifCursor = 0;\r\n@state lastMelody = 60;\r\n@state lastCounter = 67;\r\n@state chordStep = 0;\r\n@state chordMode = 0;\r\n@state fifthSize = 7;\r\n@state extSize = 12;\r\n@state padTarget1 = 55;\r\n@state padTarget2 = 60;\r\n@state padTarget3 = 64;\r\n@state padTarget4 = 67;\r\n@state leadAttack = 0;\r\n@state bassAttack = 0;\r\n@state counterAttack = 0;\r\n@state arpAttack = 0;\r\n@state lowTexture = 0;\r\n@state textureEnv = 0;\r\n@state textureHz = 80;\r\n@state textureOsc = new phasor();\r\n@state textureOscB = new phasor();\r\n@state driftOsc = new phasor();\r\n@state bassOscB = new phasor();\r\n@state leadFilter = 0;\r\n@state padLowL = 0;\r\n@state padLowR = 0;\r\n@state reverbToneL = 0;\r\n@state reverbToneR = 0;\r\n@state cueBar = -1;\r\n@state phrase = 0;\r\n@state arc = 0.25;\r\n@state gateBass = 0;\r\n@state gateArp = 0;\r\n@state gateLead = 0;\r\n@state gatePad = 0;\r\n@state gateDrum = 0;\r\n@state gateFx = 0;\r\n@state pad4Hz = 196;\r\n@state pad4Smooth = 196;\r\n@state pad1Smooth = 110;\r\n@state pad2Smooth = 130;\r\n@state pad3Smooth = 164;\r\n@state counterHz = 330;\r\n@state counterEnv = 0;\r\n@state counterOsc = new phasor();\r\n@state extraPadL = new phasor();\r\n@state extraPadR = new phasor();\r\n@state subOsc = new phasor();\r\n@state brassOsc = new phasor();\r\n@state bellOsc = new phasor();\r\n@state swell = 0;\r\n@state breath = 0;\r\n@state smoothLead = 440;\r\n@state smoothBass = 55;\r\n@state drumGate = 0;\r\n@state delayL = new delay();\r\n@state delayR = new delay();\r\n@state hallA = new delay();\r\n@state hallB = new delay();\r\n@state hallC = new delay();\r\n@state hallD = new delay();\r\n@state chorusL = new delay();\r\n@state chorusR = new delay();\r\n@state gateDelay = new delay();\r\n@state echoL = 0;\r\n@state echoR = 0;\r\n@state rvA = 0;\r\n@state rvB = 0;\r\n@state rvC = 0;\r\n@state rvD = 0;\r\n@state clock = 1;\r\n@state tick = -1;\r\n@state bar = -1;\r\n@state sceneNow = 0;\r\n@state seedNow = 84;\r\n@state meter = 16;\r\n@state beatTempo = 100;\r\n@state running = 0;\r\n@state fade = 0;\r\n@state bassHz = 55;\r\n@state arpHz = 220;\r\n@state leadHz = 440;\r\n@state pad1Hz = 110;\r\n@state pad2Hz = 130.81;\r\n@state pad3Hz = 164.81;\r\n@state root = 45;\r\n@state chordRoot = 45;\r\n@state third = 3;\r\n@state bassEnv = 0;\r\n@state arpEnv = 0;\r\n@state leadEnv = 0;\r\n@state kickEnv = 0;\r\n@state snareEnv = 0;\r\n@state hatEnv = 0;\r\n@state tomEnv = 0;\r\n@state hitEnv = 0;\r\n@state padEnv = 0;\r\n@state bassFilter = 0;\r\n@state arpFilter = 0;\r\n@state padFilter = 0;\r\n@state oldNoise = 0;\r\n@state noiseLow = 0;\r\n@state prevLead = 0;\r\n@state prevPad = 0;\r\n@state pBass = new phasor();\r\n@state pArp = new phasor();\r\n@state pLead = new phasor();\r\n@state pLead2 = new phasor();\r\n@state p1 = new phasor();\r\n@state p2 = new phasor();\r\n@state p3 = new phasor();\r\n@state p4 = new phasor();\r\n@state p5 = new phasor();\r\n@state p6 = new phasor();\r\n@state kickOsc = new phasor();\r\n@state snareOsc = new phasor();\r\n@state tomOsc = new phasor();\r\n@state hitOsc = new phasor();\r\n@state hitOsc2 = new phasor();\r\n@state lfo = new phasor();\r\n@state hiss = new noise();\r\n\r\nfunction bmm_limit(x, lo, hi) { return min(hi,max(lo,x)); }\r\nfunction bmm_frac(x) { return x-floor(x); }\r\nfunction bmm_hash(x) { return bmm_frac(sin(x*12.9898+78.233)*43758.5453); }\r\nfunction bmm_hz(n) { return 440*pow(2,(n-69)/12); }\r\nfunction bmm_wave(p, color) {\r\n    let s = sin(p*6.28318530718);\r\n    let a = s + color*(0.45*sin(p*12.56637061436)+0.24*sin(p*18.84955592154)+0.12*sin(p*25.13274122872));\r\n    return a*0.66;\r\n}\r\nfunction bmm_motif(i, seed) {\r\n    let q = floor(bmm_hash(seed*7+i*13)*7);\r\n    let nn = 0;\r\n    if (q == 1) nn = 2;\r\n    if (q == 2) nn = 3;\r\n    if (q == 3) nn = 5;\r\n    if (q == 4) nn = 7;\r\n    if (q == 5) nn = 8;\r\n    if (q == 6) nn = 10;\r\n    if (i == 0 || i == 7) nn = 0;\r\n    if (i == 3) nn = 7;\r\n    if (i == 4) nn = 12;\r\n    return nn;\r\n}\r\nfunction bmm_mod(x,y) { return x-floor(x/y)*y; }\r\nfunction bmm_voice(nn,last) {\r\n    let x = nn;\r\n    if (x-last > 6) x = x-12;\r\n    if (-6 > x-last) x = x+12;\r\n    return bmm_limit(x,45,84);\r\n}\r\nfunction bmm_harm(k,sc,ad) {\r\n    let sh = 0;\r\n    if (sc == 1 || sc == 4) {\r\n        if (k == 1) sh=3;\r\n        if (k == 2) sh=5;\r\n        if (k == 3) sh=8;\r\n        if (k == 4) sh=10;\r\n        if (k == 5) sh=1;\r\n        if (k == 6) sh=6;\r\n        if (k == 7) sh=7;\r\n    } else if (sc == 2 || sc == 6) {\r\n        if (k == 1) sh=1;\r\n        if (k == 2) sh=6;\r\n        if (k == 3) sh=3;\r\n        if (k == 4) sh=9;\r\n        if (k == 5) sh=4;\r\n        if (k == 6) sh=8;\r\n        if (k == 7) sh=11;\r\n    } else {\r\n        if (k == 1) sh=8;\r\n        if (k == 2) sh=3;\r\n        if (k == 3) sh=5;\r\n        if (k == 4) sh=10;\r\n        if (k == 5) sh=4;\r\n        if (k == 6) sh=9;\r\n        if (k == 7) sh=7;\r\n    }\r\n    if (0.35 > ad && (sh == 1 || sh == 4 || sh == 6 || sh == 9 || sh == 11)) sh=5;\r\n    return sh;\r\n}\r\n\r\nlet sr = samplerate();\r\nlet play = in1 > 0.5;\r\nlet requested = floor(bmm_limit(in2,0,7)+0.5);\r\nlet tension = bmm_limit(in3,0,1);\r\nlet danger = bmm_limit(in4,0,1);\r\nlet cheese = bmm_limit(in5,0,1);\r\nlet complexity = bmm_limit(in6,0,1);\r\nlet darkness = bmm_limit(in7,0,1);\r\nlet era = bmm_limit((in8-1978)/12,0,1);\r\nlet seed = floor(bmm_limit(in9,1,9999));\r\nlet vol = bmm_limit(in10,0,1);\r\nlet development = bmm_limit(in11,0,1);\r\nlet harmony = bmm_limit(in12,0,1);\r\nlet scale = bmm_limit(in13,0,1);\r\nlet rhythm = bmm_limit(in14,0,1);\r\nlet dynamics = bmm_limit(in15,0,1);\r\nlet theme = bmm_limit(in16,0,1);\r\nlet space = bmm_limit(in17,0,1);\r\nlet mixbass = bmm_limit(in18,0,1);\r\nlet mixarp = bmm_limit(in19,0,1);\r\nlet mixlead = bmm_limit(in20,0,1);\r\nlet mixpad = bmm_limit(in21,0,1);\r\nlet mixdrums = bmm_limit(in22,0,1);\r\nlet mixfx = bmm_limit(in23,0,1);\r\nlet tonality = bmm_limit(in24,0,1);\r\nlet movement = bmm_limit(in25,0,1);\r\nlet organization = bmm_limit(in26,0,1);\r\nlet melody = bmm_limit(in27,0,1);\r\nlet repetition = bmm_limit(in28,0,1);\r\nlet orchestration = bmm_limit(in29,0,1);\r\nlet synthetic = bmm_limit(in30,0,1);\r\nlet experimental = bmm_limit(in31,0,1);\r\nlet production = bmm_limit(in32,0,1);\r\nlet d = 1/sr;\r\n\r\n\r\n// Shared genetic grammar. Hashes deliberately use a small integer modulus;\r\n// the browser uses exactly the same arithmetic to describe each film.\r\nfunction bmm_gene(ss,ii) {\r\n    let z=bmm_mod(ss*73+ii*7919+1543,65521);\r\n    z=bmm_mod(z*z+31*z+17,65521);\r\n    return z/65521;\r\n}\r\nfunction bmm_degree(nn,mode) {\r\n    let oct=floor(nn/7); let dd=bmm_mod(nn,7);\r\n    let st=0;\r\n    if (mode==0) {\r\n        if (dd==1) st=2; if (dd==2) st=3; if (dd==3) st=5;\r\n        if (dd==4) st=7; if (dd==5) st=8; if (dd==6) st=10;\r\n    }\r\n    if (mode==1) {\r\n        if (dd==1) st=2; if (dd==2) st=4; if (dd==3) st=5;\r\n        if (dd==4) st=7; if (dd==5) st=9; if (dd==6) st=11;\r\n    }\r\n    if (mode==2) {\r\n        if (dd==1) st=1; if (dd==2) st=3; if (dd==3) st=5;\r\n        if (dd==4) st=7; if (dd==5) st=8; if (dd==6) st=10;\r\n    }\r\n    if (mode==3) {\r\n        if (dd==1) st=2; if (dd==2) st=4; if (dd==3) st=6;\r\n        if (dd==4) st=7; if (dd==5) st=9; if (dd==6) st=11;\r\n    }\r\n    if (mode==4) {\r\n        if (dd==1) st=2; if (dd==2) st=3; if (dd==3) st=5;\r\n        if (dd==4) st=6; if (dd==5) st=8; if (dd==6) st=9;\r\n    }\r\n    if (mode==5) {\r\n        if (dd==1) st=2; if (dd==2) st=3; if (dd==3) st=5;\r\n        if (dd==4) st=7; if (dd==5) st=9; if (dd==6) st=10;\r\n    }\r\n    return oct*12+st;\r\n}\r\nfunction bmm_themeDegree(idx,ss) {\r\n    let ii=bmm_mod(idx,8);\r\n    let nn=floor(bmm_gene(ss,20+ii)*7)-2;\r\n    if (ii==0) nn=0;\r\n    if (ii==3) nn=4;\r\n    if (ii==4) nn=5;\r\n    if (ii==7) nn=0;\r\n    return nn;\r\n}\r\nfunction bmm_timbre(ph,modph,typ,bright,shape) {\r\n    let sine=sin(ph*6.2831853);\r\n    let y=sine;\r\n    if (typ==0) y=bmm_wave(ph,bright);\r\n    if (typ==1) y=sin(ph*6.2831853+(0.5+shape*4)*sin(modph*6.2831853));\r\n    if (typ==2) {\r\n        let pw=0.16+0.64*shape;\r\n        let p=bmm_frac(ph+pw);\r\n        y=(ph-p+pw-0.5)*1.2;\r\n        y=y*bright+sine*(1-bright);\r\n    }\r\n    if (typ==3) y=sine*(0.55+0.45*sin(modph*6.2831853));\r\n    if (typ==4) y=0.7*sine+0.22*sin(ph*18.8495559)+0.08*sin(ph*31.4159265);\r\n    if (typ==5) y=0.72*sin(ph*6.2831853+1.7*sin(modph*6.2831853))+0.28*sin(ph*14.77);\r\n    return y*0.85;\r\n}\r\nfunction bmm_fit(nn,previous,lo,hi) {\r\n    let n2=nn;\r\n    if (n2-previous > 7) n2=n2-12;\r\n    if (previous-n2 > 7) n2=n2+12;\r\n    if (lo > n2) n2=n2+12;\r\n    if (n2 > hi) n2=n2-12;\r\n    return bmm_limit(n2,lo,hi);\r\n}\r\n// Film genetics are evaluated only on a cue/seed boundary.\r\nlet restart=0;\r\nif (play && running==0) { running=1; restart=1; }\r\nif (!play) running=0;\r\nif (play && (restart || sceneNow!=requested || seedNow!=seed || filmEra!=floor(in8))) {\r\n    let newFilm=seedNow!=seed || filmEra!=floor(in8) || filmNumber!=seed;\r\n    if (newFilm || restart) {\r\n        seedNow=seed; filmNumber=seed; filmEra=floor(in8);\r\n        filmKind=floor(bmm_gene(seedNow,1)*6);\r\n        filmScale=floor(bmm_gene(seedNow,2)*6);\r\n        filmKey=floor(bmm_gene(seedNow,3)*12);\r\n        filmMeter=16;\r\n        if (bmm_gene(seedNow,4)>0.7) filmMeter=12;\r\n        dnaA=bmm_gene(seedNow,5); dnaB=bmm_gene(seedNow,6);\r\n        dnaC=bmm_gene(seedNow,7); dnaD=bmm_gene(seedNow,8);\r\n        dnaE=bmm_gene(seedNow,9); dnaF=bmm_gene(seedNow,10);\r\n        motifMemory=0; motifLast=0; motifAccent=0;\r\n    }\r\n    sceneNow=requested; clock=1; tick=-1; bar=-1; cueBar=-1;\r\n    cueTime=0; evt=0; phraseCount=0; motifCursor=0;\r\n    nextAlien=0.12; nextSuspense=0.35; nextLove=0.1;\r\n    harmonyAge=999; harmonyLength=2; chordStep=0;\r\n    bassEnv=0; leadEnv=0; arpEnv=0; counterEnv=0;\r\n    kickEnv=0; snareEnv=0; hatEnv=0; tomEnv=0; hitEnv=0;\r\n    textureEnv=0; lastMelody=60+filmKey; lastCounter=67+filmKey;\r\n}\r\n// A film defines a musical culture; a scene defines a different event grammar.\r\nlet effectiveMode=filmScale;\r\nif (tonality>0.82 && filmScale==4) effectiveMode=0;\r\nif (tonality>0.9 && filmKind==3) effectiveMode=1;\r\nif (sceneNow==2 && experimental>0.4) effectiveMode=4;\r\nif (sceneNow==3 && tonality>0.45) effectiveMode=1;\r\nif (sceneNow==7 && tonality>0.45) effectiveMode=3;\r\nif (sceneNow==6 && tonality>0.45) effectiveMode=2;\r\nlet bpm=88+30*dnaA; let bm=0.7; let am=0.6; let lm=0.8; let pm=0.85; let dm=0.45;\r\nif (filmKind==0) { bpm=bpm-12; pm=1; dm=dm*0.5; }\r\nif (filmKind==1) { bpm=bpm-10; bm=0.9; lm=0.6; }\r\nif (filmKind==2) { bpm=bpm+14; bm=1; dm=0.8; }\r\nif (filmKind==3) { bpm=bpm-8; lm=1; pm=1; }\r\nif (filmKind==4) { pm=1; lm=0.95; }\r\nif (filmKind==5) { bpm=bpm+15; bm=0.85; dm=0.85; am=0.9; }\r\nif (sceneNow==1) { bpm=bpm+28; bm=1; am=1; lm=0.55; pm=0.5; dm=1; }\r\nif (sceneNow==2) { bpm=55; bm=0.25; am=0.3; lm=0.25; pm=0.95; dm=0; }\r\nif (sceneNow==3) { bpm=65+15*dnaA; bm=0.55; am=0.3; lm=1; pm=1; dm=0.08; }\r\nif (sceneNow==4) { bpm=bpm+36; bm=1; am=0.8; lm=0.95; pm=0.85; dm=1; }\r\nif (sceneNow==5) { bpm=bpm+4; lm=1; pm=1; dm=0.5; }\r\nif (sceneNow==6) { bpm=60+20*dnaA; bm=0.6; am=0.25; lm=0.35; pm=0.75; dm=0.1; }\r\nif (sceneNow==7) { bpm=bpm+8; bm=0.85; am=0.25; lm=1; pm=1; dm=0.65; }\r\nlet phaseArc=bmm_mod(cueTime,72+48*dnaB)/(72+48*dnaB);\r\narc=0.5+(0.45*sin(phaseArc*6.2831853-1.5707963))*development;\r\nlet density=bmm_limit(0.15+0.65*orchestration+0.2*arc,0,1);\r\nlet desired=bpm*(0.85+0.30*danger)*(0.96+0.08*arc);\r\nif (sceneNow==3) desired=desired*(1+0.12*(1-organization)*sin(cueTime*0.64));\r\nbeatTempo=beatTempo+(desired-beatTempo)*min(1,d*2);\r\nif (play) {\r\n    cueTime=cueTime+d;\r\n    clock=clock+beatTempo*4*d/60;\r\n    if (clock>=1) {\r\n        clock=clock-1; tick=tick+1; evt=evt+1;\r\n        if (tick>=meter || tick==0) {\r\n            tick=0; bar=bar+1; cueBar=cueBar+1;\r\n            phraseCount=floor(cueBar/4);\r\n            meter=filmMeter;\r\n            if (sceneNow==1) { meter=16; if (complexity>0.55 && dnaC>0.5) meter=14; }\r\n            if (sceneNow==4) {\r\n                meter=16;\r\n                if (complexity>0.4 && bmm_mod(cueBar,3)==1) meter=14;\r\n                if (complexity>0.75 && bmm_mod(cueBar,4)==3) meter=20;\r\n            }\r\n            if (sceneNow==3) meter=12;\r\n            if (sceneNow==7) meter=12;\r\n            if (organization>0.92) meter=16;\r\n            harmonyAge=harmonyAge+1;\r\n            if (harmonyAge>=harmonyLength || cueBar==0) {\r\n                harmonyAge=0;\r\n                harmonyLength=1+floor((1-movement)*5);\r\n                if (sceneNow==2 || sceneNow==6) harmonyLength=harmonyLength+2;\r\n                if (sceneNow==4) harmonyLength=max(1,harmonyLength-2);\r\n                let harmonicChoice=bmm_gene(seedNow+phraseCount*17+cueBar*7,35);\r\n                let step=floor(harmonicChoice*7);\r\n                if (tonality>0.65 && bmm_mod(cueBar,8)==0) step=0;\r\n                if (tonality>0.65 && bmm_mod(cueBar,8)==6) step=4;\r\n                if (sceneNow==6) step=0;\r\n                if (sceneNow==7) step=bmm_mod(chordStep+2,7);\r\n                if (sceneNow==5 && repetition>0.4) step=bmm_mod(cueBar,4)*2;\r\n                chordStep=step;\r\n                root=43+filmKey;\r\n                chordRoot=root+bmm_degree(step,effectiveMode);\r\n                third=bmm_degree(step+2,effectiveMode)-bmm_degree(step,effectiveMode);\r\n                fifthSize=bmm_degree(step+4,effectiveMode)-bmm_degree(step,effectiveMode);\r\n                extSize=bmm_degree(step+6,effectiveMode)-bmm_degree(step,effectiveMode);\r\n                if (sceneNow==3) extSize=14;\r\n                if (sceneNow==6) { third=5; extSize=13; }\r\n                if (sceneNow==2) { third=1+floor(dnaD*5); fifthSize=6; extSize=13; }\r\n                if (sceneNow==7) { third=4; fifthSize=7; extSize=14; }\r\n                if ((1-tonality)*experimental>0.28) chordRoot=chordRoot+floor(harmonicChoice*5)-2;\r\n                padTarget1=bmm_fit(chordRoot+12,padTarget1,48,72);\r\n                padTarget2=bmm_fit(chordRoot+12+third,padTarget2,52,77);\r\n                padTarget3=bmm_fit(chordRoot+12+fifthSize,padTarget3,55,81);\r\n                padTarget4=bmm_fit(chordRoot+12+extSize,padTarget4,60,86);\r\n                pad1Hz=bmm_hz(padTarget1); pad2Hz=bmm_hz(padTarget2);\r\n                pad3Hz=bmm_hz(padTarget3); pad4Hz=bmm_hz(padTarget4);\r\n            }\r\n        }\r\n        let rr=bmm_gene(seedNow+evt*13,60+sceneNow);\r\n        let zz=bmm_gene(seedNow+evt*23,71+sceneNow);\r\n        let local=bmm_mod(tick,4);\r\n        let patternIndex=bmm_mod(evt,8+floor(dnaC*4));\r\n        let phraseMod=bmm_mod(phraseCount,6);\r\n        let themeIndex=bmm_mod(motifCursor,8);\r\n        if (0.35>repetition && phraseMod==2) themeIndex=7-themeIndex;\r\n        let degree=bmm_themeDegree(themeIndex,seedNow);\r\n        if (0.4>repetition && phraseMod==3) degree=4-degree;\r\n        if (0.5>repetition && phraseMod==4) degree=bmm_themeDegree(themeIndex,seedNow+129);\r\n        if (sceneNow==5 && phraseCount>1) degree=bmm_themeDegree(themeIndex,seedNow+129);\r\n        if (0.45>melody && zz>0.5) degree=degree+floor(rr*9)-4;\r\n        let note=root+24+bmm_degree(degree,effectiveMode);\r\n        if (0.45>tonality && rr>tonality) note=note+floor(zz*9)-4;\r\n        let leadTrig=0; let bassTrig=0; let arpTrig=0; let counterTrig=0;\r\n        let kickTrig=0; let snareTrig=0; let hatTrig=0; let tomTrig=0;\r\n        let bassNote=chordRoot-12; let arpNote=chordRoot+12+bmm_degree(bmm_mod(patternIndex,4)*2,effectiveMode);\r\n        // 0: opening titles — long phrases and cadences; no relentless beat.\r\n        if (sceneNow==0) {\r\n            if (tick==0 || (tick==10 && melody>0.4)) leadTrig=1;\r\n            if (tick==0) bassTrig=1;\r\n            if (arc>0.4 && bmm_mod(tick,3)==0) arpTrig=1;\r\n            if (arc>0.6 && tick==0 && bmm_mod(bar,4)==0) kickTrig=1;\r\n            if (tick==7 && phraseCount>0) counterTrig=1;\r\n        }\r\n        // 1: chase — independent 3/5/7-cell ostinatos with syncopated accents.\r\n        if (sceneNow==1) {\r\n            let cycleSize=3+2*floor(dnaC*3);\r\n            if (organization>0.8) cycleSize=4;\r\n            bassTrig=bmm_mod(evt,cycleSize)==0 || (tick==0);\r\n            arpTrig=bmm_mod(evt+floor(dnaD*5),5)==0 || (rhythm>0.65 && bmm_mod(evt,2)==0);\r\n            bassNote=root-12;\r\n            if (rr>0.65) bassNote=chordRoot-12+7;\r\n            leadTrig=bmm_mod(bar,4)==3 && (tick==0 || tick==6 || tick==11);\r\n            kickTrig=local==0 || (tick==7 && rhythm>0.4);\r\n            snareTrig=tick==4 || tick==12;\r\n            hatTrig=bmm_mod(evt,2)==0 || (rhythm>0.7 && rr>0.45);\r\n            tomTrig=tick>=meter-3 && bmm_mod(bar,4)==3;\r\n        }\r\n        // 2: alien encounter — completely independent free-time event scheduler below.\r\n        // 3: love scene — separate elastic phrase scheduler below, sparse bass.\r\n        if (sceneNow==3) { bassTrig=tick==0 && bmm_mod(bar,2)==0; }\r\n        // 4: final battle — thematic antiphony, odd meters and dramatic attacks.\r\n        if (sceneNow==4) {\r\n            bassTrig=bmm_mod(evt,3)==0 || tick==0;\r\n            arpTrig=bmm_mod(evt,5)==0 || (rhythm>0.5 && local==2);\r\n            leadTrig=(tick==0 || tick==3 || tick==9) && bmm_mod(bar,2)==0;\r\n            counterTrig=(tick==2 || tick==7 || tick==11) && bmm_mod(bar,2)==1;\r\n            kickTrig=tick==0 || tick==6 || tick==10;\r\n            snareTrig=tick==4 || tick==meter-4;\r\n            hatTrig=bmm_mod(tick,2)==0 && rr>0.2;\r\n            tomTrig=tick>=meter-3;\r\n        }\r\n        // 5: end credits — recapitulation of shared film material, broader resolutions.\r\n        if (sceneNow==5) {\r\n            leadTrig=tick==0 || tick==6 || tick==12;\r\n            bassTrig=tick==0 || tick==8;\r\n            arpTrig=bmm_mod(tick,4)==2;\r\n            counterTrig=tick==10 && phraseCount>0;\r\n            kickTrig=tick==0; snareTrig=tick==8 && arc>0.5;\r\n            hatTrig=bmm_mod(tick,4)==0 && arc>0.4;\r\n        }\r\n        // 6: suspense — pedal, irregular free-time gestures, sparse clock events.\r\n        if (sceneNow==6) {\r\n            bassNote=root-12; bassTrig=tick==0 && bmm_mod(bar,3)==0;\r\n        }\r\n        // 7: hero arrives — compound-meter fanfare with staggered brass responses.\r\n        if (sceneNow==7) {\r\n            leadTrig=tick==0 || tick==3 || tick==6;\r\n            counterTrig=tick==9;\r\n            bassTrig=tick==0 || tick==6;\r\n            kickTrig=tick==0; tomTrig=tick==meter-2;\r\n            note=root+24+bmm_degree(bmm_mod(motifCursor,4)*2,effectiveMode);\r\n        }\r\n        // Film character modifies the composition, not simply the playback speed.\r\n        if (filmKind==5 && sceneNow!=2 && sceneNow!=6 && sceneNow!=3) {\r\n            if (tick==3 || tick==11) bassTrig=1;\r\n            if (tick==6 && rr>0.3) arpTrig=1;\r\n        }\r\n        if (filmKind==0 && sceneNow!=1 && sceneNow!=4 && sceneNow!=7) { kickTrig=0; snareTrig=0; hatTrig=0; }\r\n        if (filmKind==1 && sceneNow!=3 && sceneNow!=5 && sceneNow!=7) bassNote=root-12;\r\n        if (0.2>organization && sceneNow!=1 && sceneNow!=4) {\r\n            if (rr>0.5) leadTrig=0;\r\n            if (zz>0.6) arpTrig=0;\r\n        }\r\n        if (rhythm>0.85 && sceneNow!=2 && sceneNow!=3 && sceneNow!=6) { if (tick==7 || tick==15) kickTrig=1; }\r\n        if (0.15>rhythm) { kickTrig=0; snareTrig=0; hatTrig=0; tomTrig=0; }\r\n        if (leadTrig && theme>0.03 && rr>0.12*(1-theme) && (density>0.35 || tick==0)) {\r\n            lastMelody=bmm_fit(note,lastMelody,55,88);\r\n            leadHz=bmm_hz(lastMelody); leadEnv=0.45+0.45*rr; leadAttack=0;\r\n            motifLast=degree; motifMemory=degree; motifAccent=rr;\r\n            motifCursor=motifCursor+1;\r\n        }\r\n        if (bassTrig && density>0.2) { bassHz=bmm_hz(bassNote); bassEnv=0.45+0.45*zz; bassAttack=0; }\r\n        if (arpTrig && density>0.4 && rr>0.16*(1-rhythm)) {\r\n            if (0.4>repetition) arpNote=arpNote+floor(zz*5)-2;\r\n            arpHz=bmm_hz(arpNote); arpEnv=0.5+0.4*rr; arpAttack=0;\r\n        }\r\n        if (counterTrig && density>0.55 && theme>0.2) {\r\n            lastCounter=bmm_fit(root+19+bmm_degree(4-motifLast,effectiveMode),lastCounter,55,82);\r\n            counterHz=bmm_hz(lastCounter); counterEnv=0.6; counterAttack=0;\r\n        }\r\n        if (kickTrig) kickEnv=0.8; if (snareTrig) { snareEnv=0.8; drumGate=1; }\r\n        if (hatTrig) hatEnv=0.35+0.3*zz; if (tomTrig) tomEnv=0.75;\r\n        if (tick==0 && (sceneNow==4 || sceneNow==7) && bmm_mod(bar,4)==0) hitEnv=0.9;\r\n    }\r\n    // Free time uses elapsed seconds, not the metric clock.\r\n    if (sceneNow==2 && cueTime>=nextAlien) {\r\n        let ar=bmm_gene(seedNow+floor(cueTime*19),93);\r\n        let aq=bmm_gene(seedNow+floor(cueTime*19),94);\r\n        nextAlien=cueTime+0.4+(1-density)*4+ar*(1+5*(1-organization));\r\n        let alienNote=48+filmKey+floor(aq*24);\r\n        if (tonality>0.6) alienNote=48+filmKey+bmm_degree(floor(aq*14),effectiveMode);\r\n        textureHz=bmm_hz(alienNote-12)*(1+experimental*0.035*ar);\r\n        textureEnv=0.6+0.4*ar;\r\n        if (aq>0.48 && theme>0.15) { counterHz=bmm_hz(alienNote); counterEnv=0.7; counterAttack=0; }\r\n        if (ar>0.82 && density>0.45) hitEnv=0.55;\r\n    }\r\n    if (sceneNow==6 && cueTime>=nextSuspense) {\r\n        let sx=bmm_gene(seedNow+floor(cueTime*31),96);\r\n        nextSuspense=cueTime+1+sx*(2+6*(1-organization));\r\n        if (sx>0.42) {\r\n            leadHz=bmm_hz(root+24+1+floor(sx*5)); leadEnv=0.35; leadAttack=0;\r\n        } else { textureHz=bmm_hz(root-5); textureEnv=0.5; }\r\n        if (sx>0.86 && danger>0.45) hitEnv=0.55;\r\n    }\r\n    if (sceneNow==3 && cueTime>=nextLove) {\r\n        let lr=bmm_gene(seedNow+motifCursor*17,100);\r\n        let li=bmm_mod(motifCursor,8);\r\n        let ld=bmm_themeDegree(li,seedNow);\r\n        if (melody>0.5 && li>0 && 7>li) ld=bmm_limit(motifMemory+floor(lr*3)-1,-2,7);\r\n        if (li==7) ld=0;\r\n        lastMelody=bmm_fit(root+24+bmm_degree(ld,effectiveMode),lastMelody,55,84);\r\n        leadHz=bmm_hz(lastMelody); leadEnv=0.65+0.25*lr; leadAttack=0;\r\n        motifMemory=ld; motifLast=ld; motifCursor=motifCursor+1;\r\n        nextLove=cueTime+(60/beatTempo)*(0.75+lr*(0.5+2*(1-organization)));\r\n        if (density>0.55 && bmm_mod(motifCursor,4)==0) {\r\n            counterHz=bmm_hz(chordRoot+19); counterEnv=0.55; counterAttack=0;\r\n        }\r\n    }\r\n}\r\n// A fixed, flexible synth architecture with seed-generated spectra and envelopes.\r\nlet wobble=sin(lfo.next(0.12+0.4*dnaF)*6.2831853);\r\nlet drift=sin(driftOsc.next(0.031+0.12*dnaD)*6.2831853);\r\nlet n=hiss.next(); let hn=(n-oldNoise)*0.5; oldNoise=n;\r\nnoiseLow=noiseLow+(n-noiseLow)*min(1,2000*d*6.2831853);\r\nlowTexture=lowTexture+(n-lowTexture)*min(1,90*d*6.2831853);\r\nlet digital=bmm_limit(0.5*era+0.5*production,0,1);\r\nlet bright=bmm_limit(0.1+0.55*synthetic+0.3*dnaE-0.25*darkness,0.05,1);\r\nlet bassType=floor(dnaA*6);\r\nlet leadType=floor(dnaB*6);\r\nlet padType=floor(dnaD*6);\r\nlet arpType=floor(dnaC*6);\r\nif (0.25>digital) { bassType=2; if (leadType==1) leadType=0; }\r\nif (digital>0.7 && dnaB>0.4) leadType=1;\r\nif (0.2>synthetic) { leadType=4; padType=4; bassType=0; }\r\nif (sceneNow==3) leadType=1;\r\nif (sceneNow==7) leadType=0;\r\nif (sceneNow==2) { leadType=5; padType=3; }\r\nsmoothLead=smoothLead+(leadHz-smoothLead)*min(1,d*(12+120*(1-melody)));\r\nsmoothBass=smoothBass+(bassHz-smoothBass)*min(1,d*90);\r\nlet ps=4+18*movement;\r\npad1Smooth=pad1Smooth+(pad1Hz-pad1Smooth)*min(1,d*ps);\r\npad2Smooth=pad2Smooth+(pad2Hz-pad2Smooth)*min(1,d*ps);\r\npad3Smooth=pad3Smooth+(pad3Hz-pad3Smooth)*min(1,d*ps);\r\npad4Smooth=pad4Smooth+(pad4Hz-pad4Smooth)*min(1,d*ps);\r\nlet attack=3+22*dnaF+35*(1-melody);\r\nif (sceneNow==1 || sceneNow==4) attack=attack*2;\r\nleadAttack=leadAttack+(1-leadAttack)*min(1,d*attack);\r\nbassAttack=bassAttack+(1-bassAttack)*min(1,d*90);\r\narpAttack=arpAttack+(1-arpAttack)*min(1,d*120);\r\ncounterAttack=counterAttack+(1-counterAttack)*min(1,d*(8+40*dnaE));\r\nlet bp=pBass.next(smoothBass); let bq=bassOscB.next(smoothBass*(1+floor(dnaC*4)));\r\nlet bass=bmm_timbre(bp,bq,bassType,bright,dnaA)*0.8+0.2*sin(subOsc.next(smoothBass*0.5)*6.2831853);\r\nlet ap=pArp.next(arpHz); let arp=bmm_timbre(ap,bmm_frac(ap*(1+floor(dnaD*5))),arpType,bright,dnaC);\r\nlet lp=pLead.next(smoothLead*(1+wobble*(0.001+0.003*cheese)));\r\nlet lq=pLead2.next(smoothLead*(1+floor(dnaB*4)+0.003));\r\nlet lead=bmm_timbre(lp,lq,leadType,bright,dnaE);\r\nlet pp1=p1.next(pad1Smooth*(1+0.002*drift));\r\nlet pp2=p2.next(pad2Smooth); let pp3=p3.next(pad3Smooth);\r\nlet pp4=extraPadL.next(pad4Smooth);\r\nlet qq1=p4.next(pad1Smooth*1.004); let qq2=p5.next(pad2Smooth*0.997);\r\nlet qq3=p6.next(pad3Smooth*1.006); let qq4=extraPadR.next(pad4Smooth*0.998);\r\nlet padL=(bmm_timbre(pp1,bmm_frac(pp1*2),padType,bright*0.45,dnaD)+bmm_timbre(pp2,bmm_frac(pp2*3),padType,bright*0.45,dnaD)+density*bmm_timbre(pp3,bmm_frac(pp3*2),padType,bright*0.4,dnaE)+density*bmm_timbre(pp4,bmm_frac(pp4*2),padType,bright*0.3,dnaE))/4;\r\nlet padR=(bmm_timbre(qq1,bmm_frac(qq1*2),padType,bright*0.45,dnaD)+bmm_timbre(qq2,bmm_frac(qq2*3),padType,bright*0.45,dnaD)+density*bmm_timbre(qq3,bmm_frac(qq3*2),padType,bright*0.4,dnaE)+density*bmm_timbre(qq4,bmm_frac(qq4*2),padType,bright*0.3,dnaE))/4;\r\nlet cp=counterOsc.next(counterHz); let cq=bellOsc.next(counterHz*(1.4+3*dnaE));\r\nlet counter=bmm_timbre(cp,cq,5,bright,dnaE)*counterEnv*counterAttack;\r\nlet tx=textureOsc.next(textureHz); let ty=textureOscB.next(textureHz*(1.414+experimental*dnaF));\r\nlet texture=(sin(tx*6.2831853+3*sin(ty*6.2831853))*0.7+lowTexture*0.3)*textureEnv;\r\nlet cut=120+2000*(1-darkness)+1800*bright;\r\nbassFilter=bassFilter+(bass-bassFilter)*min(1,d*6.2831853*(cut*0.5+600*bassEnv));\r\nleadFilter=leadFilter+(lead-leadFilter)*min(1,d*6.2831853*cut);\r\narpFilter=arpFilter+(arp-arpFilter)*min(1,d*6.2831853*cut);\r\npadLowL=padLowL+(padL-padLowL)*min(1,d*6.2831853*cut*0.4);\r\npadLowR=padLowR+(padR-padLowR)*min(1,d*6.2831853*cut*0.4);\r\nlet kick=sin(kickOsc.next(38+90*kickEnv*kickEnv)*6.2831853)*kickEnv*kickEnv;\r\nlet snare=(noiseLow*0.7+sin(snareOsc.next(155+70*snareEnv)*6.2831853)*0.3)*snareEnv;\r\nlet hat=hn*hatEnv;\r\nlet tom=sin(tomOsc.next(55+110*tomEnv)*6.2831853)*tomEnv;\r\nlet impact=(sin(hitOsc.next(36+60*hitEnv)*6.2831853)+0.4*sin(hitOsc2.next(93+60*hitEnv)*6.2831853))*hitEnv*hitEnv;\r\nlet brass=bmm_wave(brassOsc.next(pad1Smooth*0.5),0.85);\r\nlet expressive=0.75+0.5*arc*dynamics;\r\nlet gpad=bmm_limit((0.2+0.8*density)*pm,0,1);\r\nif (sceneNow==1) gpad=gpad*0.65;\r\nif (sceneNow==2) gpad=gpad*0.8;\r\nif (sceneNow==6 && sin(cueTime*0.17)>0.65) gpad=gpad*0.15;\r\nbreath=breath+(gpad-breath)*min(1,d*0.8);\r\nswell=swell+(arc-swell)*min(1,d*0.7);\r\nlet bs=bassFilter*bassAttack*bassEnv*bm*0.27*mixbass;\r\nlet ls=leadFilter*leadAttack*leadEnv*lm*0.19*mixlead*theme;\r\nlet asig=arpFilter*arpAttack*arpEnv*am*0.12*mixarp;\r\nlet cs=counter*mixlead*theme*0.12;\r\nlet drums=dm*mixdrums*(kick*0.32+snare*0.2+hat*0.07+tom*0.27);\r\nlet gsn=gateDelay.next(snare*dm*mixdrums,sr*0.065)*drumGate*digital*0.13;\r\nlet pads=breath*mixpad*(0.23+0.11*scale);\r\nlet ts=texture*mixfx*0.25;\r\nlet fx=impact*mixfx*0.22;\r\nif (sceneNow==7 || sceneNow==4) fx=fx+brass*swell*leadEnv*mixfx*0.14*scale;\r\nlet chL=chorusL.next(padLowL*pads,sr*(0.016+wobble*0.003));\r\nlet chR=chorusR.next(padLowR*pads,sr*(0.021-wobble*0.003));\r\nlet dryL=(bs+ls+asig*0.7+cs*0.5+drums+gsn+padLowL*pads+chR*0.35+ts+fx)*expressive;\r\nlet dryR=(bs+ls*0.95+asig+cs+drums+gsn+padLowR*pads+chL*0.35+ts*0.8+fx)*expressive;\r\nechoL=delayL.next((ls+asig*0.6+cs+echoR*0.29)*fade,sr*(0.29+wobble*0.002));\r\nechoR=delayR.next((ls*0.8+cs+echoL*0.31)*fade,sr*(0.43-wobble*0.003));\r\nrvA=hallA.next((dryL*0.34+rvB*0.52+rvD*0.13)*fade,sr*0.071);\r\nrvB=hallB.next((dryR*0.34+rvA*0.48-rvC*0.14)*fade,sr*0.113);\r\nrvC=hallC.next((dryL*0.25+rvD*0.52-rvA*0.12)*fade,sr*0.163);\r\nrvD=hallD.next((dryR*0.25+rvC*0.48+rvB*0.13)*fade,sr*0.197);\r\nreverbToneL=reverbToneL+((rvA+rvC)-reverbToneL)*min(1,d*(1000+5000*digital));\r\nreverbToneR=reverbToneR+((rvB+rvD)-reverbToneR)*min(1,d*(1000+5000*digital));\r\nlet left=dryL+space*(echoL*0.6+reverbToneL*0.65);\r\nlet right=dryR+space*(echoR*0.6+reverbToneR*0.65);\r\nlet ldRate=0.7+3*(1-melody)+2*danger;\r\nif (sceneNow==3) ldRate=0.6+1.5*dnaF;\r\nif (sceneNow==6) ldRate=0.5;\r\nleadEnv=leadEnv*max(0,1-d*ldRate);\r\nbassEnv=bassEnv*max(0,1-d*(1.5+6*rhythm));\r\narpEnv=arpEnv*max(0,1-d*(3+13*rhythm));\r\ncounterEnv=counterEnv*max(0,1-d*(0.6+3*dnaE));\r\ntextureEnv=textureEnv*max(0,1-d*(0.25+1.3*dnaD));\r\nkickEnv=kickEnv*max(0,1-d*11);\r\nsnareEnv=snareEnv*max(0,1-d*(8-3*digital));\r\nhatEnv=hatEnv*max(0,1-d*32);\r\ntomEnv=tomEnv*max(0,1-d*6);\r\nhitEnv=hitEnv*max(0,1-d*2.5);\r\ndrumGate=drumGate*max(0,1-d*4);\r\nlet target=0; if (play) target=1;\r\nfade=fade+(target-fade)*min(1,d*18);\r\nout1=(left/(1+abs(left)))*fade*vol;\r\nout2=(right/(1+abs(right)))*fade*vol;\r\n",
+                    "hot": 0
+                  },
+                  "rnbo_classname": "codebox~",
+                  "rnbo_serial": 11,
+                  "rnbo_uniqueid": "score_engine",
+                  "outlettype": [
+                    "signal",
+                    "signal"
+                  ]
+                }
+              },
+              {
+                "box": {
+                  "id": "obj-12",
+                  "maxclass": "newobj",
+                  "patching_rect": [
+                    25,
+                    900,
+                    100,
+                    23
+                  ],
+                  "numinlets": 1,
+                  "numoutlets": 0,
+                  "text": "out~ 1",
+                  "rnbo_classname": "out~",
+                  "rnbo_serial": 12,
+                  "rnbo_uniqueid": "out1",
+                  "outlettype": []
+                }
+              },
+              {
+                "box": {
+                  "id": "obj-13",
+                  "maxclass": "newobj",
+                  "patching_rect": [
+                    165,
+                    900,
+                    100,
+                    23
+                  ],
+                  "numinlets": 1,
+                  "numoutlets": 0,
+                  "text": "out~ 2",
+                  "rnbo_classname": "out~",
+                  "rnbo_serial": 13,
+                  "rnbo_uniqueid": "out2",
+                  "outlettype": []
+                }
+              },
+              {
+                "box": {
+                  "id": "obj-20",
+                  "maxclass": "newobj",
+                  "patching_rect": [
+                    25,
+                    115,
+                    215,
+                    23
+                  ],
+                  "numinlets": 2,
+                  "numoutlets": 2,
+                  "text": "param development 0.78 @min 0 @max 1",
+                  "rnbo_classname": "param",
+                  "rnbo_serial": 20,
+                  "rnbo_uniqueid": "development",
+                  "rnbo_extra_attributes": {
+                    "minimum": 0,
+                    "maximum": 1,
+                    "sendinit": 1,
+                    "preset": 1,
+                    "steps": 0
+                  },
+                  "outlettype": [
+                    "",
+                    ""
+                  ]
+                }
+              },
+              {
+                "box": {
+                  "id": "obj-21",
+                  "maxclass": "newobj",
+                  "patching_rect": [
+                    255,
+                    115,
+                    215,
+                    23
+                  ],
+                  "numinlets": 2,
+                  "numoutlets": 2,
+                  "text": "param harmony 0.62 @min 0 @max 1",
+                  "rnbo_classname": "param",
+                  "rnbo_serial": 21,
+                  "rnbo_uniqueid": "harmony",
+                  "rnbo_extra_attributes": {
+                    "minimum": 0,
+                    "maximum": 1,
+                    "sendinit": 1,
+                    "preset": 1,
+                    "steps": 0
+                  },
+                  "outlettype": [
+                    "",
+                    ""
+                  ]
+                }
+              },
+              {
+                "box": {
+                  "id": "obj-22",
+                  "maxclass": "newobj",
+                  "patching_rect": [
+                    485,
+                    115,
+                    215,
+                    23
+                  ],
+                  "numinlets": 2,
+                  "numoutlets": 2,
+                  "text": "param scale 0.7 @min 0 @max 1",
+                  "rnbo_classname": "param",
+                  "rnbo_serial": 22,
+                  "rnbo_uniqueid": "scale",
+                  "rnbo_extra_attributes": {
+                    "minimum": 0,
+                    "maximum": 1,
+                    "sendinit": 1,
+                    "preset": 1,
+                    "steps": 0
+                  },
+                  "outlettype": [
+                    "",
+                    ""
+                  ]
+                }
+              },
+              {
+                "box": {
+                  "id": "obj-23",
+                  "maxclass": "newobj",
+                  "patching_rect": [
+                    715,
+                    115,
+                    215,
+                    23
+                  ],
+                  "numinlets": 2,
+                  "numoutlets": 2,
+                  "text": "param rhythm 0.45 @min 0 @max 1",
+                  "rnbo_classname": "param",
+                  "rnbo_serial": 23,
+                  "rnbo_uniqueid": "rhythm",
+                  "rnbo_extra_attributes": {
+                    "minimum": 0,
+                    "maximum": 1,
+                    "sendinit": 1,
+                    "preset": 1,
+                    "steps": 0
+                  },
+                  "outlettype": [
+                    "",
+                    ""
+                  ]
+                }
+              },
+              {
+                "box": {
+                  "id": "obj-24",
+                  "maxclass": "newobj",
+                  "patching_rect": [
+                    945,
+                    115,
+                    215,
+                    23
+                  ],
+                  "numinlets": 2,
+                  "numoutlets": 2,
+                  "text": "param dynamics 0.8 @min 0 @max 1",
+                  "rnbo_classname": "param",
+                  "rnbo_serial": 24,
+                  "rnbo_uniqueid": "dynamics",
+                  "rnbo_extra_attributes": {
+                    "minimum": 0,
+                    "maximum": 1,
+                    "sendinit": 1,
+                    "preset": 1,
+                    "steps": 0
+                  },
+                  "outlettype": [
+                    "",
+                    ""
+                  ]
+                }
+              },
+              {
+                "box": {
+                  "id": "obj-25",
+                  "maxclass": "newobj",
+                  "patching_rect": [
+                    1175,
+                    115,
+                    215,
+                    23
+                  ],
+                  "numinlets": 2,
+                  "numoutlets": 2,
+                  "text": "param theme 0.65 @min 0 @max 1",
+                  "rnbo_classname": "param",
+                  "rnbo_serial": 25,
+                  "rnbo_uniqueid": "theme",
+                  "rnbo_extra_attributes": {
+                    "minimum": 0,
+                    "maximum": 1,
+                    "sendinit": 1,
+                    "preset": 1,
+                    "steps": 0
+                  },
+                  "outlettype": [
+                    "",
+                    ""
+                  ]
+                }
+              },
+              {
+                "box": {
+                  "id": "obj-26",
+                  "maxclass": "newobj",
+                  "patching_rect": [
+                    25,
+                    161,
+                    215,
+                    23
+                  ],
+                  "numinlets": 2,
+                  "numoutlets": 2,
+                  "text": "param space 0.72 @min 0 @max 1",
+                  "rnbo_classname": "param",
+                  "rnbo_serial": 26,
+                  "rnbo_uniqueid": "space",
+                  "rnbo_extra_attributes": {
+                    "minimum": 0,
+                    "maximum": 1,
+                    "sendinit": 1,
+                    "preset": 1,
+                    "steps": 0
+                  },
+                  "outlettype": [
+                    "",
+                    ""
+                  ]
+                }
+              },
+              {
+                "box": {
+                  "id": "obj-27",
+                  "maxclass": "newobj",
+                  "patching_rect": [
+                    255,
+                    161,
+                    215,
+                    23
+                  ],
+                  "numinlets": 2,
+                  "numoutlets": 2,
+                  "text": "param mixbass 0.8 @min 0 @max 1",
+                  "rnbo_classname": "param",
+                  "rnbo_serial": 27,
+                  "rnbo_uniqueid": "mixbass",
+                  "rnbo_extra_attributes": {
+                    "minimum": 0,
+                    "maximum": 1,
+                    "sendinit": 1,
+                    "preset": 1,
+                    "steps": 0
+                  },
+                  "outlettype": [
+                    "",
+                    ""
+                  ]
+                }
+              },
+              {
+                "box": {
+                  "id": "obj-28",
+                  "maxclass": "newobj",
+                  "patching_rect": [
+                    485,
+                    161,
+                    215,
+                    23
+                  ],
+                  "numinlets": 2,
+                  "numoutlets": 2,
+                  "text": "param mixarp 0.75 @min 0 @max 1",
+                  "rnbo_classname": "param",
+                  "rnbo_serial": 28,
+                  "rnbo_uniqueid": "mixarp",
+                  "rnbo_extra_attributes": {
+                    "minimum": 0,
+                    "maximum": 1,
+                    "sendinit": 1,
+                    "preset": 1,
+                    "steps": 0
+                  },
+                  "outlettype": [
+                    "",
+                    ""
+                  ]
+                }
+              },
+              {
+                "box": {
+                  "id": "obj-29",
+                  "maxclass": "newobj",
+                  "patching_rect": [
+                    715,
+                    161,
+                    215,
+                    23
+                  ],
+                  "numinlets": 2,
+                  "numoutlets": 2,
+                  "text": "param mixlead 0.8 @min 0 @max 1",
+                  "rnbo_classname": "param",
+                  "rnbo_serial": 29,
+                  "rnbo_uniqueid": "mixlead",
+                  "rnbo_extra_attributes": {
+                    "minimum": 0,
+                    "maximum": 1,
+                    "sendinit": 1,
+                    "preset": 1,
+                    "steps": 0
+                  },
+                  "outlettype": [
+                    "",
+                    ""
+                  ]
+                }
+              },
+              {
+                "box": {
+                  "id": "obj-30",
+                  "maxclass": "newobj",
+                  "patching_rect": [
+                    945,
+                    161,
+                    215,
+                    23
+                  ],
+                  "numinlets": 2,
+                  "numoutlets": 2,
+                  "text": "param mixpad 0.85 @min 0 @max 1",
+                  "rnbo_classname": "param",
+                  "rnbo_serial": 30,
+                  "rnbo_uniqueid": "mixpad",
+                  "rnbo_extra_attributes": {
+                    "minimum": 0,
+                    "maximum": 1,
+                    "sendinit": 1,
+                    "preset": 1,
+                    "steps": 0
+                  },
+                  "outlettype": [
+                    "",
+                    ""
+                  ]
+                }
+              },
+              {
+                "box": {
+                  "id": "obj-31",
+                  "maxclass": "newobj",
+                  "patching_rect": [
+                    1175,
+                    161,
+                    215,
+                    23
+                  ],
+                  "numinlets": 2,
+                  "numoutlets": 2,
+                  "text": "param mixdrums 0.75 @min 0 @max 1",
+                  "rnbo_classname": "param",
+                  "rnbo_serial": 31,
+                  "rnbo_uniqueid": "mixdrums",
+                  "rnbo_extra_attributes": {
+                    "minimum": 0,
+                    "maximum": 1,
+                    "sendinit": 1,
+                    "preset": 1,
+                    "steps": 0
+                  },
+                  "outlettype": [
+                    "",
+                    ""
+                  ]
+                }
+              },
+              {
+                "box": {
+                  "id": "obj-32",
+                  "maxclass": "newobj",
+                  "patching_rect": [
+                    25,
+                    207,
+                    215,
+                    23
+                  ],
+                  "numinlets": 2,
+                  "numoutlets": 2,
+                  "text": "param mixfx 0.75 @min 0 @max 1",
+                  "rnbo_classname": "param",
+                  "rnbo_serial": 32,
+                  "rnbo_uniqueid": "mixfx",
+                  "rnbo_extra_attributes": {
+                    "minimum": 0,
+                    "maximum": 1,
+                    "sendinit": 1,
+                    "preset": 1,
+                    "steps": 0
+                  },
+                  "outlettype": [
+                    "",
+                    ""
+                  ]
+                }
+              },
+              {
+                "box": {
+                  "id": "obj-40",
+                  "maxclass": "newobj",
+                  "patching_rect": [
+                    25,
+                    265,
+                    225,
+                    23
+                  ],
+                  "numinlets": 2,
+                  "numoutlets": 2,
+                  "text": "param tonality 0.75 @min 0 @max 1",
+                  "rnbo_classname": "param",
+                  "rnbo_serial": 40,
+                  "rnbo_uniqueid": "tonality",
+                  "rnbo_extra_attributes": {
+                    "minimum": 0,
+                    "maximum": 1,
+                    "sendinit": 1,
+                    "preset": 1,
+                    "steps": 0
+                  },
+                  "outlettype": [
+                    "",
+                    ""
+                  ]
+                }
+              },
+              {
+                "box": {
+                  "id": "obj-41",
+                  "maxclass": "newobj",
+                  "patching_rect": [
+                    260,
+                    265,
+                    225,
+                    23
+                  ],
+                  "numinlets": 2,
+                  "numoutlets": 2,
+                  "text": "param movement 0.5 @min 0 @max 1",
+                  "rnbo_classname": "param",
+                  "rnbo_serial": 41,
+                  "rnbo_uniqueid": "movement",
+                  "rnbo_extra_attributes": {
+                    "minimum": 0,
+                    "maximum": 1,
+                    "sendinit": 1,
+                    "preset": 1,
+                    "steps": 0
+                  },
+                  "outlettype": [
+                    "",
+                    ""
+                  ]
+                }
+              },
+              {
+                "box": {
+                  "id": "obj-42",
+                  "maxclass": "newobj",
+                  "patching_rect": [
+                    495,
+                    265,
+                    225,
+                    23
+                  ],
+                  "numinlets": 2,
+                  "numoutlets": 2,
+                  "text": "param organization 0.65 @min 0 @max 1",
+                  "rnbo_classname": "param",
+                  "rnbo_serial": 42,
+                  "rnbo_uniqueid": "organization",
+                  "rnbo_extra_attributes": {
+                    "minimum": 0,
+                    "maximum": 1,
+                    "sendinit": 1,
+                    "preset": 1,
+                    "steps": 0
+                  },
+                  "outlettype": [
+                    "",
+                    ""
+                  ]
+                }
+              },
+              {
+                "box": {
+                  "id": "obj-43",
+                  "maxclass": "newobj",
+                  "patching_rect": [
+                    730,
+                    265,
+                    225,
+                    23
+                  ],
+                  "numinlets": 2,
+                  "numoutlets": 2,
+                  "text": "param melody 0.7 @min 0 @max 1",
+                  "rnbo_classname": "param",
+                  "rnbo_serial": 43,
+                  "rnbo_uniqueid": "melody",
+                  "rnbo_extra_attributes": {
+                    "minimum": 0,
+                    "maximum": 1,
+                    "sendinit": 1,
+                    "preset": 1,
+                    "steps": 0
+                  },
+                  "outlettype": [
+                    "",
+                    ""
+                  ]
+                }
+              },
+              {
+                "box": {
+                  "id": "obj-44",
+                  "maxclass": "newobj",
+                  "patching_rect": [
+                    965,
+                    265,
+                    225,
+                    23
+                  ],
+                  "numinlets": 2,
+                  "numoutlets": 2,
+                  "text": "param repetition 0.4 @min 0 @max 1",
+                  "rnbo_classname": "param",
+                  "rnbo_serial": 44,
+                  "rnbo_uniqueid": "repetition",
+                  "rnbo_extra_attributes": {
+                    "minimum": 0,
+                    "maximum": 1,
+                    "sendinit": 1,
+                    "preset": 1,
+                    "steps": 0
+                  },
+                  "outlettype": [
+                    "",
+                    ""
+                  ]
+                }
+              },
+              {
+                "box": {
+                  "id": "obj-45",
+                  "maxclass": "newobj",
+                  "patching_rect": [
+                    1200,
+                    265,
+                    225,
+                    23
+                  ],
+                  "numinlets": 2,
+                  "numoutlets": 2,
+                  "text": "param orchestration 0.7 @min 0 @max 1",
+                  "rnbo_classname": "param",
+                  "rnbo_serial": 45,
+                  "rnbo_uniqueid": "orchestration",
+                  "rnbo_extra_attributes": {
+                    "minimum": 0,
+                    "maximum": 1,
+                    "sendinit": 1,
+                    "preset": 1,
+                    "steps": 0
+                  },
+                  "outlettype": [
+                    "",
+                    ""
+                  ]
+                }
+              },
+              {
+                "box": {
+                  "id": "obj-46",
+                  "maxclass": "newobj",
+                  "patching_rect": [
+                    25,
+                    300,
+                    225,
+                    23
+                  ],
+                  "numinlets": 2,
+                  "numoutlets": 2,
+                  "text": "param synthetic 0.65 @min 0 @max 1",
+                  "rnbo_classname": "param",
+                  "rnbo_serial": 46,
+                  "rnbo_uniqueid": "synthetic",
+                  "rnbo_extra_attributes": {
+                    "minimum": 0,
+                    "maximum": 1,
+                    "sendinit": 1,
+                    "preset": 1,
+                    "steps": 0
+                  },
+                  "outlettype": [
+                    "",
+                    ""
+                  ]
+                }
+              },
+              {
+                "box": {
+                  "id": "obj-47",
+                  "maxclass": "newobj",
+                  "patching_rect": [
+                    260,
+                    300,
+                    225,
+                    23
+                  ],
+                  "numinlets": 2,
+                  "numoutlets": 2,
+                  "text": "param experimental 0.3 @min 0 @max 1",
+                  "rnbo_classname": "param",
+                  "rnbo_serial": 47,
+                  "rnbo_uniqueid": "experimental",
+                  "rnbo_extra_attributes": {
+                    "minimum": 0,
+                    "maximum": 1,
+                    "sendinit": 1,
+                    "preset": 1,
+                    "steps": 0
+                  },
+                  "outlettype": [
+                    "",
+                    ""
+                  ]
+                }
+              },
+              {
+                "box": {
+                  "id": "obj-48",
+                  "maxclass": "newobj",
+                  "patching_rect": [
+                    495,
+                    300,
+                    225,
+                    23
+                  ],
+                  "numinlets": 2,
+                  "numoutlets": 2,
+                  "text": "param production 0.5 @min 0 @max 1",
+                  "rnbo_classname": "param",
+                  "rnbo_serial": 48,
+                  "rnbo_uniqueid": "production",
+                  "rnbo_extra_attributes": {
+                    "minimum": 0,
+                    "maximum": 1,
+                    "sendinit": 1,
+                    "preset": 1,
+                    "steps": 0
+                  },
+                  "outlettype": [
+                    "",
+                    ""
+                  ]
+                }
+              }
+            ],
+            "lines": [
+              {
+                "patchline": {
+                  "source": [
+                    "obj-1",
+                    0
+                  ],
+                  "destination": [
+                    "obj-11",
+                    0
+                  ]
+                }
+              },
+              {
+                "patchline": {
+                  "source": [
+                    "obj-2",
+                    0
+                  ],
+                  "destination": [
+                    "obj-11",
+                    1
+                  ]
+                }
+              },
+              {
+                "patchline": {
+                  "source": [
+                    "obj-3",
+                    0
+                  ],
+                  "destination": [
+                    "obj-11",
+                    2
+                  ]
+                }
+              },
+              {
+                "patchline": {
+                  "source": [
+                    "obj-4",
+                    0
+                  ],
+                  "destination": [
+                    "obj-11",
+                    3
+                  ]
+                }
+              },
+              {
+                "patchline": {
+                  "source": [
+                    "obj-5",
+                    0
+                  ],
+                  "destination": [
+                    "obj-11",
+                    4
+                  ]
+                }
+              },
+              {
+                "patchline": {
+                  "source": [
+                    "obj-6",
+                    0
+                  ],
+                  "destination": [
+                    "obj-11",
+                    5
+                  ]
+                }
+              },
+              {
+                "patchline": {
+                  "source": [
+                    "obj-7",
+                    0
+                  ],
+                  "destination": [
+                    "obj-11",
+                    6
+                  ]
+                }
+              },
+              {
+                "patchline": {
+                  "source": [
+                    "obj-8",
+                    0
+                  ],
+                  "destination": [
+                    "obj-11",
+                    7
+                  ]
+                }
+              },
+              {
+                "patchline": {
+                  "source": [
+                    "obj-9",
+                    0
+                  ],
+                  "destination": [
+                    "obj-11",
+                    8
+                  ]
+                }
+              },
+              {
+                "patchline": {
+                  "source": [
+                    "obj-10",
+                    0
+                  ],
+                  "destination": [
+                    "obj-11",
+                    9
+                  ]
+                }
+              },
+              {
+                "patchline": {
+                  "source": [
+                    "obj-11",
+                    0
+                  ],
+                  "destination": [
+                    "obj-12",
+                    0
+                  ]
+                }
+              },
+              {
+                "patchline": {
+                  "source": [
+                    "obj-11",
+                    1
+                  ],
+                  "destination": [
+                    "obj-13",
+                    0
+                  ]
+                }
+              },
+              {
+                "patchline": {
+                  "source": [
+                    "obj-20",
+                    0
+                  ],
+                  "destination": [
+                    "obj-11",
+                    10
+                  ]
+                }
+              },
+              {
+                "patchline": {
+                  "source": [
+                    "obj-21",
+                    0
+                  ],
+                  "destination": [
+                    "obj-11",
+                    11
+                  ]
+                }
+              },
+              {
+                "patchline": {
+                  "source": [
+                    "obj-22",
+                    0
+                  ],
+                  "destination": [
+                    "obj-11",
+                    12
+                  ]
+                }
+              },
+              {
+                "patchline": {
+                  "source": [
+                    "obj-23",
+                    0
+                  ],
+                  "destination": [
+                    "obj-11",
+                    13
+                  ]
+                }
+              },
+              {
+                "patchline": {
+                  "source": [
+                    "obj-24",
+                    0
+                  ],
+                  "destination": [
+                    "obj-11",
+                    14
+                  ]
+                }
+              },
+              {
+                "patchline": {
+                  "source": [
+                    "obj-25",
+                    0
+                  ],
+                  "destination": [
+                    "obj-11",
+                    15
+                  ]
+                }
+              },
+              {
+                "patchline": {
+                  "source": [
+                    "obj-26",
+                    0
+                  ],
+                  "destination": [
+                    "obj-11",
+                    16
+                  ]
+                }
+              },
+              {
+                "patchline": {
+                  "source": [
+                    "obj-27",
+                    0
+                  ],
+                  "destination": [
+                    "obj-11",
+                    17
+                  ]
+                }
+              },
+              {
+                "patchline": {
+                  "source": [
+                    "obj-28",
+                    0
+                  ],
+                  "destination": [
+                    "obj-11",
+                    18
+                  ]
+                }
+              },
+              {
+                "patchline": {
+                  "source": [
+                    "obj-29",
+                    0
+                  ],
+                  "destination": [
+                    "obj-11",
+                    19
+                  ]
+                }
+              },
+              {
+                "patchline": {
+                  "source": [
+                    "obj-30",
+                    0
+                  ],
+                  "destination": [
+                    "obj-11",
+                    20
+                  ]
+                }
+              },
+              {
+                "patchline": {
+                  "source": [
+                    "obj-31",
+                    0
+                  ],
+                  "destination": [
+                    "obj-11",
+                    21
+                  ]
+                }
+              },
+              {
+                "patchline": {
+                  "source": [
+                    "obj-32",
+                    0
+                  ],
+                  "destination": [
+                    "obj-11",
+                    22
+                  ]
+                }
+              },
+              {
+                "patchline": {
+                  "source": [
+                    "obj-40",
+                    0
+                  ],
+                  "destination": [
+                    "obj-11",
+                    23
+                  ]
+                }
+              },
+              {
+                "patchline": {
+                  "source": [
+                    "obj-41",
+                    0
+                  ],
+                  "destination": [
+                    "obj-11",
+                    24
+                  ]
+                }
+              },
+              {
+                "patchline": {
+                  "source": [
+                    "obj-42",
+                    0
+                  ],
+                  "destination": [
+                    "obj-11",
+                    25
+                  ]
+                }
+              },
+              {
+                "patchline": {
+                  "source": [
+                    "obj-43",
+                    0
+                  ],
+                  "destination": [
+                    "obj-11",
+                    26
+                  ]
+                }
+              },
+              {
+                "patchline": {
+                  "source": [
+                    "obj-44",
+                    0
+                  ],
+                  "destination": [
+                    "obj-11",
+                    27
+                  ]
+                }
+              },
+              {
+                "patchline": {
+                  "source": [
+                    "obj-45",
+                    0
+                  ],
+                  "destination": [
+                    "obj-11",
+                    28
+                  ]
+                }
+              },
+              {
+                "patchline": {
+                  "source": [
+                    "obj-46",
+                    0
+                  ],
+                  "destination": [
+                    "obj-11",
+                    29
+                  ]
+                }
+              },
+              {
+                "patchline": {
+                  "source": [
+                    "obj-47",
+                    0
+                  ],
+                  "destination": [
+                    "obj-11",
+                    30
+                  ]
+                }
+              },
+              {
+                "patchline": {
+                  "source": [
+                    "obj-48",
+                    0
+                  ],
+                  "destination": [
+                    "obj-11",
+                    31
+                  ]
+                }
+              }
+            ],
+            "title": "B-Movie Machine Engine"
+          },
+          "autosave": 1,
+          "inletInfo": {
+            "IOInfo": []
+          },
+          "outletInfo": {
+            "IOInfo": [
+              {
+                "type": "signal",
+                "index": 1,
+                "tag": "out1",
+                "comment": "Left"
+              },
+              {
+                "type": "signal",
+                "index": 2,
+                "tag": "out2",
+                "comment": "Right"
+              }
+            ]
+          },
+          "outlettype": [
+            "signal",
+            "signal",
+            "list"
+          ]
+        }
+      },
+      {
+        "box": {
+          "id": "obj-10",
+          "maxclass": "comment",
+          "patching_rect": [
+            28,
+            145,
+            220,
+            22
+          ],
+          "numinlets": 1,
+          "numoutlets": 0,
+          "text": "Opening credits",
+          "fontsize": 13,
+          "fontface": 1
+        }
+      },
+      {
+        "box": {
+          "id": "obj-20",
+          "maxclass": "message",
+          "patching_rect": [
+            28,
+            170,
+            90,
+            23
+          ],
+          "numinlets": 2,
+          "numoutlets": 1,
+          "text": "scene 0",
+          "outlettype": [
+            ""
+          ]
+        }
+      },
+      {
+        "box": {
+          "id": "obj-11",
+          "maxclass": "comment",
+          "patching_rect": [
+            268,
+            145,
+            220,
+            22
+          ],
+          "numinlets": 1,
+          "numoutlets": 0,
+          "text": "Car chase",
+          "fontsize": 13,
+          "fontface": 1
+        }
+      },
+      {
+        "box": {
+          "id": "obj-21",
+          "maxclass": "message",
+          "patching_rect": [
+            268,
+            170,
+            90,
+            23
+          ],
+          "numinlets": 2,
+          "numoutlets": 1,
+          "text": "scene 1",
+          "outlettype": [
+            ""
+          ]
+        }
+      },
+      {
+        "box": {
+          "id": "obj-12",
+          "maxclass": "comment",
+          "patching_rect": [
+            508,
+            145,
+            220,
+            22
+          ],
+          "numinlets": 1,
+          "numoutlets": 0,
+          "text": "Alien encounter",
+          "fontsize": 13,
+          "fontface": 1
+        }
+      },
+      {
+        "box": {
+          "id": "obj-22",
+          "maxclass": "message",
+          "patching_rect": [
+            508,
+            170,
+            90,
+            23
+          ],
+          "numinlets": 2,
+          "numoutlets": 1,
+          "text": "scene 2",
+          "outlettype": [
+            ""
+          ]
+        }
+      },
+      {
+        "box": {
+          "id": "obj-13",
+          "maxclass": "comment",
+          "patching_rect": [
+            748,
+            145,
+            220,
+            22
+          ],
+          "numinlets": 1,
+          "numoutlets": 0,
+          "text": "Love scene",
+          "fontsize": 13,
+          "fontface": 1
+        }
+      },
+      {
+        "box": {
+          "id": "obj-23",
+          "maxclass": "message",
+          "patching_rect": [
+            748,
+            170,
+            90,
+            23
+          ],
+          "numinlets": 2,
+          "numoutlets": 1,
+          "text": "scene 3",
+          "outlettype": [
+            ""
+          ]
+        }
+      },
+      {
+        "box": {
+          "id": "obj-14",
+          "maxclass": "comment",
+          "patching_rect": [
+            28,
+            212,
+            220,
+            22
+          ],
+          "numinlets": 1,
+          "numoutlets": 0,
+          "text": "Final battle",
+          "fontsize": 13,
+          "fontface": 1
+        }
+      },
+      {
+        "box": {
+          "id": "obj-24",
+          "maxclass": "message",
+          "patching_rect": [
+            28,
+            237,
+            90,
+            23
+          ],
+          "numinlets": 2,
+          "numoutlets": 1,
+          "text": "scene 4",
+          "outlettype": [
+            ""
+          ]
+        }
+      },
+      {
+        "box": {
+          "id": "obj-15",
+          "maxclass": "comment",
+          "patching_rect": [
+            268,
+            212,
+            220,
+            22
+          ],
+          "numinlets": 1,
+          "numoutlets": 0,
+          "text": "End credits",
+          "fontsize": 13,
+          "fontface": 1
+        }
+      },
+      {
+        "box": {
+          "id": "obj-25",
+          "maxclass": "message",
+          "patching_rect": [
+            268,
+            237,
+            90,
+            23
+          ],
+          "numinlets": 2,
+          "numoutlets": 1,
+          "text": "scene 5",
+          "outlettype": [
+            ""
+          ]
+        }
+      },
+      {
+        "box": {
+          "id": "obj-16",
+          "maxclass": "comment",
+          "patching_rect": [
+            508,
+            212,
+            220,
+            22
+          ],
+          "numinlets": 1,
+          "numoutlets": 0,
+          "text": "Suspense",
+          "fontsize": 13,
+          "fontface": 1
+        }
+      },
+      {
+        "box": {
+          "id": "obj-26",
+          "maxclass": "message",
+          "patching_rect": [
+            508,
+            237,
+            90,
+            23
+          ],
+          "numinlets": 2,
+          "numoutlets": 1,
+          "text": "scene 6",
+          "outlettype": [
+            ""
+          ]
+        }
+      },
+      {
+        "box": {
+          "id": "obj-17",
+          "maxclass": "comment",
+          "patching_rect": [
+            748,
+            212,
+            220,
+            22
+          ],
+          "numinlets": 1,
+          "numoutlets": 0,
+          "text": "Hero arrives",
+          "fontsize": 13,
+          "fontface": 1
+        }
+      },
+      {
+        "box": {
+          "id": "obj-27",
+          "maxclass": "message",
+          "patching_rect": [
+            748,
+            237,
+            90,
+            23
+          ],
+          "numinlets": 2,
+          "numoutlets": 1,
+          "text": "scene 7",
+          "outlettype": [
+            ""
+          ]
+        }
+      },
+      {
+        "box": {
+          "id": "obj-40",
+          "maxclass": "attrui",
+          "patching_rect": [
+            28,
+            305,
+            220,
+            25
+          ],
+          "numinlets": 1,
+          "numoutlets": 2,
+          "attr": "tension",
+          "parameter_enable": 0,
+          "outlettype": [
+            "",
+            ""
+          ]
+        }
+      },
+      {
+        "box": {
+          "id": "obj-41",
+          "maxclass": "attrui",
+          "patching_rect": [
+            268,
+            305,
+            220,
+            25
+          ],
+          "numinlets": 1,
+          "numoutlets": 2,
+          "attr": "danger",
+          "parameter_enable": 0,
+          "outlettype": [
+            "",
+            ""
+          ]
+        }
+      },
+      {
+        "box": {
+          "id": "obj-42",
+          "maxclass": "attrui",
+          "patching_rect": [
+            508,
+            305,
+            220,
+            25
+          ],
+          "numinlets": 1,
+          "numoutlets": 2,
+          "attr": "cheese",
+          "parameter_enable": 0,
+          "outlettype": [
+            "",
+            ""
+          ]
+        }
+      },
+      {
+        "box": {
+          "id": "obj-43",
+          "maxclass": "attrui",
+          "patching_rect": [
+            748,
+            305,
+            220,
+            25
+          ],
+          "numinlets": 1,
+          "numoutlets": 2,
+          "attr": "complexity",
+          "parameter_enable": 0,
+          "outlettype": [
+            "",
+            ""
+          ]
+        }
+      },
+      {
+        "box": {
+          "id": "obj-44",
+          "maxclass": "attrui",
+          "patching_rect": [
+            28,
+            362,
+            220,
+            25
+          ],
+          "numinlets": 1,
+          "numoutlets": 2,
+          "attr": "darkness",
+          "parameter_enable": 0,
+          "outlettype": [
+            "",
+            ""
+          ]
+        }
+      },
+      {
+        "box": {
+          "id": "obj-45",
+          "maxclass": "attrui",
+          "patching_rect": [
+            268,
+            362,
+            220,
+            25
+          ],
+          "numinlets": 1,
+          "numoutlets": 2,
+          "attr": "era",
+          "parameter_enable": 0,
+          "outlettype": [
+            "",
+            ""
+          ]
+        }
+      },
+      {
+        "box": {
+          "id": "obj-46",
+          "maxclass": "attrui",
+          "patching_rect": [
+            508,
+            362,
+            220,
+            25
+          ],
+          "numinlets": 1,
+          "numoutlets": 2,
+          "attr": "seed",
+          "parameter_enable": 0,
+          "outlettype": [
+            "",
+            ""
+          ]
+        }
+      },
+      {
+        "box": {
+          "id": "obj-47",
+          "maxclass": "attrui",
+          "patching_rect": [
+            748,
+            362,
+            220,
+            25
+          ],
+          "numinlets": 1,
+          "numoutlets": 2,
+          "attr": "volume",
+          "parameter_enable": 0,
+          "outlettype": [
+            "",
+            ""
+          ]
+        }
+      },
+      {
+        "box": {
+          "id": "obj-60",
+          "maxclass": "message",
+          "patching_rect": [
+            28,
+            430,
+            78,
+            23
+          ],
+          "numinlets": 2,
+          "numoutlets": 1,
+          "text": "play 1",
+          "outlettype": [
+            ""
+          ]
+        }
+      },
+      {
+        "box": {
+          "id": "obj-61",
+          "maxclass": "message",
+          "patching_rect": [
+            120,
+            430,
+            78,
+            23
+          ],
+          "numinlets": 2,
+          "numoutlets": 1,
+          "text": "play 0",
+          "outlettype": [
+            ""
+          ]
+        }
+      },
+      {
+        "box": {
+          "id": "obj-62",
+          "maxclass": "comment",
+          "patching_rect": [
+            28,
+            405,
+            200,
+            22
+          ],
+          "numinlets": 1,
+          "numoutlets": 0,
+          "text": "PLAY / STOP",
+          "fontface": 1
+        }
+      },
+      {
+        "box": {
+          "id": "obj-63",
+          "maxclass": "ezdac~",
+          "patching_rect": [
+            30,
+            570,
+            48,
+            48
+          ],
+          "numinlets": 2,
+          "numoutlets": 0,
+          "local": 0,
+          "outlettype": []
+        }
+      },
+      {
+        "box": {
+          "id": "obj-64",
+          "maxclass": "comment",
+          "patching_rect": [
+            90,
+            581,
+            130,
+            24
+          ],
+          "numinlets": 1,
+          "numoutlets": 0,
+          "text": "Audio on/off"
+        }
+      },
+      {
+        "box": {
+          "id": "obj-65",
+          "maxclass": "comment",
+          "patching_rect": [
+            225,
+            490,
+            550,
+            24
+          ],
+          "numinlets": 1,
+          "numoutlets": 0,
+          "text": "Double-click rnbo~ to inspect and export the engine."
+        }
+      },
+      {
+        "box": {
+          "id": "obj-66",
+          "maxclass": "comment",
+          "patching_rect": [
+            28,
+            645,
+            900,
+            24
+          ],
+          "numinlets": 1,
+          "numoutlets": 0,
+          "text": "Theme seed: change to a new integer for a different film.  Volume: begin low."
+        }
+      },
+      {
+        "box": {
+          "id": "obj-80",
+          "maxclass": "attrui",
+          "patching_rect": [
+            28,
+            700,
+            250,
+            25
+          ],
+          "numinlets": 1,
+          "numoutlets": 2,
+          "attr": "development",
+          "parameter_enable": 0,
+          "outlettype": [
+            "",
+            ""
+          ]
+        }
+      },
+      {
+        "box": {
+          "id": "obj-81",
+          "maxclass": "attrui",
+          "patching_rect": [
+            293,
+            700,
+            250,
+            25
+          ],
+          "numinlets": 1,
+          "numoutlets": 2,
+          "attr": "harmony",
+          "parameter_enable": 0,
+          "outlettype": [
+            "",
+            ""
+          ]
+        }
+      },
+      {
+        "box": {
+          "id": "obj-82",
+          "maxclass": "attrui",
+          "patching_rect": [
+            558,
+            700,
+            250,
+            25
+          ],
+          "numinlets": 1,
+          "numoutlets": 2,
+          "attr": "scale",
+          "parameter_enable": 0,
+          "outlettype": [
+            "",
+            ""
+          ]
+        }
+      },
+      {
+        "box": {
+          "id": "obj-83",
+          "maxclass": "attrui",
+          "patching_rect": [
+            823,
+            700,
+            250,
+            25
+          ],
+          "numinlets": 1,
+          "numoutlets": 2,
+          "attr": "rhythm",
+          "parameter_enable": 0,
+          "outlettype": [
+            "",
+            ""
+          ]
+        }
+      },
+      {
+        "box": {
+          "id": "obj-84",
+          "maxclass": "attrui",
+          "patching_rect": [
+            28,
+            732,
+            250,
+            25
+          ],
+          "numinlets": 1,
+          "numoutlets": 2,
+          "attr": "dynamics",
+          "parameter_enable": 0,
+          "outlettype": [
+            "",
+            ""
+          ]
+        }
+      },
+      {
+        "box": {
+          "id": "obj-85",
+          "maxclass": "attrui",
+          "patching_rect": [
+            293,
+            732,
+            250,
+            25
+          ],
+          "numinlets": 1,
+          "numoutlets": 2,
+          "attr": "theme",
+          "parameter_enable": 0,
+          "outlettype": [
+            "",
+            ""
+          ]
+        }
+      },
+      {
+        "box": {
+          "id": "obj-86",
+          "maxclass": "attrui",
+          "patching_rect": [
+            558,
+            732,
+            250,
+            25
+          ],
+          "numinlets": 1,
+          "numoutlets": 2,
+          "attr": "space",
+          "parameter_enable": 0,
+          "outlettype": [
+            "",
+            ""
+          ]
+        }
+      },
+      {
+        "box": {
+          "id": "obj-87",
+          "maxclass": "attrui",
+          "patching_rect": [
+            823,
+            732,
+            250,
+            25
+          ],
+          "numinlets": 1,
+          "numoutlets": 2,
+          "attr": "mixbass",
+          "parameter_enable": 0,
+          "outlettype": [
+            "",
+            ""
+          ]
+        }
+      },
+      {
+        "box": {
+          "id": "obj-88",
+          "maxclass": "attrui",
+          "patching_rect": [
+            28,
+            764,
+            250,
+            25
+          ],
+          "numinlets": 1,
+          "numoutlets": 2,
+          "attr": "mixarp",
+          "parameter_enable": 0,
+          "outlettype": [
+            "",
+            ""
+          ]
+        }
+      },
+      {
+        "box": {
+          "id": "obj-89",
+          "maxclass": "attrui",
+          "patching_rect": [
+            293,
+            764,
+            250,
+            25
+          ],
+          "numinlets": 1,
+          "numoutlets": 2,
+          "attr": "mixlead",
+          "parameter_enable": 0,
+          "outlettype": [
+            "",
+            ""
+          ]
+        }
+      },
+      {
+        "box": {
+          "id": "obj-90",
+          "maxclass": "attrui",
+          "patching_rect": [
+            558,
+            764,
+            250,
+            25
+          ],
+          "numinlets": 1,
+          "numoutlets": 2,
+          "attr": "mixpad",
+          "parameter_enable": 0,
+          "outlettype": [
+            "",
+            ""
+          ]
+        }
+      },
+      {
+        "box": {
+          "id": "obj-91",
+          "maxclass": "attrui",
+          "patching_rect": [
+            823,
+            764,
+            250,
+            25
+          ],
+          "numinlets": 1,
+          "numoutlets": 2,
+          "attr": "mixdrums",
+          "parameter_enable": 0,
+          "outlettype": [
+            "",
+            ""
+          ]
+        }
+      },
+      {
+        "box": {
+          "id": "obj-92",
+          "maxclass": "attrui",
+          "patching_rect": [
+            28,
+            796,
+            250,
+            25
+          ],
+          "numinlets": 1,
+          "numoutlets": 2,
+          "attr": "mixfx",
+          "parameter_enable": 0,
+          "outlettype": [
+            "",
+            ""
+          ]
+        }
+      },
+      {
+        "box": {
+          "id": "obj-100",
+          "maxclass": "attrui",
+          "patching_rect": [
+            28,
+            860,
+            250,
+            25
+          ],
+          "numinlets": 1,
+          "numoutlets": 2,
+          "attr": "tonality",
+          "parameter_enable": 0,
+          "outlettype": [
+            "",
+            ""
+          ]
+        }
+      },
+      {
+        "box": {
+          "id": "obj-101",
+          "maxclass": "attrui",
+          "patching_rect": [
+            293,
+            860,
+            250,
+            25
+          ],
+          "numinlets": 1,
+          "numoutlets": 2,
+          "attr": "movement",
+          "parameter_enable": 0,
+          "outlettype": [
+            "",
+            ""
+          ]
+        }
+      },
+      {
+        "box": {
+          "id": "obj-102",
+          "maxclass": "attrui",
+          "patching_rect": [
+            558,
+            860,
+            250,
+            25
+          ],
+          "numinlets": 1,
+          "numoutlets": 2,
+          "attr": "organization",
+          "parameter_enable": 0,
+          "outlettype": [
+            "",
+            ""
+          ]
+        }
+      },
+      {
+        "box": {
+          "id": "obj-103",
+          "maxclass": "attrui",
+          "patching_rect": [
+            823,
+            860,
+            250,
+            25
+          ],
+          "numinlets": 1,
+          "numoutlets": 2,
+          "attr": "melody",
+          "parameter_enable": 0,
+          "outlettype": [
+            "",
+            ""
+          ]
+        }
+      },
+      {
+        "box": {
+          "id": "obj-104",
+          "maxclass": "attrui",
+          "patching_rect": [
+            28,
+            892,
+            250,
+            25
+          ],
+          "numinlets": 1,
+          "numoutlets": 2,
+          "attr": "repetition",
+          "parameter_enable": 0,
+          "outlettype": [
+            "",
+            ""
+          ]
+        }
+      },
+      {
+        "box": {
+          "id": "obj-105",
+          "maxclass": "attrui",
+          "patching_rect": [
+            293,
+            892,
+            250,
+            25
+          ],
+          "numinlets": 1,
+          "numoutlets": 2,
+          "attr": "orchestration",
+          "parameter_enable": 0,
+          "outlettype": [
+            "",
+            ""
+          ]
+        }
+      },
+      {
+        "box": {
+          "id": "obj-106",
+          "maxclass": "attrui",
+          "patching_rect": [
+            558,
+            892,
+            250,
+            25
+          ],
+          "numinlets": 1,
+          "numoutlets": 2,
+          "attr": "synthetic",
+          "parameter_enable": 0,
+          "outlettype": [
+            "",
+            ""
+          ]
+        }
+      },
+      {
+        "box": {
+          "id": "obj-107",
+          "maxclass": "attrui",
+          "patching_rect": [
+            823,
+            892,
+            250,
+            25
+          ],
+          "numinlets": 1,
+          "numoutlets": 2,
+          "attr": "experimental",
+          "parameter_enable": 0,
+          "outlettype": [
+            "",
+            ""
+          ]
+        }
+      },
+      {
+        "box": {
+          "id": "obj-108",
+          "maxclass": "attrui",
+          "patching_rect": [
+            28,
+            924,
+            250,
+            25
+          ],
+          "numinlets": 1,
+          "numoutlets": 2,
+          "attr": "production",
+          "parameter_enable": 0,
+          "outlettype": [
+            "",
+            ""
+          ]
+        }
+      }
+    ],
+    "lines": [
+      {
+        "patchline": {
+          "source": [
+            "obj-20",
+            0
+          ],
+          "destination": [
+            "obj-4",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-21",
+            0
+          ],
+          "destination": [
+            "obj-4",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-22",
+            0
+          ],
+          "destination": [
+            "obj-4",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-23",
+            0
+          ],
+          "destination": [
+            "obj-4",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-24",
+            0
+          ],
+          "destination": [
+            "obj-4",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-25",
+            0
+          ],
+          "destination": [
+            "obj-4",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-26",
+            0
+          ],
+          "destination": [
+            "obj-4",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-27",
+            0
+          ],
+          "destination": [
+            "obj-4",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-40",
+            0
+          ],
+          "destination": [
+            "obj-4",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-41",
+            0
+          ],
+          "destination": [
+            "obj-4",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-42",
+            0
+          ],
+          "destination": [
+            "obj-4",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-43",
+            0
+          ],
+          "destination": [
+            "obj-4",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-44",
+            0
+          ],
+          "destination": [
+            "obj-4",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-45",
+            0
+          ],
+          "destination": [
+            "obj-4",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-46",
+            0
+          ],
+          "destination": [
+            "obj-4",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-47",
+            0
+          ],
+          "destination": [
+            "obj-4",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-60",
+            0
+          ],
+          "destination": [
+            "obj-4",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-61",
+            0
+          ],
+          "destination": [
+            "obj-4",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-4",
+            0
+          ],
+          "destination": [
+            "obj-63",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-4",
+            1
+          ],
+          "destination": [
+            "obj-63",
+            1
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-80",
+            0
+          ],
+          "destination": [
+            "obj-4",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-81",
+            0
+          ],
+          "destination": [
+            "obj-4",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-82",
+            0
+          ],
+          "destination": [
+            "obj-4",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-83",
+            0
+          ],
+          "destination": [
+            "obj-4",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-84",
+            0
+          ],
+          "destination": [
+            "obj-4",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-85",
+            0
+          ],
+          "destination": [
+            "obj-4",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-86",
+            0
+          ],
+          "destination": [
+            "obj-4",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-87",
+            0
+          ],
+          "destination": [
+            "obj-4",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-88",
+            0
+          ],
+          "destination": [
+            "obj-4",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-89",
+            0
+          ],
+          "destination": [
+            "obj-4",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-90",
+            0
+          ],
+          "destination": [
+            "obj-4",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-91",
+            0
+          ],
+          "destination": [
+            "obj-4",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-92",
+            0
+          ],
+          "destination": [
+            "obj-4",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-100",
+            0
+          ],
+          "destination": [
+            "obj-4",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-101",
+            0
+          ],
+          "destination": [
+            "obj-4",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-102",
+            0
+          ],
+          "destination": [
+            "obj-4",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-103",
+            0
+          ],
+          "destination": [
+            "obj-4",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-104",
+            0
+          ],
+          "destination": [
+            "obj-4",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-105",
+            0
+          ],
+          "destination": [
+            "obj-4",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-106",
+            0
+          ],
+          "destination": [
+            "obj-4",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-107",
+            0
+          ],
+          "destination": [
+            "obj-4",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-108",
+            0
+          ],
+          "destination": [
+            "obj-4",
+            0
+          ]
+        }
+      }
+    ]
+  }
+}
