@@ -1,0 +1,1279 @@
+// B-Movie Machine v0.7 | autonomous stereo score engine
+// Inputs: play, scene, tension, danger, cheese, complexity, darkness,
+// era (1978-1990), seed, volume. All except scene/era/seed are 0..1.
+@state formCode = 0;
+@state formPart = 0;
+@state partBar = 0;
+@state partLength = 4;
+@state formBlock = 0;
+@state formCycle = 0;
+@state sectionChord = -1;
+@state cueFamily = 0;
+@state melodyHold = 0;
+@state melodyOn = 0;
+@state melodicArp = 0;
+@state melodyGate = 0;
+@state styleCode = 0;
+@state harmonicFamily = 0;
+@state harmonicPace = 0;
+@state phraseShape = 0;
+@state chordGate = 0;
+@state chordGateSmooth = 0;
+@state arpRes = new delay();
+@state leadRes = new delay();
+@state arpFeedback = 0;
+@state leadFeedback = 0;
+@state arpExcite = 0;
+@state leadExcite = 0;
+@state arpModOsc = new phasor();
+@state leadMetalOsc = new phasor();
+@state bassDC = 0;
+@state leadDC = 0;
+@state arpDC = 0;
+@state chordDCL = 0;
+@state chordDCR = 0;
+@state ensemble = 0;
+@state kit = 0;
+@state bassModel = 0;
+@state leadModel = 0;
+@state arpModel = 0;
+@state chordModel = 0;
+@state chordCount = -1;
+@state chordHit = 0;
+@state chordAtk = 0;
+@state kickBody = 0;
+@state kickClick = 0;
+@state kickPhase = 0;
+@state snareBody = 0;
+@state snarePhase = 0;
+@state snareBuzz = 0;
+@state hatOpen = 0;
+@state clapEnv = 0;
+@state tomPhase = 0;
+@state drumNoise = 0;
+@state drumLow = 0;
+@state drumHigh = 0;
+@state hatP1 = new phasor();
+@state hatP2 = new phasor();
+@state hatP3 = new phasor();
+@state hatP4 = new phasor();
+@state hatP5 = new phasor();
+@state chordNoise = 0;
+@state filmKind = 0;
+@state filmScale = 0;
+@state filmKey = 0;
+@state filmMeter = 16;
+@state dnaA = 0.5;
+@state dnaB = 0.5;
+@state dnaC = 0.5;
+@state dnaD = 0.5;
+@state dnaE = 0.5;
+@state dnaF = 0.5;
+@state filmEra = -1;
+@state filmNumber = -1;
+@state evt = 0;
+@state cueTime = 0;
+@state phraseCount = 0;
+@state nextAlien = 0;
+@state nextSuspense = 0;
+@state nextLove = 0;
+@state harmonyAge = 0;
+@state harmonyLength = 2;
+@state motifMemory = 0;
+@state motifLast = 0;
+@state motifAccent = 0;
+@state motifCursor = 0;
+@state lastMelody = 60;
+@state lastCounter = 67;
+@state chordStep = 0;
+@state chordMode = 0;
+@state fifthSize = 7;
+@state extSize = 12;
+@state padTarget1 = 55;
+@state padTarget2 = 60;
+@state padTarget3 = 64;
+@state padTarget4 = 67;
+@state leadAttack = 0;
+@state bassAttack = 0;
+@state counterAttack = 0;
+@state arpAttack = 0;
+@state lowTexture = 0;
+@state textureEnv = 0;
+@state textureHz = 80;
+@state textureOsc = new phasor();
+@state textureOscB = new phasor();
+@state driftOsc = new phasor();
+@state bassOscB = new phasor();
+@state leadFilter = 0;
+@state padLowL = 0;
+@state padLowR = 0;
+@state reverbToneL = 0;
+@state reverbToneR = 0;
+@state cueBar = -1;
+@state phrase = 0;
+@state arc = 0.25;
+@state gateBass = 0;
+@state gateArp = 0;
+@state gateLead = 0;
+@state gatePad = 0;
+@state gateDrum = 0;
+@state gateFx = 0;
+@state pad4Hz = 196;
+@state pad4Smooth = 196;
+@state pad1Smooth = 110;
+@state pad2Smooth = 130;
+@state pad3Smooth = 164;
+@state counterHz = 330;
+@state counterEnv = 0;
+@state counterOsc = new phasor();
+@state extraPadL = new phasor();
+@state extraPadR = new phasor();
+@state subOsc = new phasor();
+@state brassOsc = new phasor();
+@state bellOsc = new phasor();
+@state swell = 0;
+@state breath = 0;
+@state smoothLead = 440;
+@state smoothBass = 55;
+@state drumGate = 0;
+@state delayL = new delay();
+@state delayR = new delay();
+@state hallA = new delay();
+@state hallB = new delay();
+@state hallC = new delay();
+@state hallD = new delay();
+@state chorusL = new delay();
+@state chorusR = new delay();
+@state gateDelay = new delay();
+@state echoL = 0;
+@state echoR = 0;
+@state rvA = 0;
+@state rvB = 0;
+@state rvC = 0;
+@state rvD = 0;
+@state clock = 1;
+@state tick = -1;
+@state bar = -1;
+@state sceneNow = 0;
+@state seedNow = 84;
+@state meter = 16;
+@state beatTempo = 100;
+@state running = 0;
+@state fade = 0;
+@state bassHz = 55;
+@state arpHz = 220;
+@state leadHz = 440;
+@state pad1Hz = 110;
+@state pad2Hz = 130.81;
+@state pad3Hz = 164.81;
+@state root = 45;
+@state chordRoot = 45;
+@state third = 3;
+@state bassEnv = 0;
+@state arpEnv = 0;
+@state leadEnv = 0;
+@state kickEnv = 0;
+@state snareEnv = 0;
+@state hatEnv = 0;
+@state tomEnv = 0;
+@state hitEnv = 0;
+@state padEnv = 0;
+@state bassFilter = 0;
+@state arpFilter = 0;
+@state padFilter = 0;
+@state oldNoise = 0;
+@state noiseLow = 0;
+@state prevLead = 0;
+@state prevPad = 0;
+@state pBass = new phasor();
+@state pArp = new phasor();
+@state pLead = new phasor();
+@state pLead2 = new phasor();
+@state p1 = new phasor();
+@state p2 = new phasor();
+@state p3 = new phasor();
+@state p4 = new phasor();
+@state p5 = new phasor();
+@state p6 = new phasor();
+@state kickOsc = new phasor();
+@state snareOsc = new phasor();
+@state tomOsc = new phasor();
+@state hitOsc = new phasor();
+@state hitOsc2 = new phasor();
+@state lfo = new phasor();
+@state hiss = new noise();
+
+function bmm_limit(x, lo, hi) { return min(hi,max(lo,x)); }
+function bmm_frac(x) { return x-floor(x); }
+function bmm_hash(x) { return bmm_frac(sin(x*12.9898+78.233)*43758.5453); }
+function bmm_hz(n) { return 440*pow(2,(n-69)/12); }
+function bmm_wave(p, color) {
+    let s = sin(p*6.28318530718);
+    let a = s + color*(0.45*sin(p*12.56637061436)+0.24*sin(p*18.84955592154)+0.12*sin(p*25.13274122872));
+    return a*0.66;
+}
+function bmm_motif(i, seed) {
+    let q = floor(bmm_hash(seed*7+i*13)*7);
+    let nn = 0;
+    if (q == 1) nn = 2;
+    if (q == 2) nn = 3;
+    if (q == 3) nn = 5;
+    if (q == 4) nn = 7;
+    if (q == 5) nn = 8;
+    if (q == 6) nn = 10;
+    if (i == 0 || i == 7) nn = 0;
+    if (i == 3) nn = 7;
+    if (i == 4) nn = 12;
+    return nn;
+}
+function bmm_mod(x,y) { return x-floor(x/y)*y; }
+function bmm_voice(nn,last) {
+    let x = nn;
+    if (x-last > 6) x = x-12;
+    if (-6 > x-last) x = x+12;
+    return bmm_limit(x,45,84);
+}
+function bmm_harm(k,sc,ad) {
+    let sh = 0;
+    if (sc == 1 || sc == 4) {
+        if (k == 1) sh=3;
+        if (k == 2) sh=5;
+        if (k == 3) sh=8;
+        if (k == 4) sh=10;
+        if (k == 5) sh=1;
+        if (k == 6) sh=6;
+        if (k == 7) sh=7;
+    } else if (sc == 2 || sc == 6) {
+        if (k == 1) sh=1;
+        if (k == 2) sh=6;
+        if (k == 3) sh=3;
+        if (k == 4) sh=9;
+        if (k == 5) sh=4;
+        if (k == 6) sh=8;
+        if (k == 7) sh=11;
+    } else {
+        if (k == 1) sh=8;
+        if (k == 2) sh=3;
+        if (k == 3) sh=5;
+        if (k == 4) sh=10;
+        if (k == 5) sh=4;
+        if (k == 6) sh=9;
+        if (k == 7) sh=7;
+    }
+    if (0.35 > ad && (sh == 1 || sh == 4 || sh == 6 || sh == 9 || sh == 11)) sh=5;
+    return sh;
+}
+
+// Shared genetic grammar. Hashes deliberately use a small integer modulus;
+// the browser uses exactly the same arithmetic to describe each film.
+function bmm_gene(ss,ii) {
+    let z=bmm_mod(ss*73+ii*7919+1543,65521);
+    z=bmm_mod(z*127+31*bmm_mod(z,251)+17,65521);
+    z=bmm_mod(z*113+19*bmm_mod(z,127)+23,65521);
+    return z/65521;
+}
+function bmm_degree(nn,mode) {
+    let oct=floor(nn/7); let dd=bmm_mod(nn,7);
+    let st=0;
+    if (mode==0) {
+        if (dd==1) st=2; if (dd==2) st=3; if (dd==3) st=5;
+        if (dd==4) st=7; if (dd==5) st=8; if (dd==6) st=10;
+    }
+    if (mode==1) {
+        if (dd==1) st=2; if (dd==2) st=4; if (dd==3) st=5;
+        if (dd==4) st=7; if (dd==5) st=9; if (dd==6) st=11;
+    }
+    if (mode==2) {
+        if (dd==1) st=1; if (dd==2) st=3; if (dd==3) st=5;
+        if (dd==4) st=7; if (dd==5) st=8; if (dd==6) st=10;
+    }
+    if (mode==3) {
+        if (dd==1) st=2; if (dd==2) st=4; if (dd==3) st=6;
+        if (dd==4) st=7; if (dd==5) st=9; if (dd==6) st=11;
+    }
+    if (mode==4) {
+        if (dd==1) st=2; if (dd==2) st=3; if (dd==3) st=5;
+        if (dd==4) st=6; if (dd==5) st=8; if (dd==6) st=9;
+    }
+    if (mode==5) {
+        if (dd==1) st=2; if (dd==2) st=3; if (dd==3) st=5;
+        if (dd==4) st=7; if (dd==5) st=9; if (dd==6) st=10;
+    }
+    return oct*12+st;
+}
+function bmm_themeDegree(idx,ss) {
+    let ii=bmm_mod(idx,8);
+    let nn=floor(bmm_gene(ss,20+ii)*7)-2;
+    if (ii==0) nn=0;
+    if (ii==3) nn=4;
+    if (ii==4) nn=5;
+    if (ii==7) nn=0;
+    return nn;
+}
+function bmm_timbre(ph,modph,typ,bright,shape) {
+    let sine=sin(ph*6.2831853);
+    let y=sine;
+    if (typ==0) y=bmm_wave(ph,bright);
+    if (typ==1) y=sin(ph*6.2831853+(0.5+shape*4)*sin(modph*6.2831853));
+    if (typ==2) {
+        let pw=0.16+0.64*shape;
+        let p=bmm_frac(ph+pw);
+        y=(ph-p+pw-0.5)*1.2;
+        y=y*bright+sine*(1-bright);
+    }
+    if (typ==3) y=sine*(0.55+0.45*sin(modph*6.2831853));
+    if (typ==4) y=0.7*sine+0.22*sin(ph*18.8495559)+0.08*sin(ph*31.4159265);
+    if (typ==5) y=0.72*sin(ph*6.2831853+1.7*sin(modph*6.2831853))+0.28*sin(ph*14.77);
+    return y*0.85;
+}
+function bmm_fit(nn,previous,lo,hi) {
+    let n2=nn;
+    if (n2-previous > 7) n2=n2-12;
+    if (previous-n2 > 7) n2=n2+12;
+    if (lo > n2) n2=n2+12;
+    if (n2 > hi) n2=n2-12;
+    return bmm_limit(n2,lo,hi);
+}
+
+// A film has a fixed ensemble, not a permanent drone or a mandatory drum kit.
+// Mask codes: 0 full, 1 no sustained bed, 2 no lead, 3 no drums,
+// 4 chamber/no arp/no drums, 5 rhythm section/no lead/no bed,
+// 6 keyboards/no bass/no drums, 7 lead and chords/no arp.
+function bmm_has(mask,role) {
+    let yes=1;
+    if (role==0 && mask==6) yes=0;
+    if (role==1 && (mask==4 || mask==7)) yes=0;
+    if (role==2 && (mask==2 || mask==5)) yes=0;
+    if (role==3 && (mask==1 || mask==5)) yes=0;
+    if (role==4 && (mask==3 || mask==4 || mask==6)) yes=0;
+    return yes;
+}
+// Style is an independent seeded dimension of the film genome.
+function bmm_styleProg(ss,sc,idx,style,tonal) {
+    let pos=bmm_mod(idx,8);
+    let variant=floor(bmm_gene(ss,145+sc)*3);
+    let pick=0;
+    if (style==0) { pick=bmm_mod(pos,4); if (pick==1) pick=5; else if (pick==2) pick=2; else if (pick==3) pick=6; }
+    if (style==1) { pick=bmm_mod(pos,4); if (pick==1) pick=3; else if (pick==2) pick=5; else if (pick==3) pick=4; }
+    if (style==2) { pick=0; if (pos==2 || pos==3) pick=3; if (pos==6 || pos==7) pick=4; }
+    if (style==3) { pick=bmm_mod(pos*2,7); if (pos==7) pick=4; }
+    if (style==4) { pick=0; if (pos==3 || pos==6) pick=1; if (pos==7) pick=4; }
+    if (style==5) { pick=0; if (pos==4 || pos==5) pick=5; if (pos==6 || pos==7) pick=3; }
+    if (style==6) { pick=0; if (pos==2 || pos==5) pick=1; if (pos==3 || pos==7) pick=4; }
+    if (style==7) { pick=bmm_mod(pos*3,7); if (pos==6) pick=1; if (pos==7) pick=4; }
+    if (pos!=0 && pos!=7 && variant==1) pick=bmm_mod(pick+2,7);
+    if (pos!=0 && variant==2 && bmm_gene(ss,162+sc*13+pos)>0.62) pick=floor(bmm_gene(ss,179+sc*13+pos)*7);
+    if (0.3>tonal && pos!=0) pick=floor(bmm_gene(ss,201+sc*13+pos)*7);
+    return pick;
+}
+// Independent root movement families and harmonic clock.
+function bmm_root6(idx,ss,sc,fam,mode,tonal,style) {
+    let pos=bmm_mod(idx,8);
+    let rot=floor(bmm_gene(ss,241+sc)*3);
+    let v=0;
+    if (fam==0) v=bmm_degree(bmm_styleProg(ss,sc,idx,style,tonal),mode);
+    if (fam==1) { if (pos==1 || pos==5) v=3+rot; if (pos==2 || pos==6) v=8-rot; if (pos==3) v=7; if (pos==7) v=10; }
+    if (fam==2) { if (pos==3 || pos==7) v=2+rot; if (pos==5) v=5; }
+    if (fam==3) { v=bmm_mod(12-pos*(1+rot),12); if (pos==7) v=7; }
+    if (fam==4) v=bmm_mod(pos*5,12);
+    if (fam==5) { let p12=bmm_mod(idx,12); if (p12==4 || p12==5 || p12==9) v=5; if (p12==8 || p12==11) v=7; }
+    if (fam==6) { v=bmm_mod(pos*(2+rot),12); if (pos==7) v=0; }
+    if (fam==7) { if (pos==1 || pos==4) v=1; if (pos==2 || pos==6) v=6; if (pos==3 || pos==7) v=9; }
+    if (0.25>tonal && pos!=0) v=bmm_mod(v+floor(bmm_gene(ss,280+sc*13+pos)*5)-2,12);
+    return v;
+}
+function bmm_duration6(pace,mov,sc,idx,ss,urgency) {
+    let base=64/pow(2,pace);
+    let dur=base*pow(2,4*(0.5-mov));
+    let shape=bmm_gene(ss,300+bmm_mod(idx,8)+sc*13);
+    if (shape>0.72) dur=dur*1.5;
+    if (0.25>shape) dur=dur*0.5;
+    if (sc==2 || sc==6) dur=dur*2;
+    if (sc==1 || sc==4) dur=dur*(1-0.45*urgency);
+    if (0.06>mov) dur=128;
+    if (mov>0.96) dur=2;
+    return bmm_limit(2*floor(dur/2+0.5),2,128);
+}
+// Forms use four-bar blocks. 0 intro, 1 A, 2 B, 3 C, 4 coda.
+// The same A seed and local bar position return unchanged.
+function bmm_form7(block,form) {
+    let t=block;
+    let n=0;
+    if (form==0) {
+        t=bmm_mod(block,8);
+        if (t==1 || t==2 || t==5 || t==6) n=1;
+        if (t==3 || t==4) n=2;
+        if (t==7) n=4;
+    }
+    if (form==1) {
+        t=bmm_mod(block,10);
+        if (t==1 || t==2 || t==5 || t==8) n=1;
+        if (t==3 || t==4 || t==7) n=2;
+        if (t==6) n=3;
+        if (t==9) n=4;
+    }
+    if (form==2) {
+        t=bmm_mod(block,9);
+        if (t==1 || t==3 || t==5 || t==7) n=1;
+        if (t==2 || t==6) n=2;
+        if (t==4) n=3;
+        if (t==8) n=4;
+    }
+    if (form==3) {
+        t=bmm_mod(block,8);
+        if (t==1 || t==2) n=1;
+        if (t==3 || t==4) n=2;
+        if (t==5 || t==6) n=3;
+        if (t==7) n=4;
+    }
+    return n;
+}
+function bmm_family7(ss,sc,base) {
+    let q=floor(bmm_gene(ss*3+sc*517,350+sc)*4);
+    let f=base;
+    if (sc==1) { f=2; if (q==1) f=3; if (q==2) f=6; if (q==3) f=0; }
+    if (sc==2) { f=6; if (q==1) f=7; if (q==2) f=1; if (q==3) f=2; }
+    if (sc==3) { f=0; if (q==1) f=3; if (q==2) f=4; if (q==3) f=1; }
+    if (sc==4) { f=7; if (q==1) f=1; if (q==2) f=3; if (q==3) f=6; }
+    if (sc==5) f=base;
+    if (sc==6) { f=2; if (q==1) f=7; if (q==2) f=6; if (q==3) f=3; }
+    if (sc==7) { f=0; if (q==1) f=4; if (q==2) f=1; if (q==3) f=3; }
+    return f;
+}
+// Four phrase contours, independent rhythm genes, and a repeated two-bar cell.
+function bmm_hook7(ss,sc,part,idx) {
+    let h=bmm_mod(idx,16);
+    let cell=bmm_mod(h,4);
+    let g=ss+sc*7919+part*1103;
+    let shape=floor(bmm_gene(g,371)*5);
+    let n=floor(bmm_gene(g,372+cell)*4);
+    if (shape==0) n=cell+n;
+    if (shape==1) n=4-cell+n;
+    if (shape==2) { n=cell; if (cell==1) n=4; if (cell==3) n=2; }
+    if (shape==3) { n=2; if (cell==1) n=5; if (cell==2) n=4; }
+    if (shape==4) n=floor(bmm_gene(g,377+cell)*7)-2;
+    if (h>=4 && 8>h) n=n+1;
+    if (h>=12) n=n-1;
+    if (h==15) n=0;
+    return n;
+}
+function bmm_slot7(tt,mm,pattern) {
+    let hit=-1;
+    if (tt==0) hit=0;
+    if (pattern==0) {
+        if (tt==floor(mm*0.25)) hit=1;
+        if (tt==floor(mm*0.5)) hit=2;
+        if (tt==floor(mm*0.75)) hit=3;
+    }
+    if (pattern==1) {
+        if (tt==floor(mm*0.1875)) hit=1;
+        if (tt==floor(mm*0.375)) hit=2;
+        if (tt==floor(mm*0.6875)) hit=3;
+    }
+    if (pattern==2) {
+        if (tt==floor(mm*0.375)) hit=1;
+        if (tt==floor(mm*0.5)) hit=2;
+        if (tt==floor(mm*0.875)) hit=3;
+    }
+    if (pattern==3) {
+        if (tt==floor(mm*0.5)) hit=1;
+        if (tt==floor(mm*0.625)) hit=2;
+        if (tt==floor(mm*0.75)) hit=3;
+    }
+    return hit;
+}
+function bmm_oct7(nn,target,lo,hi) {
+    let x=nn+12*floor((target-nn)/12+0.5);
+    if (lo>x) x=x+12;
+    if (x>hi) x=x-12;
+    return x;
+}
+function bmm_chordnote7(nn,cr,th,fi,ex) {
+    let a=bmm_oct7(cr,nn,48,96);
+    let b=bmm_oct7(cr+th,nn,48,96);
+    let c=bmm_oct7(cr+fi,nn,48,96);
+    let q=a;
+    if (abs(q-nn)>abs(b-nn)) q=b;
+    if (abs(q-nn)>abs(c-nn)) q=c;
+    return q;
+}
+function bmm_phrase6(idx,ss,style) {
+    let ii=bmm_mod(idx,8);
+    let shape=floor(bmm_gene(ss,180)*4);
+    let nn=floor(bmm_gene(ss,185+ii)*9)-2;
+    if (style==0 || style==6) { nn=floor(bmm_gene(ss,185+bmm_mod(ii,3))*4); }
+    if (style==2) nn=floor(bmm_gene(ss,185+ii)*5)-1;
+    if (style==3 || style==7) { nn=floor(ii*0.8)+floor(bmm_gene(ss,185+ii)*3)-1; }
+    if (style==4) nn=floor(bmm_gene(ss,185+ii)*3)-1;
+    if (style==5) nn=floor(bmm_gene(ss,185+ii)*12)-4;
+    if (shape==1) nn=4-nn;
+    if (shape==2 && ii>=4) nn=nn+3;
+    if (shape==3 && ii==2) nn=nn+5;
+    if (ii==0 || ii==7) nn=0;
+    return nn;
+}
+function bmm_prog(ss,sc,idx,tonal) {
+    let pos=bmm_mod(idx,4+2*floor(bmm_gene(ss,42+sc)*3));
+    let choice=floor(bmm_gene(ss,50+sc*11+pos)*7);
+    if (pos==0) choice=0;
+    if (tonal>0.65 && pos==3) choice=4;
+    if (sc==6 && pos==0) choice=0;
+    if (sc==6 && pos!=0 && bmm_gene(ss,59+sc)>0.5) choice=1;
+    return choice;
+}
+// Distinct instrument wave and articulation families, not just oscillator color.
+// 0 analog bass, 1 FM EP, 2 pulse, 3 organ, 4 pluck,
+// 5 metallic bell, 6 bowed, 7 brass, 8 mallet, 9 electric guitar,
+// 10 string machine, 11 breathy flute.
+function bmm_voice5(ph,mp,model,brite,env,shape) {
+    let sn=sin(ph*6.2831853); let q=sin(mp*6.2831853);
+    let z=bmm_wave(ph,brite);
+    if (model==1) z=0.75*sin(ph*6.2831853+(0.35+3.5*env*env)*q)+0.25*sin(ph*12.5663706);
+    if (model==2) { let pw=0.25+shape*0.45; z=(ph-bmm_frac(ph+pw))*1.65; }
+    if (model==3) z=0.45*sn+0.27*sin(ph*12.5663706)+0.18*sin(ph*18.8495559)+0.1*sin(ph*31.4159265);
+    if (model==4) z=sn+env*(0.46*sin(ph*12.5663706)+0.3*sin(ph*25.1327412)+0.14*sin(ph*43.982297));
+    if (model==5) z=0.64*sin(ph*6.2831853+env*4*q)+0.26*sin(ph*17.79)+0.1*sin(ph*32.91);
+    if (model==6) z=bmm_wave(ph,0.8)*0.75+0.25*sin(mp*6.2831853);
+    if (model==7) z=sn+env*(0.52*sin(ph*12.5663706)+0.33*sin(ph*18.8495559)+0.18*sin(ph*25.1327412));
+    if (model==8) z=0.8*sn+0.35*env*env*sin(ph*25.2)+0.14*env*sin(ph*59.1);
+    if (model==9) { let f=sn+0.8*sin(ph*12.5663706)+0.38*q; z=f/(0.35+abs(f)); }
+    if (model==10) z=0.6*bmm_wave(ph,0.85)+0.4*bmm_wave(mp,0.7);
+    if (model==11) z=0.87*sn+0.13*env*sin(ph*12.5663706);
+    if (model==12) z=0.35*sn+0.65*sin(ph*6.2831853+env*2*q);
+    if (model==13) z=0.66*sn+0.24*sin(ph*18.8495559)+0.13*sin(ph*31.4159265)+0.04*q;
+    if (model==14) z=(ph-floor(ph*4)*0.25-0.125)*6+0.25*sin(ph*12.5663706);
+    if (model==15) z=0.52*sn+0.34*q+0.14*sin(ph*12.5663706+mp*6.2831853);
+    return z*0.7;
+}
+function bmm_decay5(model,base) {
+    let rate=base;
+    if (model==1) rate=3.2;
+    if (model==4) rate=6.5;
+    if (model==5) rate=2.2;
+    if (model==8) rate=7.5;
+    if (model==9) rate=4.2;
+    if (model==6 || model==10 || model==11) rate=0.9;
+    if (model==12) rate=3.4;
+    if (model==14) rate=5.5;
+    if (model==15) rate=4.8;
+    return rate;
+}
+let sr = samplerate();
+let play = in1 > 0.5;
+let requested = floor(bmm_limit(in2,0,7)+0.5);
+let tension = bmm_limit(in3,0,1);
+let danger = bmm_limit(in4,0,1);
+let cheese = bmm_limit(in5,0,1);
+let complexity = bmm_limit(in6,0,1);
+let darkness = bmm_limit(in7,0,1);
+let era = bmm_limit((in8-1978)/12,0,1);
+let seed = floor(bmm_limit(in9,1,9999));
+let vol = bmm_limit(in10,0,1);
+let development = bmm_limit(in11,0,1);
+let harmony = bmm_limit(in12,0,1);
+let scale = bmm_limit(in13,0,1);
+let rhythm = bmm_limit(in14,0,1);
+let dynamics = bmm_limit(in15,0,1);
+let theme = bmm_limit(in16,0,1);
+let space = bmm_limit(in17,0,1);
+let mixbass = bmm_limit(in18,0,1);
+let mixarp = bmm_limit(in19,0,1);
+let mixlead = bmm_limit(in20,0,1);
+let mixpad = bmm_limit(in21,0,1);
+let mixdrums = bmm_limit(in22,0,1);
+let mixfx = bmm_limit(in23,0,1);
+let tonality = bmm_limit(in24,0,1);
+let movement = bmm_limit(in25,0,1);
+let organization = bmm_limit(in26,0,1);
+let melody = bmm_limit(in27,0,1);
+let repetition = bmm_limit(in28,0,1);
+let orchestration = bmm_limit(in29,0,1);
+let synthetic = bmm_limit(in30,0,1);
+let experimental = bmm_limit(in31,0,1);
+let production = bmm_limit(in32,0,1);
+let d = 1/sr;
+
+
+// Film genetics are evaluated only on a cue/seed boundary.
+let restart=0;
+if (play && running==0) { running=1; restart=1; }
+if (!play) running=0;
+if (play && (restart || sceneNow!=requested || seedNow!=seed || filmEra!=floor(in8))) {
+    let newFilm=seedNow!=seed || filmEra!=floor(in8) || filmNumber!=seed;
+    if (newFilm || restart) {
+        seedNow=seed; filmNumber=seed; filmEra=floor(in8);
+        filmKind=floor(bmm_gene(seedNow,1)*6);
+        filmScale=floor(bmm_gene(seedNow,2)*6);
+        filmKey=floor(bmm_gene(seedNow,3)*12);
+        filmMeter=16;
+        if (bmm_gene(seedNow,4)>0.7) filmMeter=12;
+        dnaA=bmm_gene(seedNow,5); dnaB=bmm_gene(seedNow,6);
+        dnaC=bmm_gene(seedNow,7); dnaD=bmm_gene(seedNow,8);
+        dnaE=bmm_gene(seedNow,9); dnaF=bmm_gene(seedNow,10);
+        ensemble=floor(bmm_gene(seedNow,110)*8);
+        styleCode=floor(bmm_gene(seedNow*7+113,130)*8);
+        harmonicFamily=floor(bmm_gene(seedNow*11+97,140)*8);
+        harmonicPace=floor(bmm_gene(seedNow*13+41,141)*5);
+        formCode=floor(bmm_gene(seedNow*17+83,351)*4);
+        phraseShape=floor(bmm_gene(seedNow,131)*3);
+        kit=floor(bmm_gene(seedNow,111)*4);
+        bassModel=floor(bmm_gene(seedNow,112)*5);
+        leadModel=floor(bmm_gene(seedNow,113)*16);
+        arpModel=floor(bmm_gene(seedNow,114)*16);
+        chordModel=floor(bmm_gene(seedNow,115)*16);
+        if (filmKind==4) { leadModel=6+floor(bmm_gene(seedNow,113)*2); chordModel=10; }
+        if (filmKind==3) { leadModel=1; chordModel=1; }
+        if (filmKind==5) { bassModel=4; chordModel=3; }
+        if (filmKind==1 && chordModel==10) chordModel=8;
+        // Style-specific instrumentation keeps entire ensembles distinct.
+        if (styleCode==0) { bassModel=2; arpModel=2; chordModel=10; leadModel=0; }
+        if (styleCode==1) { bassModel=0; chordModel=7; leadModel=1; arpModel=14; }
+        if (styleCode==2) { bassModel=4; chordModel=3; leadModel=13; arpModel=12; }
+        if (styleCode==3) { bassModel=0; chordModel=10; leadModel=7; arpModel=12; }
+        if (styleCode==4) { chordModel=8; leadModel=15; arpModel=5; }
+        if (styleCode==5) { chordModel=10; leadModel=11; arpModel=5; }
+        if (styleCode==6) { bassModel=2; chordModel=9; leadModel=9; arpModel=15; }
+        if (styleCode==7) { bassModel=4; chordModel=1; leadModel=1; arpModel=12; }
+        if (bmm_gene(seedNow,132)>0.72) leadModel=floor(bmm_gene(seedNow,133)*16);
+        if (bmm_gene(seedNow,134)>0.78) chordModel=floor(bmm_gene(seedNow,135)*16);
+        motifMemory=0; motifLast=0; motifAccent=0;
+    }
+    sceneNow=requested;
+    cueFamily=bmm_family7(seedNow,sceneNow,harmonicFamily);
+    formPart=0; partBar=-1; partLength=4; formBlock=0; formCycle=0; sectionChord=-1;
+    melodyHold=0; melodyOn=0; melodicArp=0; melodyGate=0;
+    clock=1; tick=-1; bar=-1; cueBar=-1;
+    cueTime=0; evt=0; phraseCount=0; motifCursor=0;
+    nextAlien=0.12; nextSuspense=0.35; nextLove=0.1;
+    harmonyAge=999; harmonyLength=2; chordStep=0; chordCount=-1; chordHit=0; chordAtk=0; kickBody=0; kickClick=0; snareBody=0; snareBuzz=0; hatOpen=0; clapEnv=0;
+    bassEnv=0; leadEnv=0; arpEnv=0; counterEnv=0;
+    kickEnv=0; snareEnv=0; hatEnv=0; tomEnv=0; hitEnv=0;
+    textureEnv=0; chordGate=0; chordGateSmooth=0; arpExcite=0; leadExcite=0; arpFeedback=0; leadFeedback=0; lastMelody=60+filmKey; lastCounter=67+filmKey;
+}
+// A film defines a musical culture; a scene defines a different event grammar.
+let hasBass=bmm_has(ensemble,0);
+let hasArp=bmm_has(ensemble,1);
+let hasLead=bmm_has(ensemble,2);
+let hasBed=bmm_has(ensemble,3);
+let hasKit=bmm_has(ensemble,4);
+let cueSeed=seedNow+7919*(sceneNow+1);
+let effectiveMode=filmScale;
+if (tonality>0.82 && filmScale==4) effectiveMode=0;
+if (tonality>0.9 && filmKind==3) effectiveMode=1;
+if (sceneNow==2 && experimental>0.4) effectiveMode=4;
+if (sceneNow==3 && tonality>0.45) effectiveMode=1;
+if (sceneNow==7 && tonality>0.45) effectiveMode=3;
+if (sceneNow==6 && tonality>0.45) effectiveMode=2;
+let bpm=88+30*dnaA; let bm=0.7; let am=0.6; let lm=0.8; let pm=0.85; let dm=0.45;
+if (filmKind==0) { bpm=bpm-12; pm=1; dm=dm*0.5; }
+if (filmKind==1) { bpm=bpm-10; bm=0.9; lm=0.6; }
+if (filmKind==2) { bpm=bpm+14; bm=1; dm=0.8; }
+if (filmKind==3) { bpm=bpm-8; lm=1; pm=1; }
+if (filmKind==4) { pm=1; lm=0.95; }
+if (filmKind==5) { bpm=bpm+15; bm=0.85; dm=0.85; am=0.9; }
+if (sceneNow==1) { bpm=bmm_limit(bpm+30,124,158); bm=1; am=1; lm=0.65; pm=0.28; dm=1; }
+if (sceneNow==2) { bpm=55; bm=0.25; am=0.3; lm=0.25; pm=0.95; dm=0; }
+if (sceneNow==3) { bpm=65+15*dnaA; bm=0.55; am=0.3; lm=1; pm=1; dm=0.08; }
+if (sceneNow==4) { bpm=bpm+36; bm=1; am=0.8; lm=0.95; pm=0.85; dm=1; }
+if (sceneNow==5) { bpm=bpm+4; lm=1; pm=1; dm=0.5; }
+if (sceneNow==6) { bpm=60+20*dnaA; bm=0.6; am=0.25; lm=0.35; pm=0.75; dm=0.1; }
+if (sceneNow==7) { bpm=bpm+8; bm=0.85; am=0.25; lm=1; pm=1; dm=0.65; }
+if (sceneNow==0 || sceneNow==5) {
+    if (styleCode==0) { bpm=116+20*dnaA; dm=0.85; am=1; pm=0.45; }
+    if (styleCode==1) { bpm=112+16*dnaA; dm=0.95; am=0.8; }
+    if (styleCode==2) { bpm=100+20*dnaA; dm=0.95; bm=1; pm=0.75; }
+    if (styleCode==3) { bpm=78+24*dnaA; dm=0.45; lm=1; }
+    if (styleCode==4) { bpm=66+18*dnaA; dm=0.15; pm=0.7; }
+    if (styleCode==5) { bpm=50+22*dnaA; dm=0; pm=0.95; am=0.45; }
+    if (styleCode==6) { bpm=120+20*dnaA; dm=1; am=1; pm=0.4; }
+    if (styleCode==7) { bpm=70+14*dnaA; dm=0.55; pm=0.9; }
+}
+let phaseArc=bmm_mod(cueTime,72+48*dnaB)/(72+48*dnaB);
+arc=0.5+(0.45*sin(phaseArc*6.2831853-1.5707963))*development;
+let density=bmm_limit(0.15+0.65*orchestration+0.2*arc,0,1);
+let section=formPart;
+let desired=bpm*(0.96+0.08*danger)*(0.96+0.08*arc);
+if (sceneNow==3) desired=desired*(1+0.12*(1-organization)*sin(cueTime*0.64));
+beatTempo=beatTempo+(desired-beatTempo)*min(1,d*2);
+if (play) {
+    cueTime=cueTime+d;
+    let swing=0;
+    if (sceneNow==1 || sceneNow==4 || sceneNow==5 || filmKind==5) swing=(0.035+0.13*bmm_gene(seedNow,116))*(1-organization*0.45);
+    let swingTime=1+swing;
+    if (bmm_mod(tick+1,2)==0) swingTime=1-swing;
+    clock=clock+beatTempo*4*d/(60*swingTime);
+    if (clock>=1) {
+        clock=clock-1; tick=tick+1; evt=evt+1;
+        if (tick>=meter || tick==0) {
+            tick=0; bar=bar+1; cueBar=cueBar+1;
+            phraseCount=floor(cueBar/4);
+            let nextBlock=floor(cueBar/4);
+            let nextPart=bmm_form7(nextBlock,formCode);
+            if (cueBar==0 || nextPart!=formPart) {
+                formPart=nextPart; partBar=0; sectionChord=-1; harmonyAge=999;
+                motifCursor=0; melodyHold=0; melodyOn=0; melodicArp=0;
+            } else { partBar=partBar+1; }
+            formBlock=nextBlock;
+            let fullLength=8;
+            if (formCode==1) fullLength=10;
+            if (formCode==2) fullLength=9;
+            formCycle=floor(nextBlock/fullLength);
+            partLength=4;
+            if (bmm_form7(nextBlock+1,formCode)==formPart) partLength=8;
+            if (bmm_form7(max(0,nextBlock-1),formCode)==formPart && nextBlock>0) partLength=8;
+            meter=filmMeter;
+            if (sceneNow==1) { meter=16; if (complexity>0.85 && dnaC>0.7 && bmm_mod(bar,4)==3) meter=14; }
+            if (sceneNow==4) {
+                meter=16;
+                if (complexity>0.4 && bmm_mod(cueBar,3)==1) meter=14;
+                if (complexity>0.75 && bmm_mod(cueBar,4)==3) meter=20;
+            }
+            if (sceneNow==3) meter=12;
+            if (sceneNow==7) meter=12;
+            if (organization>0.92) meter=16;
+        }
+        // Independent clock: chords can change within a bar or last many bars.
+        harmonyAge=harmonyAge+1;
+        harmonyLength=bmm_duration6(harmonicPace,movement,sceneNow,max(0,sectionChord),seedNow+formPart*1103,danger);
+        if (formPart==0 && movement>0.06 && 0.96>movement) harmonyLength=min(64,harmonyLength*2);
+        if (formPart==2 && movement>0.06 && 0.96>movement) harmonyLength=max(2,harmonyLength*0.5);
+        if (formPart==3 && movement>0.06 && 0.96>movement) harmonyLength=max(2,harmonyLength*0.75);
+        let cadence=0;
+        if (sceneNow!=2 && sceneNow!=6 && movement>0.06 && 0.96>movement) {
+            if (partBar==partLength-1 && tick==0) cadence=1;
+            if (partBar==partLength-1 && tick==floor(meter*0.5)) cadence=2;
+        }
+        if (harmonyAge>=harmonyLength || chordCount== -1 || cadence>0) {
+            harmonyAge=0; chordCount=chordCount+1; sectionChord=sectionChord+1;
+            let sectionSeed=seedNow+formPart*1103;
+            let harmonicChoice=bmm_gene(sectionSeed+sceneNow*7919+sectionChord*7,35);
+            let hScene=sceneNow;
+            if (sceneNow==5 && repetition>0.6) hScene=0;
+            let step=bmm_styleProg(sectionSeed,hScene,sectionChord,styleCode,tonality);
+            let fam=cueFamily;
+            if (formPart==2 && development>0.3) fam=bmm_mod(cueFamily+1+floor(bmm_gene(cueSeed,353)*3),8);
+            if (formPart==3 && development>0.3) fam=bmm_mod(cueFamily+4,8);
+            if (0.2>harmony) fam=0;
+            if (harmony>0.85 && tension>0.7) fam=7;
+            let offset=bmm_root6(sectionChord,sectionSeed,hScene,fam,effectiveMode,tonality,styleCode);
+            if (formPart==2 && development>0.3) offset=bmm_mod(offset+3+2*floor(bmm_gene(cueSeed,354)*2),12);
+            if (formPart==3 && development>0.3) offset=bmm_mod(offset+7,12);
+            if (formPart==4 && sectionChord==0) offset=7;
+            if (formPart==4 && sectionChord>0) offset=0;
+            if (cadence==1) { offset=7; step=4; }
+            if (cadence==2) { offset=0; step=0; }
+            if (0.22>repetition && formCycle>0 && cadence==0 && harmonicChoice>0.7) offset=bmm_mod(offset+5,12);
+            chordStep=step;
+            root=43+filmKey; chordRoot=root+offset;
+            third=bmm_degree(step+2,effectiveMode)-bmm_degree(step,effectiveMode);
+            fifthSize=bmm_degree(step+4,effectiveMode)-bmm_degree(step,effectiveMode);
+            extSize=12;
+            if (fam==1) { third=3+floor(harmonicChoice*2); fifthSize=7; }
+            if (fam==2) { third=5; fifthSize=7; extSize=14; }
+            if (fam==3) { third=3; fifthSize=7; extSize=10; }
+            if (fam==4 || fam==5) { third=4; fifthSize=7; extSize=10; }
+            if (fam==6) { third=5; fifthSize=10; extSize=15; }
+            if (fam==7) { third=3; fifthSize=6; extSize=9; }
+            if ((styleCode==0 || styleCode==6) && 0.45>harmony) { third=7; fifthSize=12; extSize=19; }
+            if ((styleCode==2 || styleCode==7 || sceneNow==3) && harmony>0.35 && fam!=7) extSize=14;
+            if (harmony>0.55 && fam==0) extSize=bmm_degree(step+6,effectiveMode)-bmm_degree(step,effectiveMode);
+            if (tension>0.8 && harmonicChoice>0.3) { third=1; fifthSize=6; extSize=13; }
+            if (0.15>tension && fam==0) { fifthSize=7; extSize=12; }
+            if (sceneNow==7 && tension>0.3 && 0.8>tension) { third=4; fifthSize=7; }
+            if (sceneNow==2 && experimental>0.5) { third=1+floor(dnaD*5); fifthSize=6; extSize=13; }
+            if (sceneNow==3 && fam!=7) { fifthSize=7; if (harmonicChoice>0.5) extSize=14; }
+            if (sceneNow==1 && fam==2) { third=7; fifthSize=12; extSize=19; }
+            if (cadence==1) { third=4; fifthSize=7; extSize=10; }
+            if (cadence==2 || (formPart==4 && sectionChord>0)) {
+                third=bmm_degree(2,effectiveMode); fifthSize=7; extSize=12;
+            }
+            padTarget1=bmm_oct7(chordRoot+12,padTarget1,48,72);
+            padTarget2=bmm_oct7(chordRoot+12+third,padTarget2,52,77);
+            padTarget3=bmm_oct7(chordRoot+12+fifthSize,padTarget3,55,81);
+            padTarget4=bmm_oct7(chordRoot+12+extSize,padTarget4,60,86);
+            pad1Hz=bmm_hz(padTarget1); pad2Hz=bmm_hz(padTarget2);
+            pad3Hz=bmm_hz(padTarget3); pad4Hz=bmm_hz(padTarget4); chordHit=1; chordAtk=0;
+            if (hasBass==1 && sceneNow!=2) { bassHz=bmm_hz(chordRoot-12); bassEnv=0.7; bassAttack=0; }
+        }
+        let rr=bmm_gene(seedNow+evt*13,60+sceneNow);
+        let zz=bmm_gene(seedNow+evt*23,71+sceneNow);
+        let local=bmm_mod(tick,4);
+        let patternIndex=bmm_mod(evt,8+floor(dnaC*4));
+        let phraseMod=bmm_mod(phraseCount,6);
+        let themeIndex=bmm_mod(motifCursor,8);
+        if (0.35>repetition && phraseMod==2) themeIndex=7-themeIndex;
+        let degree=bmm_phrase6(themeIndex,cueSeed,styleCode);
+        if (sceneNow==5) degree=bmm_phrase6(themeIndex,seedNow+7919,styleCode);
+        if (themeIndex==0 || themeIndex==4) degree=chordStep+2*floor(bmm_gene(cueSeed,129+themeIndex)*3);
+        if (0.4>repetition && phraseMod==3) degree=4-degree;
+        if (0.5>repetition && phraseMod==4) degree=bmm_themeDegree(themeIndex,cueSeed+129);
+        if (sceneNow==5 && phraseCount>1) degree=bmm_themeDegree(themeIndex,seedNow+129);
+        if (0.45>melody && zz>0.5) degree=degree+floor(rr*9)-4;
+        let note=root+24+bmm_degree(degree,effectiveMode);
+        if (themeIndex==0 || themeIndex==4 || (tonality>0.8 && local==0)) {
+            note=chordRoot+24;
+            if (rr>0.33) note=note+third;
+            if (rr>0.66) note=chordRoot+24+fifthSize;
+        }
+        if (cheese>0.7 && sceneNow!=2 && sceneNow!=6) {
+            note=chordRoot+24; if (bmm_mod(themeIndex,4)==1) note=note+third;
+            if (bmm_mod(themeIndex,4)==2) note=note+fifthSize;
+            if (bmm_mod(themeIndex,4)==3) note=note+12;
+        }
+        if (tension>0.75 && rr>0.5) note=note+1;
+        if (0.45>tonality && rr>tonality) note=note+floor(zz*9)-4;
+        if (experimental>0.7 && tonality>0.45 && rr>0.8) note=note+0.25+0.5*zz;
+        let leadTrig=0; let bassTrig=0; let arpTrig=0; let counterTrig=0;
+        let kickTrig=0; let snareTrig=0; let hatTrig=0; let tomTrig=0;
+        let bassNote=chordRoot-12; let arpNote=chordRoot+12;
+        let chordTone=bmm_mod(patternIndex,4);
+        if (chordTone==1) arpNote=arpNote+third;
+        if (chordTone==2) arpNote=arpNote+fifthSize;
+        if (chordTone==3) arpNote=arpNote+extSize;
+        // 0: opening titles — long phrases and cadences; no relentless beat.
+        if (sceneNow==0) {
+            if (tick==0 || (tick==10 && melody>0.4)) leadTrig=1;
+            if (tick==0) bassTrig=1;
+            if (arc>0.4 && bmm_mod(tick,3)==0) arpTrig=1;
+            if (arc>0.6 && tick==0 && bmm_mod(bar,4)==0) kickTrig=1;
+            if (tick==7 && phraseCount>0) counterTrig=1;
+        }
+        // 1: chase — independent 3/5/7-cell ostinatos with syncopated accents.
+        if (sceneNow==1) {
+            let cycleSize=3+2*floor(dnaC*3);
+            let groove=bmm_mod(styleCode+floor(bmm_gene(seedNow,117)*3),4);
+            bassTrig=local==0 || local==2 || (groove==2 && local==3);
+            arpTrig=1;
+            if (0.25>rhythm && bmm_mod(evt,2)!=0) arpTrig=0;
+            let patternPos=bmm_mod(evt,cycleSize);
+            arpNote=chordRoot+12;
+            if (patternPos==1 || patternPos==5) arpNote=arpNote+third;
+            if (patternPos==2 || patternPos==4) arpNote=arpNote+fifthSize;
+            if (patternPos==3 || patternPos==6) arpNote=arpNote+12;
+            bassNote=chordRoot-12;
+            if (local==2 && groove==1) bassNote=bassNote+12;
+            if (local==3 && groove==2) bassNote=bassNote+7;
+            leadTrig=bmm_mod(bar,4)==3 && (tick==0 || tick==6 || tick==11);
+            kickTrig=tick==0 || tick==8 || tick==10;
+            if (groove==0) kickTrig=local==0;
+            if (groove==1) kickTrig=tick==0 || tick==3 || tick==6 || tick==8 || tick==11;
+            if (groove==2) kickTrig=tick==0 || tick==6 || tick==8 || tick==13;
+            if (groove==3) kickTrig=tick==0 || tick==2 || tick==7 || tick==8 || tick==10 || tick==14;
+            snareTrig=tick==4 || tick==12;
+            if (meter==14) snareTrig=tick==4 || tick==10;
+            hatTrig=1;
+            tomTrig=tick>=meter-3 && bmm_mod(bar,4)==3;
+            if (bmm_mod(bar,4)==3 && tick==meter-2) snareTrig=1;
+        }
+        // 2: alien encounter — completely independent free-time event scheduler below.
+        // 3: love scene — separate elastic phrase scheduler below, sparse bass.
+        if (sceneNow==3) {
+            bassTrig=tick==0 && bmm_mod(bar,2)==0;
+            if (hasLead==0 && hasArp==1) {
+                arpTrig=tick==0 || tick==4 || tick==9;
+                arpNote=chordRoot+12+bmm_degree(bmm_themeDegree(bmm_mod(evt,8),cueSeed),effectiveMode);
+            }
+        }
+        // 4: final battle — thematic antiphony, odd meters and dramatic attacks.
+        if (sceneNow==4) {
+            bassTrig=bmm_mod(evt,3)==0 || tick==0;
+            arpTrig=bmm_mod(evt,5)==0 || (rhythm>0.5 && local==2);
+            leadTrig=(tick==0 || tick==3 || tick==9) && bmm_mod(bar,2)==0;
+            counterTrig=(tick==2 || tick==7 || tick==11) && bmm_mod(bar,2)==1;
+            kickTrig=tick==0 || tick==6 || tick==10;
+            snareTrig=tick==4 || tick==meter-4;
+            hatTrig=bmm_mod(tick,2)==0 && rr>0.2;
+            tomTrig=tick>=meter-3;
+        }
+        // 5: end credits — recapitulation of shared film material, broader resolutions.
+        if (sceneNow==5) {
+            leadTrig=tick==0 || tick==6 || tick==12;
+            bassTrig=tick==0 || tick==8;
+            arpTrig=bmm_mod(tick,4)==2;
+            counterTrig=tick==10 && phraseCount>0;
+            kickTrig=tick==0; snareTrig=tick==8 && arc>0.5;
+            hatTrig=bmm_mod(tick,4)==0 && arc>0.4;
+        }
+        // 6: suspense — pedal, irregular free-time gestures, sparse clock events.
+        if (sceneNow==6) {
+            bassNote=root-12; bassTrig=tick==0 && bmm_mod(bar,3)==0;
+        }
+        // 7: hero arrives — compound-meter fanfare with staggered brass responses.
+        if (sceneNow==7) {
+            leadTrig=tick==0 || tick==3 || tick==6;
+            counterTrig=tick==9;
+            bassTrig=tick==0 || tick==6;
+            kickTrig=tick==0; tomTrig=tick==meter-2;
+            note=root+24+bmm_degree(bmm_mod(motifCursor,4)*2,effectiveMode);
+        }
+        // Distinct arrangement grammars for titles and credits. A chase retains its
+        // continuous rhythmic engine, and the quiet dramatic cues retain free time.
+        if (sceneNow==0 || sceneNow==5) {
+            if (styleCode==0) {
+                bassTrig=local==0 || local==2; arpTrig=1;
+                kickTrig=local==0; snareTrig=tick==4 || tick==12; hatTrig=local==0 || local==2;
+                leadTrig=tick==0 && bmm_mod(bar,2)==1; counterTrig=0;
+                arpNote=chordRoot+12+bmm_mod(tick,3)*7;
+            }
+            if (styleCode==1) {
+                bassTrig=tick==0 || tick==3 || tick==6 || tick==8 || tick==11 || tick==14;
+                arpTrig=local==2 || local==3; leadTrig=tick==0 || tick==3 || tick==6 || tick==10 || tick==14;
+                kickTrig=tick==0 || tick==6 || tick==8 || tick==11; snareTrig=tick==4 || tick==12; hatTrig=1;
+            }
+            if (styleCode==2) {
+                bassTrig=tick==0 || tick==3 || tick==7 || tick==8 || tick==10 || tick==13 || tick==15;
+                if (tick==7 || tick==13) bassNote=bassNote+12;
+                if (tick==3 || tick==15) bassNote=bassNote+fifthSize;
+                arpTrig=local==1 || local==3; leadTrig=tick==2 || tick==5 || tick==11;
+                kickTrig=tick==0 || tick==3 || tick==7 || tick==10; snareTrig=tick==4 || tick==12; hatTrig=1;
+            }
+            if (styleCode==3) {
+                bassTrig=tick==0; arpTrig=bmm_mod(tick,3)==0;
+                leadTrig=tick==0 || tick==6 || tick==9; counterTrig=tick==3 || tick==12;
+                kickTrig=tick==0 && bmm_mod(bar,2)==0; snareTrig=0; hatTrig=0; tomTrig=tick==meter-2;
+            }
+            if (styleCode==4) {
+                bassTrig=tick==0 && bmm_mod(bar,2)==0; arpTrig=tick==3 || tick==11;
+                leadTrig=tick==7 && bmm_mod(bar,3)==1; counterTrig=tick==meter-2 && bmm_mod(bar,3)==2;
+                kickTrig=0; snareTrig=0; hatTrig=0; tomTrig=0;
+            }
+            if (styleCode==5) {
+                bassTrig=tick==0 && bmm_mod(bar,4)==0; arpTrig=tick==5 && bmm_mod(bar,2)==0;
+                leadTrig=tick==0 && bmm_mod(bar,2)==1; counterTrig=tick==9 && bmm_mod(bar,2)==0;
+                kickTrig=0; snareTrig=0; hatTrig=0; tomTrig=0;
+            }
+            if (styleCode==6) {
+                bassTrig=local==0 || local==1 || local==3; arpTrig=bmm_mod(evt,3)==0;
+                leadTrig=tick==0 || tick==7; kickTrig=tick==0 || tick==2 || tick==6 || tick==8 || tick==13;
+                snareTrig=tick==4 || tick==12 || (tick==15 && bmm_mod(bar,4)==3); hatTrig=1;
+                tomTrig=tick==meter-2;
+            }
+            if (styleCode==7) {
+                bassTrig=tick==0 || tick==6; arpTrig=tick==2 || tick==5 || tick==8 || tick==11;
+                leadTrig=tick==0 || tick==5 || tick==9; counterTrig=tick==11;
+                kickTrig=tick==0 || tick==8; snareTrig=tick==6; hatTrig=local==2;
+            }
+        }
+        if (styleCode==2 && (sceneNow==0 || sceneNow==5 || sceneNow==1)) { if (local==1 || local==3) { chordHit=1; chordAtk=0; } }
+        if (styleCode==1 && (sceneNow==0 || sceneNow==5)) { if (local==2) { chordHit=1; chordAtk=0; } }
+        if (styleCode==4 || styleCode==6) { if (tick==0 || tick==7 || tick==11) { chordHit=1; chordAtk=0; } }
+        // Film character modifies the composition, not simply the playback speed.
+        if (filmKind==5 && sceneNow!=2 && sceneNow!=6 && sceneNow!=3) {
+            if (tick==3 || tick==11) bassTrig=1;
+            if (tick==6 && rr>0.3) arpTrig=1;
+        }
+        if (filmKind==0 && sceneNow!=0 && sceneNow!=5 && sceneNow!=1 && sceneNow!=4 && sceneNow!=7) { kickTrig=0; snareTrig=0; hatTrig=0; }
+        if (filmKind==1 && sceneNow!=3 && sceneNow!=5 && sceneNow!=7) bassNote=root-12;
+        if (0.2>organization && sceneNow!=1 && sceneNow!=4) {
+            if (rr>0.5) leadTrig=0;
+            if (zz>0.6) arpTrig=0;
+        }
+        if (rhythm>0.85 && sceneNow!=2 && sceneNow!=3 && sceneNow!=6) { if (tick==7 || tick==15) kickTrig=1; }
+        if (sceneNow!=2 && sceneNow!=3 && sceneNow!=6) {
+            if (danger>0.65) {
+                if (local==2 || (danger>0.85 && local==3)) bassTrig=1;
+                if (local==1 || local==3) arpTrig=1;
+                if (tick==7 || tick==15) kickTrig=1;
+                if (danger>0.85 && bmm_mod(bar,2)==1 && tick>=meter-3) tomTrig=1;
+            }
+            if (0.18>danger && sceneNow!=1) { if (local!=0) arpTrig=0; if (tick!=0) kickTrig=0; tomTrig=0; }
+        }
+        if (complexity>0.8 && sceneNow!=2 && sceneNow!=3 && sceneNow!=6 && rr>0.67) {
+            if (bmm_mod(evt,5)==0) counterTrig=1;
+            if (bmm_mod(evt,7)==0) arpTrig=1;
+        }
+        if (0.18>complexity && sceneNow!=1) { if (local!=0) arpTrig=0; counterTrig=0; }
+        // Song-form arrangement and explicit rhythmic melodic phrases.
+        // Quiet alien/suspense cues retain separate free-time gestures.
+        let composed=0;
+        let slot=-1;
+        let themeScene=sceneNow;
+        if (sceneNow==5) themeScene=0;
+        let phrasePart=formPart;
+        if (formPart==0 || formPart==4) phrasePart=1;
+        let pattern=floor(bmm_gene(seedNow+themeScene*7919+phrasePart*1103,359)*4);
+        if (sceneNow!=2 && sceneNow!=6) {
+            leadTrig=0;
+            slot=bmm_slot7(tick,meter,pattern);
+            if (sceneNow==1 && formPart==0 && partBar==0) slot=-1;
+            if (formPart==0 && partBar==0) slot=-1;
+            if (formPart==0 && 2>partBar && slot>0) slot=-1;
+            if (formPart==3 && development>0.3 && slot>1) slot=-1;
+            if (formPart==4 && partBar>=2 && slot>0) slot=-1;
+            if (sceneNow==1 && bmm_mod(partBar,4)==3 && slot==3) slot=-1;
+            if (sceneNow==3 && bmm_mod(partBar,2)==1 && slot==3) slot=-1;
+            if (theme>0.03 && slot>=0) {
+                let phraseIdx=bmm_mod(partBar,4)*4+slot;
+                degree=bmm_hook7(seedNow,themeScene,phrasePart,phraseIdx);
+                if (formPart==3 && development>0.3) degree=5-degree;
+                note=root+24+bmm_degree(degree,effectiveMode);
+                if (formPart==2 && development>0.3) note=note+3;
+                if (slot==0 || slot==2 || melody>0.85) note=bmm_chordnote7(note,chordRoot,third,fifthSize,extSize);
+                if (bmm_mod(partBar,4)==3 && slot==3) note=bmm_oct7(chordRoot,note,55,88);
+                if (formPart==4 && partBar>=2) note=bmm_oct7(root,72,55,88);
+                if (tension>0.85 && slot==1) note=note+1;
+                composed=1; leadTrig=1;
+            }
+            // A returns in the same register with the same material.
+            // B introduces a new phrase and chord grammar; C strips accompaniment.
+            if (development>0.3) {
+                if (formPart==0) { if (sceneNow!=1) { counterTrig=0; if (partBar==0) { hatTrig=0; snareTrig=0; } } }
+                if (formPart==2) { if (sceneNow!=1 && sceneNow!=4 && local==1) arpTrig=1; }
+                if (formPart==3) {
+                    counterTrig=0;
+                    if (sceneNow!=1 && sceneNow!=4) { arpTrig=0; hatTrig=0; snareTrig=0; if (hasBed==1 && hasLead==1) bassTrig=0; }
+                    if (sceneNow==1 || sceneNow==4) { if (local==1 || local==3) arpTrig=0; hatTrig=local==0 || local==2; }
+                }
+                if (formPart==4) { counterTrig=0; if (partBar>=2) { kickTrig=0; snareTrig=0; hatTrig=0; tomTrig=0; arpTrig=0; } }
+            }
+            if (composed && hasLead==1) counterTrig=0;
+        }
+        if (0.15>rhythm || hasKit==0) { kickTrig=0; snareTrig=0; hatTrig=0; tomTrig=0; }
+        if (hasLead==0) {
+            if (leadTrig && hasArp==1) { arpTrig=1; arpNote=note; if (composed) melodicArp=1; }
+            leadTrig=0; counterTrig=0;
+        }
+        if (hasBass==0) bassTrig=0;
+        if (hasArp==0) arpTrig=0;
+        // A drumless / padless cue is not forced to acquire a missing instrument.
+        // Reassign the driving figure to an existing chord or bass instrument.
+        if (sceneNow==1 && hasArp==0 && hasBass==1 && rhythm>0.2) { bassTrig=1; if (local==1 || local==3) bassNote=bassNote+12; }
+        if (hasBed==1 && (chordModel==1 || chordModel==4 || chordModel==8 || chordModel==9 || chordModel==5)) {
+            if (tick==0 || (sceneNow==1 && (local==0 || local==3)) || (filmKind==5 && local==2)) { chordHit=1; chordAtk=0; }
+        }
+        if (leadTrig && theme>0.03 && (composed || (rr>0.12*(1-theme) && (density>0.35 || tick==0)))) {
+            lastMelody=bmm_oct7(note,72+floor(dnaB*5),55,88);
+            leadHz=bmm_hz(lastMelody); leadEnv=0.85; leadAttack=0; leadExcite=1;
+            if (composed) {
+                melodyOn=1;
+                melodyHold=(60/beatTempo)*0.25*meter*(0.12+0.12*melody);
+                if (slot==3 || formPart==4) melodyHold=melodyHold*1.4;
+                if (sceneNow==1) melodyHold=melodyHold*0.8;
+            }
+            motifLast=degree; motifMemory=degree; motifAccent=rr;
+            motifCursor=motifCursor+1;
+        }
+        if (bassTrig && density>0.2) { bassHz=bmm_hz(bassNote); bassEnv=0.45+0.45*zz; bassAttack=0; }
+        if (arpTrig && (composed || melodicArp==0 || 0>=melodyHold) && (density>0.4 || sceneNow==1 || hasLead==0) && (rr>0.16*(1-rhythm) || sceneNow==1 || composed)) {
+            if (composed && hasLead==0) {
+                melodicArp=1; melodyOn=1; melodyHold=(60/beatTempo)*0.25*meter*(0.12+0.12*melody);
+                motifCursor=motifCursor+1;
+            } else { melodicArp=0; if (0.4>repetition && sceneNow!=1) arpNote=arpNote+bmm_degree(floor(zz*3)-1,effectiveMode); }
+            arpHz=bmm_hz(arpNote); arpEnv=0.53+0.4*rr; if (sceneNow==1 && local==0) arpEnv=1; arpAttack=0; arpExcite=1;
+        }
+        if (counterTrig && density>0.55 && theme>0.2) {
+            lastCounter=bmm_fit(root+19+bmm_degree(4-motifLast,effectiveMode),lastCounter,55,82);
+            counterHz=bmm_hz(lastCounter); counterEnv=0.6; counterAttack=0;
+        }
+        if (kickTrig) { kickEnv=1; kickBody=0.92+0.08*rr; kickClick=1; kickPhase=0; }
+        if (snareTrig) { snareEnv=0.85+0.15*rr; snareBody=1; snareBuzz=1; snarePhase=0; clapEnv=1; drumGate=1; }
+        if (hatTrig) {
+            hatEnv=0.24+0.28*zz;
+            if (local==0 || local==2) hatEnv=0.57+0.28*zz;
+            if (local==2 && (sceneNow==1 || filmKind==5)) hatOpen=0.6+0.3*rr;
+        }
+        if (tomTrig) { tomEnv=0.9; tomPhase=0; }
+        if (tick==0 && (sceneNow==4 || sceneNow==7) && bmm_mod(bar,4)==0) hitEnv=0.9;
+    }
+    // Free time uses elapsed seconds, not the metric clock.
+    if (sceneNow==2 && cueTime>=nextAlien) {
+        let ar=bmm_gene(seedNow+floor(cueTime*19),93);
+        let aq=bmm_gene(seedNow+floor(cueTime*19),94);
+        nextAlien=cueTime+0.4+(1-density)*4+ar*(1+5*(1-organization));
+        let alienNote=48+filmKey+floor(aq*24);
+        if (tonality>0.6) alienNote=48+filmKey+bmm_degree(floor(aq*14),effectiveMode);
+        textureHz=bmm_hz(alienNote-12)*(1+experimental*0.035*ar);
+        textureEnv=0.6+0.4*ar;
+        if (aq>0.48 && theme>0.15 && hasLead==1) { counterHz=bmm_hz(alienNote); counterEnv=0.7; counterAttack=0; }
+        if (ar>0.82 && density>0.45) hitEnv=0.55;
+    }
+    if (sceneNow==6 && cueTime>=nextSuspense) {
+        let sx=bmm_gene(seedNow+floor(cueTime*31),96);
+        nextSuspense=cueTime+1+sx*(2+6*(1-organization));
+        if (sx>0.42 && hasLead==1) {
+            leadHz=bmm_hz(root+24+1+floor(sx*5)); leadEnv=0.35; leadAttack=0; leadExcite=1;
+        } else { textureHz=bmm_hz(root-5); textureEnv=0.5; }
+        if (sx>0.86 && danger>0.45) hitEnv=0.55;
+    }
+}
+// A fixed, flexible synth architecture with seed-generated spectra and envelopes.
+let wobble=sin(lfo.next(0.12+0.4*dnaF)*6.2831853);
+let drift=sin(driftOsc.next(0.031+0.12*dnaD)*6.2831853);
+let n=hiss.next(); let hn=(n-oldNoise)*0.5; oldNoise=n;
+noiseLow=noiseLow+(n-noiseLow)*min(1,2000*d*6.2831853);
+lowTexture=lowTexture+(n-lowTexture)*min(1,90*d*6.2831853);
+let digital=bmm_limit(0.5*era+0.5*production,0,1);
+let bright=bmm_limit(0.1+0.55*synthetic+0.3*dnaE-0.25*darkness,0.05,1);
+let bassType=bassModel;
+let leadType=leadModel;
+let padType=chordModel;
+let arpType=arpModel;
+if (0.2>synthetic && leadType==2) leadType=11;
+if (0.2>synthetic && arpType==2) arpType=8;
+if (digital>0.85 && leadType==0) leadType=1;
+smoothLead=smoothLead+(leadHz-smoothLead)*min(1,d*(12+120*(1-melody)));
+smoothBass=smoothBass+(bassHz-smoothBass)*min(1,d*90);
+let ps=4+18*movement;
+pad1Smooth=pad1Smooth+(pad1Hz-pad1Smooth)*min(1,d*ps);
+pad2Smooth=pad2Smooth+(pad2Hz-pad2Smooth)*min(1,d*ps);
+pad3Smooth=pad3Smooth+(pad3Hz-pad3Smooth)*min(1,d*ps);
+pad4Smooth=pad4Smooth+(pad4Hz-pad4Smooth)*min(1,d*ps);
+let attack=3+22*dnaF+35*(1-melody);
+if (sceneNow==1 || sceneNow==4) attack=attack*2;
+if (leadType==4 || leadType==8 || leadType==1 || leadType==9) attack=200;
+if (leadType==6 || leadType==10) attack=6;
+leadAttack=leadAttack+(1-leadAttack)*min(1,d*attack);
+bassAttack=bassAttack+(1-bassAttack)*min(1,d*90);
+arpAttack=arpAttack+(1-arpAttack)*min(1,d*260);
+chordAtk=chordAtk+(1-chordAtk)*min(1,d*180);
+counterAttack=counterAttack+(1-counterAttack)*min(1,d*(8+40*dnaE));
+let bp=pBass.next(smoothBass); let bq=bassOscB.next(smoothBass*(1+floor(dnaC*4)));
+let bass=bmm_voice5(bp,bq,bassType,bright,bassEnv,dnaA)*0.88+0.12*sin(subOsc.next(smoothBass*0.5)*6.2831853);
+let ap=pArp.next(arpHz); let aqp=arpModOsc.next(arpHz*(1.41+dnaD*2.73));
+let arp=bmm_voice5(ap,aqp,arpType,bright,arpEnv,dnaC);
+let arpRead=arpRes.next((arpFeedback*0.945+arpExcite*n*0.45)*fade,max(1,sr/max(30,arpHz)));
+arpFeedback=arpRead;
+if (arpType==12) arp=arpRead*2.4+0.18*sin(ap*6.2831853);
+arpExcite=arpExcite*max(0,1-d*170);
+let lp=pLead.next(smoothLead*(1+wobble*(0.001+0.003*cheese)));
+let lq=pLead2.next(smoothLead*(1+floor(dnaB*4)+0.003));
+let metalPhase=leadMetalOsc.next(smoothLead*(2.73+dnaE));
+if (leadType==15) lq=metalPhase;
+let lead=bmm_voice5(lp,lq,leadType,bright,leadEnv,dnaE);
+let leadRead=leadRes.next((leadFeedback*0.962+leadExcite*n*0.45)*fade,max(1,sr/max(30,smoothLead)));
+leadFeedback=leadRead;
+if (leadType==12) lead=leadRead*2.4+0.18*sin(lp*6.2831853);
+leadExcite=leadExcite*max(0,1-d*160);
+let pp1=p1.next(pad1Smooth*(1+0.002*drift));
+let pp2=p2.next(pad2Smooth); let pp3=p3.next(pad3Smooth);
+let pp4=extraPadL.next(pad4Smooth);
+let qq1=p4.next(pad1Smooth*1.004); let qq2=p5.next(pad2Smooth*0.997);
+let qq3=p6.next(pad3Smooth*1.006); let qq4=extraPadR.next(pad4Smooth*0.998);
+let padL=(bmm_voice5(pp1,bmm_frac(pp1*2),padType,bright*0.45,chordHit,dnaD)+bmm_voice5(pp2,bmm_frac(pp2*3),padType,bright*0.45,chordHit,dnaD)+density*bmm_voice5(pp3,bmm_frac(pp3*2),padType,bright*0.4,chordHit,dnaE)+density*bmm_voice5(pp4,bmm_frac(pp4*2),padType,bright*0.3,chordHit,dnaE))/4;
+let padR=(bmm_voice5(qq1,bmm_frac(qq1*2),padType,bright*0.45,chordHit,dnaD)+bmm_voice5(qq2,bmm_frac(qq2*3),padType,bright*0.45,chordHit,dnaD)+density*bmm_voice5(qq3,bmm_frac(qq3*2),padType,bright*0.4,chordHit,dnaE)+density*bmm_voice5(qq4,bmm_frac(qq4*2),padType,bright*0.3,chordHit,dnaE))/4;
+let cp=counterOsc.next(counterHz); let cq=bellOsc.next(counterHz*(1.4+3*dnaE));
+let counter=bmm_voice5(cp,cq,bmm_mod(leadType+3,12),bright,counterEnv,dnaE)*counterEnv*counterAttack;
+let tx=textureOsc.next(textureHz); let ty=textureOscB.next(textureHz*(1.414+experimental*dnaF));
+let texture=(sin(tx*6.2831853+(1+5*tension)*sin(ty*6.2831853))*0.7+lowTexture*0.3)*textureEnv;
+// DC blocking keeps pulse-based instruments and nonlinear stages centered.
+bassDC=bassDC+(bass-bassDC)*min(1,d*35); bass=bass-bassDC;
+leadDC=leadDC+(lead-leadDC)*min(1,d*35); lead=lead-leadDC;
+arpDC=arpDC+(arp-arpDC)*min(1,d*35); arp=arp-arpDC;
+chordDCL=chordDCL+(padL-chordDCL)*min(1,d*35); padL=padL-chordDCL;
+chordDCR=chordDCR+(padR-chordDCR)*min(1,d*35); padR=padR-chordDCR;
+let cut=90+5600*pow(1-darkness,2)+1100*bright;
+if (styleCode==6) cut=cut*1.6;
+if (styleCode==5) cut=cut*0.55;
+bassFilter=bassFilter+(bass-bassFilter)*min(1,d*6.2831853*(cut*0.5+600*bassEnv));
+leadFilter=leadFilter+(lead-leadFilter)*min(1,d*6.2831853*cut);
+arpFilter=arpFilter+(arp-arpFilter)*min(1,d*6.2831853*cut);
+padLowL=padLowL+(padL-padLowL)*min(1,d*6.2831853*cut*0.4);
+padLowR=padLowR+(padR-padLowR)*min(1,d*6.2831853*cut*0.4);
+// Four drum-machine-inspired kits. Explicit reset phase, sub body,
+// independent transient, noise layers, metallic closed/open hats and clap.
+drumLow=drumLow+(n-drumLow)*min(1,d*6.2831853*550);
+drumHigh=drumHigh+(n-drumHigh)*min(1,d*6.2831853*7200);
+drumNoise=drumNoise+(n-drumNoise)*min(1,d*6.2831853*2700);
+let baseKick=46; let sweepKick=78; let kd=5.3; let snap=0.19;
+if (kit==1) { baseKick=54; sweepKick=130; kd=9; snap=0.31; }
+if (kit==2) { baseKick=59; sweepKick=92; kd=12; snap=0.37; }
+if (kit==3) { baseKick=43; sweepKick=60; kd=4.2; snap=0.12; }
+kickPhase=bmm_frac(kickPhase+d*(baseKick+sweepKick*kickClick*kickClick));
+let kickRaw=sin(kickPhase*6.2831853)*kickBody;
+if (kit==1 || kit==2) kickRaw=kickRaw/(0.65+abs(kickRaw))*1.15;
+let kick=kickRaw+snap*kickClick*(n*0.45+sin(kickPhase*12.5663706)*0.55);
+snarePhase=bmm_frac(snarePhase+d*(168+42*snareBody));
+let snBody=sin(snarePhase*6.2831853)+0.36*sin(snarePhase*10.89);
+let snBand=(drumNoise-drumLow)*2.5;
+let snare=0.42*snBody*snareBody+0.9*snBand*snareBuzz;
+if (kit==0) snare=snare*0.8+0.2*(n-drumLow)*snareBuzz;
+if (kit==2) snare=snare+0.33*snBand*clapEnv*(0.6+0.4*sin(clapEnv*47));
+if (kit==3) snare=0.65*snBody*snareBody+0.55*snBand*snareBuzz;
+let metal=sin(hatP1.next(317)*6.2831853)*sin(hatP2.next(593)*6.2831853)+sin(hatP3.next(823)*6.2831853)*sin(hatP4.next(1049)*6.2831853)+sin(hatP5.next(1439)*6.2831853)*0.5;
+let hh=(n-drumNoise)*0.75+metal*0.28;
+if (kit==2) hh=(n-drumLow)*0.85+metal*0.12;
+let hat=hh*(hatEnv+0.65*hatOpen);
+tomPhase=bmm_frac(tomPhase+d*(65+110*tomEnv*tomEnv));
+let tom=sin(tomPhase*6.2831853)*tomEnv+0.2*sin(tomPhase*12.5663706)*tomEnv*tomEnv;
+let impact=(sin(hitOsc.next(36+60*hitEnv)*6.2831853)+0.4*sin(hitOsc2.next(93+60*hitEnv)*6.2831853))*hitEnv*hitEnv;
+let brass=bmm_wave(brassOsc.next(pad1Smooth*0.5),0.85);
+melodyHold=max(0,melodyHold-d);
+if (0>=melodyHold) { melodyOn=0; melodicArp=0; }
+melodyGate=melodyGate+(melodyOn-melodyGate)*min(1,d*35);
+let expressive=(0.96-0.30*dynamics)+0.85*arc*dynamics;
+let gpad=bmm_limit((0.2+0.8*density)*pm,0,1)*hasBed;
+if (sceneNow==1) gpad=gpad*0.65;
+if (sceneNow==2) gpad=gpad*0.8;
+if (sceneNow==6 && sin(cueTime*0.17)>0.65) gpad=gpad*0.15;
+breath=breath+(gpad-breath)*min(1,d*0.8);
+swell=swell+(arc-swell)*min(1,d*0.7);
+let bs=bassFilter*bassAttack*bassEnv*bm*0.39*mixbass*hasBass;
+let ls=leadFilter*leadAttack*leadEnv*lm*(0.24+0.30*melodyGate)*mixlead*theme*hasLead;
+if (sceneNow!=2 && sceneNow!=6) ls=ls*(0.12+0.88*melodyGate);
+let asig=arpFilter*arpAttack*arpEnv*am*0.22*mixarp*hasArp;
+if (sceneNow==1) asig=asig*1.6;
+if (styleCode==0 && sceneNow!=1) asig=asig*1.5;
+if (styleCode==6) { bs=bs*1.18; asig=asig*1.1; }
+if (hasLead==0 && sceneNow!=1) asig=asig*1.35;
+if (hasLead==0 && melodicArp==1) asig=asig*(1+0.6*theme);
+if (hasLead==1 && melodyGate>0.1) asig=asig*(1-0.38*melodyGate*theme);
+let cs=counter*mixlead*theme*0.16*hasLead*(1-0.8*melodyGate);
+let drums=dm*mixdrums*hasKit*(kick*0.54+snare*0.38+hat*0.19+tom*0.32);
+if (sceneNow==1 || sceneNow==4) drums=drums*1.2;
+drums=drums*(0.72+0.56*danger);
+let gsn=gateDelay.next(snare*dm*mixdrums*hasKit,sr*0.065)*drumGate*(0.1+digital*0.2);
+let pads=breath*mixpad*hasBed*(0.32+0.12*scale);
+if (styleCode==0 || styleCode==6) pads=pads*0.45;
+if (styleCode==1 || styleCode==2 || styleCode==4 || styleCode==6 || styleCode==7) pads=hasBed*mixpad*chordHit*chordAtk*(0.34+0.12*scale);
+if (padType==1 || padType==4 || padType==5 || padType==8 || padType==9) pads=hasBed*mixpad*chordHit*chordAtk*(0.45+0.15*scale);
+if (styleCode==1 || styleCode==2 || styleCode==6) {
+    chordGate=1;
+    if (bmm_mod(tick,4)==0 || bmm_mod(tick,4)==1) chordGate=0;
+    if (sceneNow==2 || sceneNow==3 || sceneNow==6) chordGate=1;
+    chordGateSmooth=chordGateSmooth+(chordGate-chordGateSmooth)*min(1,d*100);
+    pads=pads*chordGateSmooth;
+}
+if (sceneNow==1 && padType!=1 && padType!=4 && padType!=8 && padType!=9 && padType!=5) pads=pads*0.5;
+if (sceneNow==6 && hasBed==0 && hasLead==0 && hasBass==1) bs=bs*1.3;
+if (tension>0.7) pads=pads*(0.72+0.28*sin(cueTime*(2+6*tension)));
+if (sceneNow!=2 && sceneNow!=6) pads=pads*(1-0.25*melodyGate*theme);
+let ts=texture*mixfx*(0.16+0.2*danger);
+let fx=impact*mixfx*0.22;
+if ((sceneNow==7 || sceneNow==4) && hasLead==1) fx=fx+brass*swell*leadEnv*mixfx*0.14*scale;
+let chL=chorusL.next(padLowL*pads,sr*(0.016+wobble*0.003));
+let chR=chorusR.next(padLowR*pads,sr*(0.021-wobble*0.003));
+let dryL=(bs+ls+asig*0.7+cs*0.5+drums+gsn+padLowL*pads+chR*0.35+ts+fx)*expressive;
+let dryR=(bs+ls*0.95+asig+cs+drums+gsn+padLowR*pads+chL*0.35+ts*0.8+fx)*expressive;
+echoL=delayL.next((ls+asig*0.6+cs+echoR*0.29)*fade,sr*(0.29+wobble*0.002));
+echoR=delayR.next((ls*0.8+cs+echoL*0.31)*fade,sr*(0.43-wobble*0.003));
+rvA=hallA.next((dryL*0.34+rvB*0.52+rvD*0.13)*fade,sr*0.071);
+rvB=hallB.next((dryR*0.34+rvA*0.48-rvC*0.14)*fade,sr*0.113);
+rvC=hallC.next((dryL*0.25+rvD*0.52-rvA*0.12)*fade,sr*0.163);
+rvD=hallD.next((dryR*0.25+rvC*0.48+rvB*0.13)*fade,sr*0.197);
+reverbToneL=reverbToneL+((rvA+rvC)-reverbToneL)*min(1,d*(1000+5000*digital));
+reverbToneR=reverbToneR+((rvB+rvD)-reverbToneR)*min(1,d*(1000+5000*digital));
+let left=dryL+space*(echoL*0.6+reverbToneL*0.65);
+let right=dryR+space*(echoR*0.6+reverbToneR*0.65);
+let ldRate=0.5+3*(1-melody)+5*danger;
+if (sceneNow==3) ldRate=0.6+1.5*dnaF;
+if (sceneNow==6) ldRate=0.5;
+if (melodyOn==1 && hasLead==1) ldRate=min(ldRate,1.25);
+leadEnv=leadEnv*max(0,1-d*bmm_decay5(leadType,ldRate));
+bassEnv=bassEnv*max(0,1-d*bmm_decay5(bassType,1.5+6*rhythm));
+arpEnv=arpEnv*max(0,1-d*bmm_decay5(arpType,3+13*rhythm));
+chordHit=chordHit*max(0,1-d*bmm_decay5(padType,2.7));
+kickBody=kickBody*max(0,1-d*kd); kickClick=kickClick*max(0,1-d*85);
+snareBody=snareBody*max(0,1-d*24); snareBuzz=snareBuzz*max(0,1-d*(9+kit*2));
+clapEnv=clapEnv*max(0,1-d*12); hatOpen=hatOpen*max(0,1-d*6);
+counterEnv=counterEnv*max(0,1-d*(0.6+3*dnaE));
+textureEnv=textureEnv*max(0,1-d*(0.25+1.3*dnaD));
+kickEnv=kickEnv*max(0,1-d*11);
+snareEnv=snareEnv*max(0,1-d*(8-3*digital));
+hatEnv=hatEnv*max(0,1-d*45);
+tomEnv=tomEnv*max(0,1-d*6);
+hitEnv=hitEnv*max(0,1-d*2.5);
+drumGate=drumGate*max(0,1-d*4);
+let target=0; if (play) target=1;
+fade=fade+(target-fade)*min(1,d*18);
+out1=(left/(1+abs(left)))*fade*vol;
+out2=(right/(1+abs(right)))*fade*vol;
