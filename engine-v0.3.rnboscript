@@ -1,4 +1,4 @@
-// B-Movie Machine v0.3 | autonomous stereo score engine
+// B-Movie Machine v0.3.1 | autonomous stereo score engine
 // Inputs: play, scene, tension, danger, cheese, complexity, darkness,
 // era (1978-1990), seed, volume. All except scene/era/seed are 0..1.
 @state cueBar = -1;
@@ -122,7 +122,7 @@ function bmm_mod(x,y) { return x-floor(x/y)*y; }
 function bmm_voice(nn,last) {
     let x = nn;
     if (x-last > 6) x = x-12;
-    if (x-last < -6) x = x+12;
+    if (-6 > x-last) x = x+12;
     return bmm_limit(x,45,84);
 }
 function bmm_harm(k,sc,ad) {
@@ -152,7 +152,7 @@ function bmm_harm(k,sc,ad) {
         if (k == 6) sh=9;
         if (k == 7) sh=7;
     }
-    if (ad < 0.35 && (sh == 1 || sh == 4 || sh == 6 || sh == 9 || sh == 11)) sh=5;
+    if (0.35 > ad && (sh == 1 || sh == 4 || sh == 6 || sh == 9 || sh == 11)) sh=5;
     return sh;
 }
 
@@ -203,31 +203,31 @@ if (play) {
             let form=bmm_mod(cueBar,32);
             let chapter=floor(cueBar/32);
             let peak=0.2;
-            if (form < 6) peak=0.15+form*0.065;
-            else if (form < 16) peak=0.42+(form-6)*0.035;
-            else if (form < 22) peak=0.77+(form-16)*0.038;
-            else if (form < 26) peak=0.92-(form-22)*0.19;
+            if (6 > form) peak=0.15+form*0.065;
+            else if (16 > form) peak=0.42+(form-6)*0.035;
+            else if (22 > form) peak=0.77+(form-16)*0.038;
+            else if (26 > form) peak=0.92-(form-22)*0.19;
             else peak=0.22+(form-26)*0.075;
             arc=0.45+(peak-0.45)*development;
             let choice=bmm_hash(seedNow*9+phrase*47+sceneNow*17);
-            let action=sceneNow==1 || sceneNow==4 || sceneNow==7;
+            let bmmActionAtBar=sceneNow==1 || sceneNow==4 || sceneNow==7;
             gateBass=bmm_limit((arc+0.14)*1.3,0,1);
             gateArp=bmm_limit((arc-0.16)*1.6,0,1);
             gateLead=bmm_limit((arc-0.1)*1.6,0,1);
             gatePad=0.85;
             gateDrum=bmm_limit((arc-0.26)*1.8,0,1);
             gateFx=bmm_limit(arc*1.2,0,1);
-            if (action) { gateBass=max(0.32,gateBass); gateDrum=max(0.2,gateDrum); }
+            if (bmmActionAtBar) { gateBass=max(0.32,gateBass); gateDrum=max(0.2,gateDrum); }
             if (sceneNow==2 || sceneNow==6) {
                 gateBass=gateBass*0.55; gateArp=gateArp*0.42;
                 gateLead=gateLead*0.5; gateDrum=gateDrum*0.28;
             }
             if (sceneNow==3) { gateArp=gateArp*0.42; gateDrum=gateDrum*0.16; gateLead=max(0.35,gateLead); }
             if (development>0.45) {
-                if (form<3 || (form>=23 && form<26)) { gateDrum=0; gateArp=0; gateLead=gateLead*0.2; }
-                if (choice<0.22 && form<17) gateLead=0;
-                if (choice>0.76 && form<16) gateBass=0;
-                if (choice>0.44 && choice<0.56) gatePad=0.22;
+                if (3 > form || (form>=23 && 26 > form)) { gateDrum=0; gateArp=0; gateLead=gateLead*0.2; }
+                if (0.22 > choice && 17 > form) gateLead=0;
+                if (choice>0.76 && 16 > form) gateBass=0;
+                if (choice>0.44 && 0.56 > choice) gatePad=0.22;
             }
             root=43+floor(bmm_hash(seedNow*1.31)*10);
             if (chapter>0 && harmony>0.45) {
@@ -242,7 +242,7 @@ if (play) {
             let hold=2;
             if (sceneNow==2 || sceneNow==6) hold=4;
             if (sceneNow==3) hold=2;
-            if (action && arc>0.64) hold=1;
+            if (bmmActionAtBar && arc>0.64) hold=1;
             if (form==0 || bmm_mod(cueBar,hold)==0 || bmm_mod(cueBar,8)==7) {
                 let k=floor(bmm_hash(seedNow*3+floor(cueBar/hold)*19+sceneNow*89)*8);
                 if (bmm_mod(cueBar,8)==0) k=0;
@@ -257,26 +257,26 @@ if (play) {
                 if (sceneNow==2 && harmony>0.45) { third=5; fifth=6; extension=13; }
                 if (sceneNow==6 && tension>0.55) { third=5; extension=13; }
                 if (sceneNow==7 && harmony>0.5 && k==0) extension=18;
-                if (harmony<0.3) extension=12;
+                if (0.3 > harmony) extension=12;
                 let voicing=chordRoot+12;
                 if (voicing>65) voicing=voicing-12;
                 pad1Hz=bmm_hz(voicing); pad2Hz=bmm_hz(voicing+third);
                 pad3Hz=bmm_hz(voicing+fifth); pad4Hz=bmm_hz(voicing+extension);
             }
-            if (form==16 || form==22 || (action && bmm_mod(cueBar,8)==0)) hitEnv=0.7+0.3*danger;
+            if (form==16 || form==22 || (bmmActionAtBar && bmm_mod(cueBar,8)==0)) hitEnv=0.7+0.3*danger;
         }
         let r=bmm_hash(seedNow*17+bar*31+tick*7);
         let rr=bmm_hash(seedNow*33+bar*13+tick*41);
         let six=bmm_mod(tick,4); let eighth=bmm_mod(tick,2);
-        let action=sceneNow==1 || sceneNow==4 || sceneNow==7;
+        let bmmActionCue=sceneNow==1 || sceneNow==4 || sceneNow==7;
         let ambient=sceneNow==2 || sceneNow==6;
         let localBar=bmm_mod(cueBar,4);
-        let pulse=bmm_limit(rhythm*0.75+danger*0.25,0,1);
+        let bmmRhythmDrive=bmm_limit(rhythm*0.75+danger*0.25,0,1);
         let bassNote=chordRoot;
-        if (ambient || (sceneNow==1 && localBar<2)) bassNote=root;
-        if (six==2 && r<complexity*0.45) bassNote=bassNote+7;
-        if (six==3 && rr<complexity*0.35) bassNote=bassNote+12;
-        let bassTrig=tick==0 || (action && eighth==0 && (six==0 || r<pulse)) || (!ambient && tick==8);
+        if (ambient || (sceneNow==1 && 2 > localBar)) bassNote=root;
+        if (six==2 && complexity*0.45 > r) bassNote=bassNote+7;
+        if (six==3 && complexity*0.35 > rr) bassNote=bassNote+12;
+        let bassTrig=tick==0 || (bmmActionCue && eighth==0 && (six==0 || bmmRhythmDrive > r)) || (!ambient && tick==8);
         if (bassTrig && gateBass>0.05) { bassHz=bmm_hz(bassNote-12); bassEnv=(0.55+0.4*r)*gateBass; }
         let arpi=bmm_mod(tick+localBar,6);
         let arpn=chordRoot+24;
@@ -285,31 +285,31 @@ if (play) {
         if (arpi==3) arpn=arpn+12;
         if (arpi==4) arpn=arpn+7;
         if (arpi==5) arpn=arpn+third;
-        if (r<gateArp*(0.2+0.8*pulse) && (eighth==0 || action)) { arpHz=bmm_hz(arpn); arpEnv=0.45+0.5*rr; }
+        if (gateArp*(0.2+0.8*bmmRhythmDrive) > r && (eighth==0 || bmmActionCue)) { arpHz=bmm_hz(arpn); arpEnv=0.45+0.5*rr; }
         let mi=bmm_mod(localBar*2+floor(tick/8),8);
-        if (action) mi=bmm_mod(localBar*4+floor(tick/4),8);
+        if (bmmActionCue) mi=bmm_mod(localBar*4+floor(tick/4),8);
         let variation=bmm_mod(phrase,6);
         if (variation==2) mi=7-mi;
         let m=bmm_motif(mi,seedNow);
         if (variation==3) m=12-m;
         if (variation==4) m=bmm_motif(mi,seedNow+137);
         if (variation==5 && harmony>0.5) m=m+2;
-        if (ambient && harmony>0.5 && rr<0.3) m=m+1;
+        if (ambient && harmony>0.5 && 0.3 > rr) m=m+1;
         let leadTrig=tick==0 || tick==8;
-        if (action) leadTrig=six==0 || (tick==10 && rr<complexity);
+        if (bmmActionCue) leadTrig=six==0 || (tick==10 && complexity > rr);
         if (ambient) leadTrig=tick==0 && localBar==1 || tick==11 && localBar==3;
         if (sceneNow==3) leadTrig=tick==0 || tick==11;
-        if (leadTrig && r<gateLead*theme+0.05 && gateLead>0.05) {
+        if (leadTrig && gateLead*theme+0.05 > r && gateLead>0.05) {
             leadHz=bmm_hz(root+24+m); leadEnv=0.55+0.45*rr;
         }
-        if ((tick==6 || tick==14) && rr<gateLead*theme*complexity && phrase>0) {
+        if ((tick==6 || tick==14) && gateLead*theme*complexity > rr && phrase>0) {
             counterHz=bmm_hz(chordRoot+19+bmm_motif(7-mi,seedNow+137)); counterEnv=0.6;
         }
         if (gateDrum>0.05) {
-            if (tick==0 || (action && (tick==7 || tick==10 || tick==12) && r<pulse) || (six==0 && rr<gateDrum*pulse*0.6)) kickEnv=(0.7+0.25*r)*gateDrum;
-            if ((tick==4 || tick==12 || (meter==14 && tick==10)) && rr<gateDrum*(0.6+0.4*pulse)) { snareEnv=0.85; drumGate=1; }
-            if ((eighth==0 || complexity>0.7) && r<gateDrum*pulse) hatEnv=0.35+0.4*rr;
-            if (tick>=meter-4 && (localBar==3 || arc>0.85) && rr<gateDrum) tomEnv=0.65+0.25*r;
+            if (tick==0 || (bmmActionCue && (tick==7 || tick==10 || tick==12) && bmmRhythmDrive > r) || (six==0 && gateDrum*bmmRhythmDrive*0.6 > rr)) kickEnv=(0.7+0.25*r)*gateDrum;
+            if ((tick==4 || tick==12 || (meter==14 && tick==10)) && gateDrum*(0.6+0.4*bmmRhythmDrive) > rr) { snareEnv=0.85; drumGate=1; }
+            if ((eighth==0 || complexity>0.7) && gateDrum*bmmRhythmDrive > r) hatEnv=0.35+0.4*rr;
+            if (tick>=meter-4 && (localBar==3 || arc>0.85) && gateDrum > rr) tomEnv=0.65+0.25*r;
         }
     }
 }
