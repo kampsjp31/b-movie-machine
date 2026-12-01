@@ -1,23 +1,16 @@
-# B-Movie Machine — cinematic edition (v0.3 source)
-Original procedural cinema music, composed and synthesized by RNBO. The web UI uses a neon VHS aesthetic, with live waveform, director cues, score controls, mixer, optional automatic movie mode and browser audio recording.
+# B-Movie Machine — Procedural Cinema (v0.4)
+The v0.4 Max patch is a new engine. The previous working compiled web engine remains deployed until a v0.4 export is provided.
 
-## Compile the new engine
-1. Download [B-Movie Machine v0.3.maxpat](https://github.com/kampsjp31/b-movie-machine.github.io/blob/main/B-Movie%20Machine%20v0.3.maxpat) using GitHub's Raw/Download button.
-2. Open in Max with RNBO. Turn on audio and click play 1. Test multiple scenes and the new attributes.
-3. Export RNBO Web Export as patch.export.json, then replace the repository root's current export. The browser recognizes the new parameters automatically.
-4. Hard refresh the website after deployment.
+## Download and test
+Download the repository ZIP at https://github.com/kampsjp31/b-movie-machine.github.io/archive/refs/heads/main.zip and open B-Movie Machine v0.4.maxpat. Enable audio, send play 1, and select scenes. Change the seed for a new film. Export Web Export as patch.export.json, replacing the current web export only after testing. All 32 parameters are in parameters.json.
 
-## Compatibility
-The currently deployed compiled engine is v0.2 until the v0.3 Max export replaces it. The website automatically enables only parameters provided by the export. The original B-Movie Machine.maxpat and engine.rnboscript remain unchanged as v0.2 sources. The previous compiled export is available in commit 93349e9a4c665e2ecee04865c323c4bcdc381a89.
-
-## New RNBO source
-- 32-bar dramatic arcs with sparse opening, development, build, climax, release and return; phrase and chapter decisions vary the material, and scene changes restart the cue arc while retaining the seed.
-- Eight-note seed-derived thematic material with retrograde, inversion, secondary theme, transposition, changes in articulation and rhythmic placement.
-- Scene-specific harmonic pools, changing chord duration, pedal bass, seventh/ninth/suspended/altered voicings, tonal-center shifts, optional asymmetric meters.
-- Independently gated instrument entries, counterline, gradual dynamics, softened pitch and pad transitions, restrained drums.
-- Sub bass, FM-colored ostinato and counterline, four-tone stereo pads, synthesized brass swell, noise texture, deep impacts, chorus, cross-feedback echoes, four-tap hall-like ambience and short gated snare reflection.
-- All 23 RNBO parameters, including seven cinematic controls and six mixer groups, are documented in parameters.json. The browser provides mute and solo by writing mixer gains.
-- Automatic movie mode issues scene cues from the browser according to a proportional timeline (8, 20 or 90 minutes). Recording uses MediaRecorder in supported browsers, output format varies by browser. Neither substitutes Web Audio synthesis for RNBO.
+## Engine
+- 9,999 film seeds with deterministic base genres, key, pitch grammar, meter, timbral genes, envelope and modulation traits. The website displays the base genome; controls and scene rules can override it.
+- Eight separate cue grammars: long title themes; interlocking chase rhythms; free-time alien textures; elastic love-scene phrases; battle antiphony and mixed meter; credit recapitulation; suspense pedals and irregular gestures; compound-meter fanfare.
+- Seed-derived themes with recurring and transformed material, bounded motif memory, harmonic-duration variation, voice leading, optional fractional pitch, and film-specific rhythmic tendencies.
+- Six bounded synthesis algorithms (harmonic additive, FM, pulse-width, ring modulation, rounded additive, metallic hybrid) with seed-dependent selection and timbral parameters. Stereo effects and six mixer groups are retained.
+- Nine new musical DNA controls: tonality, harmonic movement, rhythmic organization, melodic character, repetition, orchestration, synthetic character, experimentalism, and production aesthetic. Changes take effect at subsequent note/chord events or immediately for timbre. Scene changes reset the local cue immediately.
+- Website retains automatic movie mode and recording. New controls remain disabled with the old export. The existing v0.3.1 source and compiled export commit 26868172c2c75f4a14c2bf717148b657a6065baa are recoverable.
 
 ## Verification and limits
-The new source has passed a JavaScript syntax translation and finite-output arithmetic simulation across all eight scenes with approximated phasor/delay operators, plus patch endpoint checks. The actual native RNBO compiler, real-time CPU load, final timbre, delay behavior and browser playback of the v0.3 export remain unverified. The sounds are synthesized approximations rather than literal vintage synth or orchestral emulations; the hall and gated effects are simplified. Automatic movie mode is a preset scene timeline, not an editable timeline or a complete narrative composer. Recording depends on browser support.
+Source, patch connection and JavaScript syntax checked. Arithmetic simulation across 24 seed/scene combinations with simplified DSP stand-ins showed distinct event behaviors and finite output. Native RNBO compilation, performance, real browser audio, and musical quality need auditioning. This is a bounded procedural engine, not runtime creation of arbitrary Max objects; it has short motif memory and no complete long-term event archive. Genre and year are musical tendencies, not exact hardware emulations. The current seed range is finite; film titles are illustrative and may repeat.
