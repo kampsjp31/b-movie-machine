@@ -334,7 +334,7 @@ function bmm_voice5(ph,mp,model,brite,env,shape) {
     let sn=sin(ph*6.2831853); let q=sin(mp*6.2831853);
     let z=bmm_wave(ph,brite);
     if (model==1) z=0.75*sin(ph*6.2831853+(0.35+3.5*env*env)*q)+0.25*sin(ph*12.5663706);
-    if (model==2) { let pw=0.25+shape*0.45; z=(ph-bmm_frac(ph+pw)+pw)*1.65; }
+    if (model==2) { let pw=0.25+shape*0.45; z=(ph-bmm_frac(ph+pw))*1.65; }
     if (model==3) z=0.45*sn+0.27*sin(ph*12.5663706)+0.18*sin(ph*18.8495559)+0.1*sin(ph*31.4159265);
     if (model==4) z=sn+env*(0.46*sin(ph*12.5663706)+0.3*sin(ph*25.1327412)+0.14*sin(ph*43.982297));
     if (model==5) z=0.64*sin(ph*6.2831853+env*4*q)+0.26*sin(ph*17.79)+0.1*sin(ph*32.91);
@@ -575,7 +575,13 @@ if (play) {
         }
         // 2: alien encounter — completely independent free-time event scheduler below.
         // 3: love scene — separate elastic phrase scheduler below, sparse bass.
-        if (sceneNow==3) { bassTrig=tick==0 && bmm_mod(bar,2)==0; }
+        if (sceneNow==3) {
+            bassTrig=tick==0 && bmm_mod(bar,2)==0;
+            if (hasLead==0 && hasArp==1) {
+                arpTrig=tick==0 || tick==4 || tick==9;
+                arpNote=chordRoot+12+bmm_degree(bmm_themeDegree(bmm_mod(evt,8),cueSeed),effectiveMode);
+            }
+        }
         // 4: final battle — thematic antiphony, odd meters and dramatic attacks.
         if (sceneNow==4) {
             bassTrig=bmm_mod(evt,3)==0 || tick==0;
@@ -621,12 +627,15 @@ if (play) {
         }
         if (rhythm>0.85 && sceneNow!=2 && sceneNow!=3 && sceneNow!=6) { if (tick==7 || tick==15) kickTrig=1; }
         if (0.15>rhythm || hasKit==0) { kickTrig=0; snareTrig=0; hatTrig=0; tomTrig=0; }
-        if (hasLead==0) { leadTrig=0; counterTrig=0; }
+        if (hasLead==0) {
+            if (leadTrig && hasArp==1) { arpTrig=1; if (sceneNow!=1) arpNote=note; }
+            leadTrig=0; counterTrig=0;
+        }
         if (hasBass==0) bassTrig=0;
         if (hasArp==0) arpTrig=0;
         // A drumless / padless cue is not forced to acquire a missing instrument.
         // Reassign the driving figure to an existing chord or bass instrument.
-        if (sceneNow==1 && hasArp==0 && hasBass==1 && rhythm>0.2) bassTrig=1;
+        if (sceneNow==1 && hasArp==0 && hasBass==1 && rhythm>0.2) { bassTrig=1; if (local==1 || local==3) bassNote=bassNote+12; }
         if (hasBed==1 && (chordModel==1 || chordModel==4 || chordModel==8 || chordModel==9 || chordModel==5)) {
             if (tick==0 || (sceneNow==1 && (local==0 || local==3)) || (filmKind==5 && local==2)) { chordHit=1; chordAtk=0; }
         }
@@ -637,7 +646,7 @@ if (play) {
             motifCursor=motifCursor+1;
         }
         if (bassTrig && density>0.2) { bassHz=bmm_hz(bassNote); bassEnv=0.45+0.45*zz; bassAttack=0; }
-        if (arpTrig && (density>0.4 || sceneNow==1) && (rr>0.16*(1-rhythm) || sceneNow==1)) {
+        if (arpTrig && (density>0.4 || sceneNow==1 || hasLead==0) && (rr>0.16*(1-rhythm) || sceneNow==1)) {
             if (0.4>repetition && sceneNow!=1) arpNote=arpNote+bmm_degree(floor(zz*3)-1,effectiveMode);
             arpHz=bmm_hz(arpNote); arpEnv=0.53+0.4*rr; if (sceneNow==1 && local==0) arpEnv=1; arpAttack=0;
         }
@@ -783,6 +792,7 @@ let bs=bassFilter*bassAttack*bassEnv*bm*0.39*mixbass*hasBass;
 let ls=leadFilter*leadAttack*leadEnv*lm*0.24*mixlead*theme*hasLead;
 let asig=arpFilter*arpAttack*arpEnv*am*0.22*mixarp*hasArp;
 if (sceneNow==1) asig=asig*1.6;
+if (hasLead==0 && sceneNow!=1) asig=asig*1.35;
 let cs=counter*mixlead*theme*0.16*hasLead;
 let drums=dm*mixdrums*hasKit*(kick*0.54+snare*0.38+hat*0.19+tom*0.32);
 if (sceneNow==1 || sceneNow==4) drums=drums*1.2;
@@ -790,6 +800,7 @@ let gsn=gateDelay.next(snare*dm*mixdrums*hasKit,sr*0.065)*drumGate*(0.1+digital*
 let pads=breath*mixpad*hasBed*(0.32+0.12*scale);
 if (padType==1 || padType==4 || padType==5 || padType==8 || padType==9) pads=hasBed*mixpad*chordHit*chordAtk*(0.45+0.15*scale);
 if (sceneNow==1 && padType!=1 && padType!=4 && padType!=8 && padType!=9 && padType!=5) pads=pads*0.5;
+if (sceneNow==6 && hasBed==0 && hasLead==0 && hasBass==1) bs=bs*1.3;
 let ts=texture*mixfx*0.25;
 let fx=impact*mixfx*0.22;
 if ((sceneNow==7 || sceneNow==4) && hasLead==1) fx=fx+brass*swell*leadEnv*mixfx*0.14*scale;
