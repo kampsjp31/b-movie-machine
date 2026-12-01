@@ -206,47 +206,12 @@ function bmm_harm(k,sc,ad) {
     return sh;
 }
 
-let sr = samplerate();
-let play = in1 > 0.5;
-let requested = floor(bmm_limit(in2,0,7)+0.5);
-let tension = bmm_limit(in3,0,1);
-let danger = bmm_limit(in4,0,1);
-let cheese = bmm_limit(in5,0,1);
-let complexity = bmm_limit(in6,0,1);
-let darkness = bmm_limit(in7,0,1);
-let era = bmm_limit((in8-1978)/12,0,1);
-let seed = floor(bmm_limit(in9,1,9999));
-let vol = bmm_limit(in10,0,1);
-let development = bmm_limit(in11,0,1);
-let harmony = bmm_limit(in12,0,1);
-let scale = bmm_limit(in13,0,1);
-let rhythm = bmm_limit(in14,0,1);
-let dynamics = bmm_limit(in15,0,1);
-let theme = bmm_limit(in16,0,1);
-let space = bmm_limit(in17,0,1);
-let mixbass = bmm_limit(in18,0,1);
-let mixarp = bmm_limit(in19,0,1);
-let mixlead = bmm_limit(in20,0,1);
-let mixpad = bmm_limit(in21,0,1);
-let mixdrums = bmm_limit(in22,0,1);
-let mixfx = bmm_limit(in23,0,1);
-let tonality = bmm_limit(in24,0,1);
-let movement = bmm_limit(in25,0,1);
-let organization = bmm_limit(in26,0,1);
-let melody = bmm_limit(in27,0,1);
-let repetition = bmm_limit(in28,0,1);
-let orchestration = bmm_limit(in29,0,1);
-let synthetic = bmm_limit(in30,0,1);
-let experimental = bmm_limit(in31,0,1);
-let production = bmm_limit(in32,0,1);
-let d = 1/sr;
-
-
 // Shared genetic grammar. Hashes deliberately use a small integer modulus;
 // the browser uses exactly the same arithmetic to describe each film.
 function bmm_gene(ss,ii) {
     let z=bmm_mod(ss*73+ii*7919+1543,65521);
-    z=bmm_mod(z*z+31*z+17,65521);
+    z=bmm_mod(z*127+31*bmm_mod(z,251)+17,65521);
+    z=bmm_mod(z*113+19*bmm_mod(z,127)+23,65521);
     return z/65521;
 }
 function bmm_degree(nn,mode) {
@@ -311,6 +276,42 @@ function bmm_fit(nn,previous,lo,hi) {
     if (n2 > hi) n2=n2-12;
     return bmm_limit(n2,lo,hi);
 }
+let sr = samplerate();
+let play = in1 > 0.5;
+let requested = floor(bmm_limit(in2,0,7)+0.5);
+let tension = bmm_limit(in3,0,1);
+let danger = bmm_limit(in4,0,1);
+let cheese = bmm_limit(in5,0,1);
+let complexity = bmm_limit(in6,0,1);
+let darkness = bmm_limit(in7,0,1);
+let era = bmm_limit((in8-1978)/12,0,1);
+let seed = floor(bmm_limit(in9,1,9999));
+let vol = bmm_limit(in10,0,1);
+let development = bmm_limit(in11,0,1);
+let harmony = bmm_limit(in12,0,1);
+let scale = bmm_limit(in13,0,1);
+let rhythm = bmm_limit(in14,0,1);
+let dynamics = bmm_limit(in15,0,1);
+let theme = bmm_limit(in16,0,1);
+let space = bmm_limit(in17,0,1);
+let mixbass = bmm_limit(in18,0,1);
+let mixarp = bmm_limit(in19,0,1);
+let mixlead = bmm_limit(in20,0,1);
+let mixpad = bmm_limit(in21,0,1);
+let mixdrums = bmm_limit(in22,0,1);
+let mixfx = bmm_limit(in23,0,1);
+let tonality = bmm_limit(in24,0,1);
+let movement = bmm_limit(in25,0,1);
+let organization = bmm_limit(in26,0,1);
+let melody = bmm_limit(in27,0,1);
+let repetition = bmm_limit(in28,0,1);
+let orchestration = bmm_limit(in29,0,1);
+let synthetic = bmm_limit(in30,0,1);
+let experimental = bmm_limit(in31,0,1);
+let production = bmm_limit(in32,0,1);
+let d = 1/sr;
+
+
 // Film genetics are evaluated only on a cue/seed boundary.
 let restart=0;
 if (play && running==0) { running=1; restart=1; }
@@ -407,6 +408,9 @@ if (play) {
                 if (sceneNow==2) { third=1+floor(dnaD*5); fifthSize=6; extSize=13; }
                 if (sceneNow==7) { third=4; fifthSize=7; extSize=14; }
                 if ((1-tonality)*experimental>0.28) chordRoot=chordRoot+floor(harmonicChoice*5)-2;
+                if (harmony>0.7 && tension>0.6 && harmonicChoice>0.5 && sceneNow!=3) { extSize=13; fifthSize=6; }
+                if (0.25>harmony && sceneNow!=2 && sceneNow!=6) extSize=12;
+                if (sceneNow==6 && tension>0.8) third=1;
                 padTarget1=bmm_fit(chordRoot+12,padTarget1,48,72);
                 padTarget2=bmm_fit(chordRoot+12+third,padTarget2,52,77);
                 padTarget3=bmm_fit(chordRoot+12+fifthSize,padTarget3,55,81);
@@ -429,6 +433,7 @@ if (play) {
         if (0.45>melody && zz>0.5) degree=degree+floor(rr*9)-4;
         let note=root+24+bmm_degree(degree,effectiveMode);
         if (0.45>tonality && rr>tonality) note=note+floor(zz*9)-4;
+        if (experimental>0.7 && tonality>0.45 && rr>0.8) note=note+0.25+0.5*zz;
         let leadTrig=0; let bassTrig=0; let arpTrig=0; let counterTrig=0;
         let kickTrig=0; let snareTrig=0; let hatTrig=0; let tomTrig=0;
         let bassNote=chordRoot-12; let arpNote=chordRoot+12+bmm_degree(bmm_mod(patternIndex,4)*2,effectiveMode);
