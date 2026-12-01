@@ -1,0 +1,216 @@
+// B-Movie Machine v0.1 | autonomous stereo score engine
+// Inputs: play, scene, tension, danger, cheese, complexity, darkness,
+// era (1978-1990), seed, volume. All except scene/era/seed are 0..1.
+@state clock = 1;
+@state tick = -1;
+@state bar = -1;
+@state sceneNow = 0;
+@state seedNow = 84;
+@state meter = 16;
+@state beatTempo = 100;
+@state running = 0;
+@state fade = 0;
+@state bassHz = 55;
+@state arpHz = 220;
+@state leadHz = 440;
+@state pad1Hz = 110;
+@state pad2Hz = 130.81;
+@state pad3Hz = 164.81;
+@state root = 45;
+@state chordRoot = 45;
+@state third = 3;
+@state bassEnv = 0;
+@state arpEnv = 0;
+@state leadEnv = 0;
+@state kickEnv = 0;
+@state snareEnv = 0;
+@state hatEnv = 0;
+@state tomEnv = 0;
+@state hitEnv = 0;
+@state padEnv = 0;
+@state bassFilter = 0;
+@state arpFilter = 0;
+@state padFilter = 0;
+@state oldNoise = 0;
+@state noiseLow = 0;
+@state prevLead = 0;
+@state prevPad = 0;
+@state pBass = new phasor();
+@state pArp = new phasor();
+@state pLead = new phasor();
+@state pLead2 = new phasor();
+@state p1 = new phasor();
+@state p2 = new phasor();
+@state p3 = new phasor();
+@state p4 = new phasor();
+@state p5 = new phasor();
+@state p6 = new phasor();
+@state kickOsc = new cycle();
+@state snareOsc = new cycle();
+@state tomOsc = new cycle();
+@state hitOsc = new cycle();
+@state hitOsc2 = new cycle();
+@state lfo = new cycle();
+@state hiss = new noise();
+
+function limit(x, lo, hi) { return min(hi,max(lo,x)); }
+function frac(x) { return x-floor(x); }
+function hash(x) { return frac(sin(x*12.9898+78.233)*43758.5453); }
+function hz(n) { return 440*pow(2,(n-69)/12); }
+function wave(p, color) {
+    let s = sin(p*6.28318530718);
+    let a = s + color*(0.45*sin(p*12.56637061436)+0.24*sin(p*18.84955592154)+0.12*sin(p*25.13274122872));
+    return a*0.66;
+}
+function motif(i, seed) {
+    let q = floor(hash(seed*7+i*13)*5);
+    let n = 0;
+    if (q == 1) n = 3;
+    if (q == 2) n = 5;
+    if (q == 3) n = 7;
+    if (q == 4) n = 10;
+    if (i == 0) n = 0;
+    if (i == 3) n = 7;
+    return n;
+}
+
+let sr = samplerate();
+let play = in1 > 0.5;
+let requested = floor(limit(in2,0,7)+0.5);
+let tension = limit(in3,0,1);
+let danger = limit(in4,0,1);
+let cheese = limit(in5,0,1);
+let complexity = limit(in6,0,1);
+let darkness = limit(in7,0,1);
+let era = limit((in8-1978)/12,0,1);
+let seed = floor(limit(in9,1,9999));
+let vol = limit(in10,0,1);
+let d = 1/sr;
+
+// Reset transport on play, but do not reset the motif on scene changes.
+if (play && running == 0) {
+    clock = 1; tick = -1; bar = -1; meter = 16;
+    sceneNow = requested; seedNow = seed; running = 1;
+}
+if (!play) running = 0;
+if (play) {
+    clock = clock + beatTempo*4*d/60;
+    if (clock >= 1) {
+        clock = clock-1;
+        tick = tick+1;
+        if (tick >= meter || tick == 0) {
+            tick = 0; bar = bar+1;
+            sceneNow = requested;
+            if (seedNow != seed) { seedNow = seed; bar = 0; }
+            root = 40+floor(hash(seedNow*1.31)*12);
+            meter = 16;
+            if (complexity > 0.72 && (sceneNow == 2 || sceneNow == 4 || sceneNow == 6)) meter = 14;
+            if (complexity > 0.90 && sceneNow == 4) meter = 20;
+            let b = bar-floor(bar/4)*4;
+            let shift = 0;
+            if (b == 1) shift = 8;
+            if (b == 2) shift = 3;
+            if (b == 3) shift = 7;
+            if (sceneNow == 3) {
+                if (b == 1) shift = 5;
+                if (b == 2) shift = 8;
+                if (b == 3) shift = 7;
+            }
+            if (sceneNow == 2 && b == 2) shift = 1;
+            if (sceneNow == 6 && b == 1) shift = 6;
+            chordRoot = root+shift;
+            third = 3;
+            if (shift == 8 || shift == 3 || shift == 7 || sceneNow == 5) third = 4;
+            if (sceneNow == 2 && tension > 0.6) third = 1;
+            pad1Hz = hz(chordRoot+12);
+            pad2Hz = hz(chordRoot+12+third);
+            pad3Hz = hz(chordRoot+19);
+            if (sceneNow == 2 && tension > 0.75) pad3Hz = hz(chordRoot+18);
+            hitEnv = 0.45+danger*0.55;
+        }
+        let r = hash(seedNow*17+bar*31+tick*7);
+        let six = tick-floor(tick/4)*4;
+        let eighth = tick-floor(tick/2)*2;
+        let motifIndex = floor(tick/4);
+        if (sceneNow == 1 || sceneNow == 4) motifIndex = floor(tick/2);
+        motifIndex = motifIndex-floor(motifIndex/4)*4;
+        let m = motif(motifIndex,seedNow);
+        if (sceneNow == 2 && motifIndex == 2 && tension > 0.55) m = m+1;
+        if (sceneNow == 6 && motifIndex == 1) m = m+1;
+        let bassNote = chordRoot;
+        if (six == 2 && complexity > 0.4) bassNote = chordRoot+7;
+        if (six == 3 && complexity > 0.65) bassNote = chordRoot+12;
+        if (eighth == 0 || (complexity > 0.65 && r < complexity*0.55)) {
+            bassHz = hz(bassNote-12); bassEnv = 0.72+0.28*r;
+        }
+        let arpi = tick-floor(tick/4)*4;
+        let arpn = chordRoot+24;
+        if (arpi == 1) arpn = arpn+third;
+        if (arpi == 2) arpn = arpn+7;
+        if (arpi == 3) arpn = arpn+12;
+        if (eighth == 0 || r < complexity*0.8+tension*0.2) { arpHz = hz(arpn); arpEnv = 0.75+0.25*r; }
+        let leadTrig = six == 0;
+        if (sceneNow == 1 || sceneNow == 4) leadTrig = eighth == 0;
+        if (sceneNow == 2 || sceneNow == 6) leadTrig = tick == 0 || tick == 10;
+        if (sceneNow == 3) leadTrig = tick == 0 || tick == 8;
+        if (leadTrig) { leadHz = hz(root+24+m); leadEnv = 0.7+0.3*r; }
+        if (six == 0 || (danger > 0.5 && tick == 10) || (danger > 0.82 && r < 0.24)) kickEnv = 0.95;
+        if (tick == 4 || tick == 12 || (meter == 14 && tick == 11)) snareEnv = 0.9;
+        if (eighth == 0 || (danger+complexity > 1.15 && r < 0.65)) hatEnv = 0.42+0.4*r;
+        if (tick >= meter-3 && (bar-floor(bar/4)*4 == 3 || danger > 0.8)) tomEnv = 0.8;
+    }
+}
+
+// Scene-dependent orchestration and tempo. All scenes share the seed-derived theme.
+let bpm = 100; let bm = 0.8; let am = 0.65; let lm = 0.75; let pm = 0.8; let dm = 0.6;
+if (sceneNow == 1) { bpm=132; bm=1; am=1; lm=0.65; pm=0.42; dm=1; }
+if (sceneNow == 2) { bpm=68; bm=0.52; am=0.45; lm=0.4; pm=1; dm=0.15; }
+if (sceneNow == 3) { bpm=74; bm=0.32; am=0.25; lm=1; pm=1; dm=0.12; }
+if (sceneNow == 4) { bpm=144; bm=1; am=0.85; lm=1; pm=0.7; dm=1; }
+if (sceneNow == 5) { bpm=112; bm=0.8; am=0.62; lm=1; pm=0.85; dm=0.7; }
+if (sceneNow == 6) { bpm=82; bm=0.75; am=0.8; lm=0.35; pm=0.9; dm=0.28; }
+if (sceneNow == 7) { bpm=116; bm=0.9; am=0.8; lm=0.85; pm=0.75; dm=0.85; }
+beatTempo = bpm*(0.82+0.36*danger);
+let wobble = lfo.next(0.23+era*0.21);
+let n = hiss.next();
+let highNoise = (n-oldNoise)*0.5; oldNoise = n;
+noiseLow = noiseLow+(n-noiseLow)*min(1,3600*d*6.2831853);
+let bass = wave(pBass.next(bassHz),0.65+era*0.3);
+let arp = wave(pArp.next(arpHz),0.3+era*0.65);
+let leadA = pLead.next(leadHz*(1+wobble*0.003));
+let leadB = pLead2.next(leadHz*1.005);
+let lead = 0.66*wave(leadA,0.65+cheese*0.3)+0.34*sin(leadB*6.2831853+era*1.7*sin(leadA*12.5663706));
+let padL = (wave(p1.next(pad1Hz),0.3)+wave(p2.next(pad2Hz),0.25)+wave(p3.next(pad3Hz),0.25))/3;
+let padR = (wave(p4.next(pad1Hz*1.003),0.3)+wave(p5.next(pad2Hz*0.997),0.25)+wave(p6.next(pad3Hz*1.006),0.25))/3;
+bassFilter = bassFilter+(bass-bassFilter)*min(1,(140+1800*(1-darkness)+900*bassEnv)*d*6.2831853);
+arpFilter = arpFilter+(arp-arpFilter)*min(1,(400+4200*(1-darkness))*d*6.2831853);
+padFilter = padFilter+((padL+padR)*0.5-padFilter)*min(1,(180+1500*(1-darkness))*d*6.2831853);
+let kick = kickOsc.next(42+105*kickEnv*kickEnv)*kickEnv*kickEnv;
+let snare = (noiseLow*0.66+snareOsc.next(165+65*snareEnv)*0.34)*snareEnv;
+let hat = highNoise*hatEnv;
+let tom = tomOsc.next(75+150*tomEnv)*tomEnv;
+let impact = (hitOsc.next(chordRoot*3)+0.45*hitOsc2.next(chordRoot*4.25))*hitEnv*hitEnv;
+let leadSig = lead*leadEnv*lm*0.15;
+let bassSig = bassFilter*bassEnv*bm*0.26;
+let arpSig = arpFilter*arpEnv*am*(0.08+complexity*0.07);
+let drumSig = dm*(kick*0.24+snare*0.20+hat*0.095+tom*0.15);
+let drone = padFilter*pm*padEnv*darkness*0.1;
+let pads = pm*padEnv*(0.17+0.06*cheese);
+let fx = impact*cheese*danger*0.055;
+let left = bassSig+leadSig+arpSig*0.85+drumSig+padL*pads+drone+fx;
+let right = bassSig+leadSig*0.94+arpSig+drumSig+padR*pads+drone+fx*0.8;
+// Exponential envelopes and fade; bounded soft clip for safe headroom.
+bassEnv = bassEnv*max(0,1-d*(5+9*tension));
+arpEnv = arpEnv*max(0,1-d*(7+15*tension));
+leadEnv = leadEnv*max(0,1-d*(1.7+5*danger));
+kickEnv = kickEnv*max(0,1-d*12);
+snareEnv = snareEnv*max(0,1-d*(9-4*cheese));
+hatEnv = hatEnv*max(0,1-d*32);
+tomEnv = tomEnv*max(0,1-d*7);
+hitEnv = hitEnv*max(0,1-d*3);
+let target = 0;
+if (play) target = 1;
+padEnv = padEnv+(target-padEnv)*min(1,d*2);
+fade = fade+(target-fade)*min(1,d*18);
+out1 = (left/(1+abs(left)))*fade*vol;
+out2 = (right/(1+abs(right)))*fade*vol;
