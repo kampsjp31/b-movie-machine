@@ -826,7 +826,7 @@ if (play) {
         let sx=bmm_gene(seedNow+floor(cueTime*31),96);
         nextSuspense=cueTime+1+sx*(2+6*(1-organization));
         if (sx>0.42 && hasLead==1) {
-            leadHz=bmm_hz(root+24+1+floor(sx*5)); leadEnv=0.35; leadAttack=0;
+            leadHz=bmm_hz(root+24+1+floor(sx*5)); leadEnv=0.35; leadAttack=0; leadExcite=1;
         } else { textureHz=bmm_hz(root-5); textureEnv=0.5; }
         if (sx>0.86 && danger>0.45) hitEnv=0.55;
     }
@@ -837,7 +837,7 @@ if (play) {
         if (melody>0.5 && li>0 && 7>li) ld=bmm_limit(motifMemory+floor(lr*3)-1,-2,7);
         if (li==7) ld=0;
         lastMelody=bmm_fit(root+24+bmm_degree(ld,effectiveMode),lastMelody,55,84);
-        leadHz=bmm_hz(lastMelody); leadEnv=0.65+0.25*lr; leadAttack=0;
+        leadHz=bmm_hz(lastMelody); leadEnv=0.65+0.25*lr; leadAttack=0; leadExcite=1;
         motifMemory=ld; motifLast=ld; motifCursor=motifCursor+1;
         nextLove=cueTime+(60/beatTempo)*(0.75+lr*(0.5+2*(1-organization)));
         if (density>0.55 && bmm_mod(motifCursor,4)==0 && hasLead==1) {
