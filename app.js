@@ -13,7 +13,7 @@ const sounds=['Harmonic analog','FM','Pulse width','Ring modulation','Rounded ad
 const models=['Analog bass','FM electric piano','Pulse synth','Organ','Plucked strings','Metallic bells','Bowed texture','Brass synth','Mallets','Distorted guitar-style','String machine','Breathy flute-style'];
 const kits=['808-inspired','909-inspired','Digital gated','Deep electronic'];
 function hasRole(mask,role){return !(role===0&&mask===6||role===1&&[4,7].includes(mask)||role===2&&[2,5].includes(mask)||role===3&&[1,5].includes(mask)||role===4&&[3,4,6].includes(mask));}
-function isV5(){return /v0\\.5(?:\\.|\\b)/i.test(patcher?.desc?.meta?.filename||'');}
+function isV5(){return (patcher?.desc?.meta?.filename||'').includes('v0.5');}
 const keys=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
 function mod(n,m){return n-Math.floor(n/m)*m;}
 function gene(s,i){let z=mod(s*73+i*7919+1543,65521);z=mod(z*127+31*mod(z,251)+17,65521);z=mod(z*113+19*mod(z,127)+23,65521);return z/65521;}
