@@ -13,7 +13,8 @@ const sounds=['Harmonic analog','FM','Pulse width','Ring modulation','Rounded ad
 const models=['Analog bass','FM electric piano','Pulse synth','Organ','Plucked strings','Metallic bells','Bowed texture','Brass synth','Mallets','Distorted guitar-style','String machine','Breathy flute-style','Resonant plucked string','Reed-like','Digital stepped synth','Inharmonic metallic'];
 const kits=['808-inspired','909-inspired','Digital gated','Deep electronic'];
 function hasRole(mask,role){return !(role===0&&mask===6||role===1&&[4,7].includes(mask)||role===2&&[2,5].includes(mask)||role===3&&[1,5].includes(mask)||role===4&&[3,4,6].includes(mask));}
-function isV8(){return (patcher?.desc?.meta?.filename||'').includes('v0.8')&&patcher?.desc?.numOutputChannels===24;}
+function isV9(){return (patcher?.desc?.meta?.filename||'').includes('v0.9')&&patcher?.desc?.numOutputChannels===24;}
+function isV8(){return isV9()||((patcher?.desc?.meta?.filename||'').includes('v0.8')&&patcher?.desc?.numOutputChannels===24);}
 function isV7(){return isV8()||(patcher?.desc?.meta?.filename||'').includes('v0.7');}
 function isV6(){return isV7()||(patcher?.desc?.meta?.filename||'').includes('v0.6');}
 function isV5(){return isV6()||(patcher?.desc?.meta?.filename||'').includes('v0.5');}
@@ -49,6 +50,20 @@ $('filmHarmony').textContent=v6?(values.harmony<.2?families[0]:values.harmony>.8
 $('filmPace').textContent=v6?paces[cp]:'Bar-based';
 $('filmForm').textContent=v7?forms[Math.floor(gene(n*17+83+((sc===0||sc===5)?0:sc*149),351)*4)]:'Previous arrangement engine';
 $('filmTheme').textContent=v7?(sc===2||sc===6?'Free-time gestures':hasRole(mask,2)?'Foreground theme':'Ostinato carries theme'):'Seeded motifs';
+if(isV9()&&(sc===2||sc===3)){
+ const color=Math.floor(gene(n*23+sc*131,501)*4);
+ if(sc===3){
+  $('filmHarmony').textContent=['Major / add9 ballad','Minor / bittersweet ballad','Major / lyrical waltz','Minor / dramatic ballad'][color];
+  $('filmPace').textContent=values.movement<.06?'Long sustain':values.movement<.24?'2 bars per chord':values.movement>.78?'Half-bar changes':'1 bar per chord';
+  $('filmForm').textContent=forms[gene(n,504)>.7?2:0];
+  $('filmTheme').textContent=hasRole(mask,2)?'Lyrical eight-bar melody':'Ostinato carries lyrical melody';
+ }else{
+  $('filmHarmony').textContent='Suspended → chromatic tension → open resolution';
+  $('filmPace').textContent=values.movement<.22?'4 bars per chord':values.movement>.94?'Half-bar changes':values.movement>.72?'1 bar per chord':'2 bars; faster in tension section';
+  $('filmForm').textContent='Signal (4) · Contact (8) · Tension (8) · Discovery (8) · Departure (4)';
+  $('filmTheme').textContent='Recurring three-tone contact motif';
+ }
+}
 if(modern){$('filmBass').textContent=hasRole(mask,0)?models[bm]:'Absent';$('filmLead').textContent=hasRole(mask,2)?models[lm]:'Absent';$('filmPad').textContent=hasRole(mask,3)?models[cm]:'Absent';}
  $('filmArp').textContent=modern?(hasRole(mask,1)?models[am]:'Absent'):'Seeded synth';
  $('filmKit').textContent=modern?(hasRole(mask,4)?kits[Math.floor(gene(n,111)*4)]:'No drum kit'):'Original electronic kit';
@@ -91,7 +106,7 @@ const s=document.createElement('div');s.innerHTML='<label for="seed">Film seed</
  set('seed',seed);
 };$('randomdna').onclick=()=>{for(const [k] of dna)set(k,Math.round(Math.random()*100)/100);};$('resetdna').onclick=()=>{for(const [k,,v] of dna)set(k,v);};
 $('resetmix').onclick=()=>{muted.clear();solo.clear();for(const [k,,v] of mixer)values[k]=v;mixApply();update();};
-function compat(){const ready=dna.every(([k])=>available.has(k));const cinematic=director.every(([k])=>available.has(k));for(const k of extended){$(k).disabled=!available.has(k);if(k.startsWith('mix')){$('mute-'+k).disabled=!available.has(k);$('solo-'+k).disabled=!available.has(k);}}$('resetmix').disabled=!mixer.some(([k])=>available.has(k));$('randomdna').disabled=!ready;$('resetdna').disabled=!ready;$('engine').textContent=ready?(isV8()?'ENGINE · V0.8':isV7()?'ENGINE · V0.7':isV6()?'ENGINE · V0.6':isV5()?'ENGINE · V0.5':'ENGINE · V0.4'):cinematic?'ENGINE · V0.3.1':'ENGINE · LEGACY';$('studioMode').disabled=!isV8();$('compat').hidden=ready;$('compat').textContent=ready?'':'The existing engine remains playable. Film DNA controls unlock after the v0.4 RNBO export is installed; the film profile is a preview of the new engine.';}
+function compat(){const ready=dna.every(([k])=>available.has(k));const cinematic=director.every(([k])=>available.has(k));for(const k of extended){$(k).disabled=!available.has(k);if(k.startsWith('mix')){$('mute-'+k).disabled=!available.has(k);$('solo-'+k).disabled=!available.has(k);}}$('resetmix').disabled=!mixer.some(([k])=>available.has(k));$('randomdna').disabled=!ready;$('resetdna').disabled=!ready;$('engine').textContent=ready?(isV9()?'ENGINE · V0.9':isV8()?'ENGINE · V0.8':isV7()?'ENGINE · V0.7':isV6()?'ENGINE · V0.6':isV5()?'ENGINE · V0.5':'ENGINE · V0.4'):cinematic?'ENGINE · V0.3.1':'ENGINE · LEGACY';$('studioMode').disabled=!isV8();$('compat').hidden=ready;$('compat').textContent=ready?'':'The existing engine remains playable. Film DNA controls unlock after the v0.4 RNBO export is installed; the film profile is a preview of the new engine.';}
 function loadScript(url){return new Promise((resolve,reject)=>{const t=document.createElement('script');t.src=url;t.onload=resolve;t.onerror=()=>{t.remove();reject(Error('Could not load RNBO runtime.'));};document.head.append(t);});}
 async function getPatch(){if(patcher)return patcher;const res=await fetch('./patch.export.json',{cache:'no-cache'});if(!res.ok)throw Error('RNBO export not available (HTTP '+res.status+').');const p=await res.json();if(!p.desc?.meta?.rnboversion)throw Error('Invalid RNBO export.');available=new Set(p.desc.parameters.map(x=>x.paramId||x.name));const missing=required.filter(k=>!available.has(k));if(missing.length)throw Error('Missing RNBO parameters: '+missing.join(', '));patcher=p;compat();filmProfile();return p;}
 for(const k of extended){$(k).disabled=true;if(k.startsWith('mix')){$('mute-'+k).disabled=true;$('solo-'+k).disabled=true;}}$('resetmix').disabled=true;$('randomdna').disabled=true;$('resetdna').disabled=true;
