@@ -130,39 +130,67 @@ const cuePalette={
  7:[['contra','finger','analogBass2'],['harp','pizz','poly','marimba'],['horn','trumpet','brasssect','brass','fmbrass'],['orch','strings','brasssect','poly','slowstrings']]
 };
 const cueMix={1:[1.14,1.2,1,.72],2:[.86,.84,1.08,1.1],3:[.84,.91,1.12,1.12],4:[1.1,1.08,1.12,1],6:[.86,.88,.95,1.1],7:[.96,1,1.12,1.09]};
-function arrangeScene(base,seed,scene){
- if(scene===0||scene===5||!cuePalette[scene])return {...base,scene,cueName:sceneNames[scene]||'Opening'};
- const ids=base.ids.slice(), active=ids.map((x,i)=>x?i:-1).filter(i=>i>=0);
- // Keep a recognizable anchor (usually bass); when absent, retain one of
- // the less scene-defining roles. Never manufacture an absent instrument.
- const order=scene===1?[1,2,3,0]:scene===3?[3,2,1,0]:scene===2?[2,3,1,0]:scene===6?[3,1,2,0]:[2,3,1,0];
- const eligibleRoles=order.filter(i=>ids[i]);
- const anchor=ids[0]?0:eligibleRoles[eligibleRoles.length-1];
- const targets=eligibleRoles.filter(i=>i!==anchor).slice(0,Math.min(2,active.length-1));
+// A bounded collection per film: signature bank plus at most two alternative
+// instruments per active role. Scene changes retain at least one signature.
+function filmCollection(base,seed){
  const profile=profiles.find(p=>p[0]===base.profile);
- for(const role of targets){
-  const pool=cuePalette[scene][role].filter(x=>eligible(x,base.year)&&x!==ids[role]&&!ids.includes(x));
-  const familiar=pool.filter(x=>profile?.[role+1]?.includes(x));
-  const choices=familiar.length&&gene(seed+scene*193,733+role)>.58?familiar:pool;
-  if(choices.length)ids[role]=choices[Math.floor(gene(seed*31+scene*733,740+role*13)*choices.length)];
+ return base.ids.map((id,role)=>{
+  if(!id)return [];
+  const primary=profile?.[role+1]||[];
+  const pool=[...new Set([...primary,...Object.values(cuePalette).flatMap(c=>c[role])])].filter(x=>eligible(x,base.year)&&x!==id&&!base.ids.includes(x));
+  const ranked=pool.map((x,i)=>({x,score:gene(seed*31+role*109,771+i*13)+(primary.includes(x)?.35:0)})).sort((a,b)=>b.score-a.score);
+  return [id,...ranked.slice(0,2).map(x=>x.x)];
+ });
+}
+const cueColor=[
+ [12500,.14,.022,0,0.40,'Signature'],
+ [15500,.07,.009,.04,.19,'Bright / tight'],
+ [4200,.38,.075,.09,1.2,'Filtered / spacious'],
+ [3300,.32,.085,-.04,1.1,'Warm / soft'],
+ [14500,.17,.012,.06,.35,'Bold / wide'],
+ [11000,.22,.035,0,.65,'Reprise / wider'],
+ [2300,.25,.065,-.08,.85,'Dark / distant'],
+ [12500,.24,.035,.04,.7,'Open / expansive']
+];
+function arrangeScene(base,seed,scene){
+ scene=Math.max(0,Math.min(7,scene|0));
+ const collection=filmCollection(base,seed),ids=base.ids.slice(),active=ids.map((x,i)=>x?i:-1).filter(i=>i>=0);
+ const order=scene===1?[1,2,3,0]:scene===3?[3,2,1,0]:scene===2?[2,3,1,0]:scene===6?[3,1,2,0]:[2,3,1,0];
+ if(scene!==0&&scene!==5&&cuePalette[scene]){
+  const eligibleRoles=order.filter(i=>ids[i]),anchor=ids[0]?0:eligibleRoles[eligibleRoles.length-1];
+  const targets=eligibleRoles.filter(i=>i!==anchor).slice(0,Math.min(2,Math.max(0,active.length-1)));
+  for(const role of targets){
+   const alternatives=collection[role].filter(x=>x!==ids[role]&&!ids.includes(x)&&cuePalette[scene][role].includes(x));
+   const keep=cuePalette[scene][role].includes(ids[role])&&gene(seed+scene*193,733+role)>.35;
+   if(alternatives.length&&!keep)ids[role]=alternatives[Math.floor(gene(seed*31+scene*733,740+role*13)*alternatives.length)];
+  }
  }
- const factor=cueMix[scene]||[1,1,1,1], wetScale=scene===1?.72:scene===4?.9:scene===2?1.4:scene===3?1.22:scene===6?1.25:1.08;
- return {...base,scene,cueName:sceneNames[scene],ids,labels:ids.map(x=>x?bank[x].label:'Absent'),mix:base.mix.map((v,i)=>v*factor[i]),wet:Math.min(.4,base.wet*wetScale),drive:base.drive*(scene===1||scene===4?1.08:scene===3?.9:1),width:base.width*(scene===3||scene===2?1.1:1)};
+ const color=cueColor[scene],factor=cueMix[scene]||[1,1,1,1];
+ const treatments=ids.map((id,i)=>{
+  if(!id)return null;
+  const variation=.85+.3*gene(seed*7+scene*227,790+i*17);
+  const cutoff=Math.min(19000,Math.max(900,color[0]*variation*(i===0?.65:i===3?.88:1)));
+  const wet=Math.min(.55,color[1]*variation*(i===0?.3:i===3?1.2:1));
+  const attack=color[2]*(i===0?.65:i===3?1.35:1)*variation;
+  return {cutoff,wet,attack,pan:color[3]*(i%2===0?1:-1)*variation,release:color[4],label:color[5]};
+ });
+ const labels=ids.map((x,i)=>x?bank[x].label+' · '+treatments[i].label:'Absent');
+ return {...base,scene,cueName:sceneNames[scene],collection,ids,labels,treatments,mix:base.mix.map((v,i)=>v*factor[i]),wet:base.wet,drive:base.drive*(scene===1||scene===4?1.08:scene===3?.9:1),width:base.width*(scene===3||scene===2?1.1:1)};
 }
 function midi(s){const m=/^([A-G])([#b]?)(-?\d+)$/.exec(s);if(!m)return NaN;return 12*(+m[3]+1)+({C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]])+(m[2]==='#'?1:m[2]==='b'?-1:0);}
 async function get(url,kind='arrayBuffer'){const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),18000);try{const r=await fetch(url,{signal:ac.signal,mode:'cors'});if(!r.ok)throw Error('HTTP '+r.status+' '+url);return await r[kind]();}finally{clearTimeout(timer);}}
 function pcm(b,root,loop=false){let l=new Float32Array(b.getChannelData(0)),r=b.numberOfChannels>1?new Float32Array(b.getChannelData(1)):null;let peak=0;for(let i=0;i<l.length;i++)peak=Math.max(peak,Math.abs(l[i]),r?Math.abs(r[i]):0);const gain=peak>.0001?.88/peak:1;for(let i=0;i<l.length;i++){l[i]*=gain;if(r)r[i]*=gain;}const canLoop=loop&&l.length>b.sampleRate*.7;return {root,l,r,rate:b.sampleRate,loop:canLoop,start:Math.floor(l.length*.38),end:Math.floor(l.length*.70)};}
 class Studio {
- constructor(ctx,node,status){this.ctx=ctx;this.node=node;this.status=status;this.token=0;this.cache=Studio.cacheFor(ctx);this.current='';this.enabled=true;this.ready=false;this.plan=null;}
+ constructor(ctx,node,status,channels=24,telemetry=()=>{}){this.ctx=ctx;this.node=node;this.status=status;this.token=0;this.cache=Studio.cacheFor(ctx);this.current='';this.enabled=true;this.ready=false;this.plan=null;this.channels=channels;this.telemetry=telemetry;this.acks=new Map();this.sequence=0;this.prepared=new Map();this.node.port.onmessage=({data:m})=>{if(m.type==='prepared'){this.acks.get(m.id)?.();this.acks.delete(m.id);}if(m.type==='cue')this.telemetry(m);};}
  static cacheFor(ctx){
   if(!this.contextCaches)this.contextCaches=new WeakMap();
   if(!this.contextCaches.has(ctx))this.contextCaches.set(ctx,new Map());
   return this.contextCaches.get(ctx);
  }
- static async create(ctx,source,dest,status){
-  await ctx.audioWorklet.addModule('./studio-worklet.js?v=8.1');
-  const node=new AudioWorkletNode(ctx,'bmm-vintage-studio',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2],channelCount:24,channelCountMode:'explicit',channelInterpretation:'discrete'});
-  source.connect(node);node.connect(dest);return new Studio(ctx,node,status);
+ static async create(ctx,source,dest,status,channels=24,telemetry=()=>{}){
+  await ctx.audioWorklet.addModule(channels===26?'./studio-worklet-v10.js?v=10':'./studio-worklet.js?v=8.1');
+  const node=new AudioWorkletNode(ctx,'bmm-vintage-studio',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2],channelCount:channels,channelCountMode:'explicit',channelInterpretation:'discrete'});
+  source.connect(node);node.connect(dest);return new Studio(ctx,node,status,channels,telemetry);
  }
  cached(key,fn){if(this.cache.has(key))return this.cache.get(key);const p=fn().catch(e=>{this.cache.delete(key);throw e;});this.cache.set(key,p);if(this.cache.size>20)this.cache.delete(this.cache.keys().next().value);return p;}
  async decode(url,root,loop){return pcm(await this.ctx.decodeAudioData(await get(url)),root,loop);}
@@ -181,6 +209,36 @@ class Studio {
   });
  }
  async drums(id){if(!id)return null;const k=kitDef[id];return this.cached('kit:'+id,async()=>({label:k.label,samples:await Promise.all(k.urls.map(u=>this.decode(u,60,false)))}));}
+ async loadAssets(plan){
+  const backups=['analogBass','clav','saw','warm'];
+  const voices=await Promise.all(plan.ids.map(async(id,i)=>{
+    try{return await this.instrument(id);}catch(e){if(!id||id===backups[i])throw e;const b=await this.instrument(backups[i]);return {...b,substitute:true};}
+  }));
+  const drums=await this.drums(plan.kit).catch(async e=>{const backup=plan.year>=1983?'tr909':plan.year>=1980?'tr808':'cr78';if(plan.kit===backup)throw e;const b=await this.drums(backup);return {...b,substitute:true};});
+  return {voices,drums};
+ }
+ async preload(plan){try{await this.loadAssets(plan);return true;}catch(e){return false;}}
+ // Load without changing the currently audible bank. Send only on request
+ // completion; RNBO's actual scene channel chooses the bank at the handoff.
+ async prepare(plan){
+  const token=++this.token;
+  this.status('Preparing '+plan.cueName+' · current cue continues…');
+  try{
+   const {voices,drums}=await this.loadAssets(plan);
+   if(token!==this.token)return false;
+   const id=++this.sequence;
+   const msg={type:'sceneBank',id,scene:plan.scene,voices,drums,year:plan.year,mix:plan.mix,drive:plan.drive,width:plan.width,wet:plan.wet,treatments:plan.treatments,profile:plan.profile};
+   await new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>{this.acks.delete(id);reject(Error('Audio renderer did not acknowledge bank'));},4000);
+    this.acks.set(id,()=>{clearTimeout(timer);resolve();});this.node.port.postMessage(msg);
+   });
+   if(token!==this.token)return false;
+   this.ready=true;this.plan=plan;this.node.port.postMessage({type:'active',value:this.enabled});
+   const backups=voices.filter(x=>x?.substitute).map(x=>x.label);if(drums?.substitute)backups.push(drums.label);
+   this.status('Prepared · '+plan.cueName+(backups.length?' · Backup sounds: '+backups.join(', '):''));
+   return true;
+  }catch(e){if(token!==this.token)return false;this.status('Could not load '+plan.cueName+' · original stereo fallback for that cue. '+e.message);this.node.port.postMessage({type:'removeSceneBank',scene:plan.scene});console.warn(e);return false;}
+ }
  configure(plan){
   const key=JSON.stringify([plan.ids,plan.kit,plan.year,plan.profile,plan.scene,plan.mix,plan.wet]);
   if(key===this.current&&this.pending)return this.pending;
