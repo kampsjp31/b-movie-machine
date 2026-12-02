@@ -180,6 +180,40 @@ function arrangeScene(base,seed,scene){
  const labels=ids.map((x,i)=>x?bank[x].label+' · '+treatments[i].label:'Absent');
  return {...base,scene,cueName:sceneNames[scene],collection,ids,labels,treatments,mix:base.mix.map((v,i)=>v*factor[i]),wet:base.wet,drive:base.drive*(scene===1||scene===4?1.08:scene===3?.9:1),width:base.width*(scene===3||scene===2?1.1:1)};
 }
+// Additional parts share a deterministic film-wide roster and year rules.
+const orchestraRoles=["Melodic harmony","Sub-bass","Arpeggiator B","Chord accompaniment","High strings / pad","Low strings / pad","Rhythmic synth","Brass accents","Mallet percussion","Auxiliary percussion"];
+const orchestraPools=[
+ ['fmep','flute','sax','brass','horn','cello','strings','saw','rhodes'],
+ ['analogBass','analogBass2','fmbass','contra','upright'],
+ ['pulse','saw','clav','fmep','marimba','kalimba','metallic','muted'],
+ ['piano','rhodes','fmep','elecgrand','nylon','clav','harp','organ'],
+ ['orch','slowstrings','strings','string2','warm','poly','halo','newage'],
+ ['cello','contra','slowstrings','string2','warm','poly','tremolo'],
+ ['brass','brass2','fmbrass','poly','clav','muted','percorgan'],
+ ['horn','trumpet','trombone','brasssect','brass','fmbrass','brass2'],
+ ['vibes','marimba','celesta','glock','bell','kalimba','koto','crystal'],
+ ['timp','taiko','marimba','bell']
+];
+function orchestraPlan(base,plan,seed){
+ const capacity=Math.floor(gene(seed*17+89,901)*11),rotation=Math.floor(gene(seed*23+117,902)*10);
+ const rank=i=>(i*3+rotation)%10;
+ const signature=[...new Set(plan.collection.flat())],profile=profiles.find(p=>p[0]===base.profile);
+ const all=orchestraPools.map((pool,i)=>{
+  if(rank(i)>=capacity||i===1&&!base.ids[0]||i===0&&!base.ids[2]&&!base.ids[1]||i===9&&!base.kit)return null;
+  const eligiblePool=pool.filter(x=>eligible(x,base.year)&&bank[x]);
+  const shared=eligiblePool.filter(x=>signature.includes(x)),style=eligiblePool.filter(x=>profile?.slice(1,5).flat().includes(x));
+  // Favor a shared instrument when possible, but reserve several new colors.
+  const picks=shared.length&&gene(seed*13+77,921+i)>.32?shared:style.length&&gene(seed*11,943+i)>.5?style:eligiblePool;
+  return picks[Math.floor(gene(seed*31+503,961+i*11)*picks.length)]||null;
+ });
+ const c=cueColor[plan.scene],treatments=all.map((id,i)=>{
+  if(!id)return null;
+  const q=.88+.24*gene(seed*7+plan.scene*227,1011+i*17),sustained=[4,5].includes(i);
+  return {cutoff:Math.min(19000,Math.max(800,c[0]*q*(i===1?.25:i===5?.58:sustained?.72:1))),wet:Math.min(.55,c[1]*q*(i===1?.16:sustained?1.25:1)),attack:Math.max(.005,c[2]*q*(sustained?2.5:i===1?.7:.8)),pan:[-.2,0,.35,-.35,.5,-.42,.28,-.22,.42,-.12][i],release:c[4]*(sustained?1.4:.75),label:c[5]};
+ });
+ const counter=base.ids[2]?(plan.collection[2].find(x=>x!==plan.ids[2])||plan.ids[2]):null;
+ return {...plan,orchestraIds:all,orchestraTreatments:treatments,orchestraCapacity:capacity,orchestraRoles,orchestraLabels:all.map(x=>x?bank[x].label:'Not in film'),counterId:counter,counterLabel:counter?bank[counter].label:'Absent'};
+}
 function midi(s){const m=/^([A-G])([#b]?)(-?\d+)$/.exec(s);if(!m)return NaN;return 12*(+m[3]+1)+({C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]])+(m[2]==='#'?1:m[2]==='b'?-1:0);}
 async function get(url,kind='arrayBuffer'){const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),18000);try{const r=await fetch(url,{signal:ac.signal,mode:'cors'});if(!r.ok)throw Error('HTTP '+r.status+' '+url);return await r[kind]();}finally{clearTimeout(timer);}}
 function pcm(b,root,loop=false){let l=new Float32Array(b.getChannelData(0)),r=b.numberOfChannels>1?new Float32Array(b.getChannelData(1)):null;let peak=0;for(let i=0;i<l.length;i++)peak=Math.max(peak,Math.abs(l[i]),r?Math.abs(r[i]):0);const gain=peak>.0001?.88/peak:1;for(let i=0;i<l.length;i++){l[i]*=gain;if(r)r[i]*=gain;}const canLoop=loop&&l.length>b.sampleRate*.7;return {root,l,r,rate:b.sampleRate,loop:canLoop,start:Math.floor(l.length*.38),end:Math.floor(l.length*.70)};}
@@ -191,7 +225,7 @@ class Studio {
   return this.contextCaches.get(ctx);
  }
  static async create(ctx,source,dest,status,channels=24,telemetry=()=>{}){
-  await ctx.audioWorklet.addModule(channels===26?'./studio-worklet-v10.js?v=10':'./studio-worklet.js?v=8.1');
+  await ctx.audioWorklet.addModule(channels===32?'./studio-worklet-v11.js?v=11':channels===26?'./studio-worklet-v10.js?v=10':'./studio-worklet.js?v=8.1');
   const node=new AudioWorkletNode(ctx,'bmm-vintage-studio',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2],channelCount:channels,channelCountMode:'explicit',channelInterpretation:'discrete'});
   source.connect(node);node.connect(dest);return new Studio(ctx,node,status,channels,telemetry);
  }
@@ -218,7 +252,16 @@ class Studio {
     try{return await this.instrument(id);}catch(e){if(!id||id===backups[i])throw e;const b=await this.instrument(backups[i]);return {...b,substitute:true};}
   }));
   const drums=await this.drums(plan.kit).catch(async e=>{const backup=plan.year>=1983?'tr909':plan.year>=1980?'tr808':'cr78';if(plan.kit===backup)throw e;const b=await this.drums(backup);return {...b,substitute:true};});
-  return {voices,drums};
+  let orchestra=[],counter=null;
+  if(this.channels===32&&plan.orchestraIds){
+   const fallback=(id,i)=>voices.find((v,j)=>v&&plan.ids[j]===id)||voices[[2,0,1,3,3,3,1,2,1,0][i]]||voices.find(Boolean)||null;
+   orchestra=await Promise.all(plan.orchestraIds.map(async(id,i)=>{
+    if(!id)return null;
+    try{return await this.instrument(id);}catch(e){const v=fallback(id,i);return v?{...v,substitute:true}:null;}
+   }));
+   if(plan.counterId)try{counter=await this.instrument(plan.counterId);}catch(e){counter=voices[2];}
+  }
+  return {voices,drums,orchestra,counter};
  }
  async preload(plan){try{await this.loadAssets(plan);return true;}catch(e){return false;}}
  // Load without changing the currently audible bank. Send only on request
@@ -227,17 +270,17 @@ class Studio {
   const token=++this.token;
   this.status('Preparing '+plan.cueName+' · current cue continues…');
   try{
-   const {voices,drums}=await this.loadAssets(plan);
+   const {voices,drums,orchestra,counter}=await this.loadAssets(plan);
    if(token!==this.token)return false;
    const id=++this.sequence;
-   const msg={type:'sceneBank',id,scene:plan.scene,voices,drums,year:plan.year,mix:plan.mix,drive:plan.drive,width:plan.width,wet:plan.wet,treatments:plan.treatments,profile:plan.profile};
+   const msg={type:'sceneBank',id,scene:plan.scene,voices,drums,year:plan.year,mix:plan.mix,drive:plan.drive,width:plan.width,wet:plan.wet,treatments:plan.treatments,profile:plan.profile,orchestra,counter,orchestraTreatments:plan.orchestraTreatments};
    await new Promise((resolve,reject)=>{
     const timer=setTimeout(()=>{this.acks.delete(id);reject(Error('Audio renderer did not acknowledge bank'));},4000);
     this.acks.set(id,()=>{clearTimeout(timer);resolve();});this.node.port.postMessage(msg);
    });
    if(token!==this.token)return false;
    this.ready=true;this.plan=plan;this.node.port.postMessage({type:'active',value:this.enabled});
-   const backups=voices.filter(x=>x?.substitute).map(x=>x.label);if(drums?.substitute)backups.push(drums.label);
+   const backups=[...voices,...orchestra].filter(x=>x?.substitute).map(x=>x.label);if(drums?.substitute)backups.push(drums.label);
    this.status('Prepared · '+plan.cueName+(backups.length?' · Backup sounds: '+backups.join(', '):''));
    return true;
   }catch(e){if(token!==this.token)return false;this.status('Could not load '+plan.cueName+' · original stereo fallback for that cue. '+e.message);this.node.port.postMessage({type:'removeSceneBank',scene:plan.scene});console.warn(e);return false;}
@@ -264,7 +307,8 @@ class Studio {
    const voices=[bass,arp,lead,chord];const substitutions=voices.filter(x=>x?.substitute).map(x=>x.label);if(drums?.substitute)substitutions.push(drums.label);this.status(this.enabled?'Vintage studio ready · '+plan.profile+' · '+plan.cueName+' · '+(drums?.label||'No drums')+(substitutions.length?' · Backup sounds: '+substitutions.join(', '):''):'Original RNBO instruments selected.');return true;
   }catch(e){if(token!==this.token)return;this.current='';this.ready=false;this.status('Vintage samples unavailable; playing original RNBO audio. '+e.message);console.warn(e);return false;}
  }
+ setOrchestraMix(gains,counterGain){if(this.channels===32)this.node.port.postMessage({type:'orchestraMix',gains,counterGain});}
  setEnabled(v){this.enabled=!!v;this.node.port.postMessage({type:'active',value:this.enabled&&this.ready});this.status(this.enabled?(this.ready?'Vintage studio ready.':'Vintage studio loading / unavailable; original sound active.'):'Original RNBO instruments selected.');}
 }
-window.BMMStudio={select,arrangeScene,Studio,bank,kitDef};
+window.BMMStudio={select,arrangeScene,orchestraPlan,orchestraRoles,Studio,bank,kitDef};
 })();
