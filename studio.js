@@ -138,8 +138,11 @@ function filmCollection(base,seed){
   if(!id)return [];
   const primary=profile?.[role+1]||[];
   const pool=[...new Set([...primary,...Object.values(cuePalette).flatMap(c=>c[role])])].filter(x=>eligible(x,base.year)&&x!==id&&!base.ids.includes(x));
-  const ranked=pool.map((x,i)=>({x,score:gene(seed*31+role*109,771+i*13)+(primary.includes(x)?.35:0)})).sort((a,b)=>b.score-a.score);
-  return [id,...ranked.slice(0,2).map(x=>x.x)];
+  const rank=(xs,salt)=>xs.map((x,i)=>({x,score:gene(seed*31+role*109,771+i*13+salt)+(primary.includes(x)?.24:0)})).sort((a,b)=>b.score-a.score).map(q=>q.x);
+  const action=[...new Set([1,4,7].flatMap(c=>cuePalette[c][role]))],quiet=[...new Set([2,3,6].flatMap(c=>cuePalette[c][role]))];
+  const a=rank(pool.filter(x=>action.includes(x)),1)[0]||rank(pool,1)[0];
+  const b=rank(pool.filter(x=>x!==a&&quiet.includes(x)),37)[0]||rank(pool.filter(x=>x!==a),37)[0];
+  return [id,...[a,b].filter(Boolean)];
  });
 }
 const cueColor=[
