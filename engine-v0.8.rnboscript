@@ -1140,7 +1140,7 @@ if (play) {
         if (hatTrig) {
             hatEnv = 0.24+0.28*zz; studioHat = 1;
             if (local == 0 || local == 2) hatEnv = 0.57+0.28*zz;
-            if (local == 2 && (sceneNow == 1 || filmKind == 5)) hatOpen = 0.6+0.3*rr; studioOpen = 1;
+            if (local == 2 && (sceneNow == 1 || filmKind == 5)) { hatOpen = 0.6+0.3*rr; studioOpen = 1; }
         }
         if (tomTrig) { tomEnv = 0.9; tomPhase = 0; studioTom = tomEnv; }
         if (tick == 0 && (sceneNow == 4 || sceneNow == 7) && bmm_mod(bar,4) == 0) hitEnv = 0.9;
