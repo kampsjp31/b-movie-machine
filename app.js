@@ -57,7 +57,7 @@ if(modern){$('filmBass').textContent=hasRole(mask,0)?models[bm]:'Absent';$('film
    if($('studioMode').value==='vintage'){
     $('filmBass').textContent=studioPlan.labels[0];$('filmArp').textContent=studioPlan.labels[1];$('filmLead').textContent=studioPlan.labels[2];$('filmPad').textContent=studioPlan.labels[3];$('filmKit').textContent=studioPlan.kitLabel;
    }
-   $('studioPalette').textContent=studioPlan.era+' · '+studioPlan.kitLabel;
+   $('studioPalette').textContent=studioPlan.profile+' · '+studioPlan.era+' · '+studioPlan.kitLabel;
  }else $('studioPalette').textContent='Install v0.8 RNBO export to unlock';
  $('filmProduction').textContent=year<=1980?'Tape / analog':year<=1983?'Early digital / analog':year<=1986?'FM / digital hybrid':'Late digital hybrid';
 }
@@ -75,7 +75,21 @@ scenes.forEach(([name],i)=>{const b=document.createElement('button');b.className
 function control([k,label,v,hint],parent,ismix=false){const d=document.createElement('div');d.className=ismix?'mix':'control';d.innerHTML='<label for="'+k+'">'+label+' <span id="v-'+k+'"></span></label><input id="'+k+'" type="range" min="0" max="1" step=".01" value="'+v+'">'+(hint?'<small id="hint-'+k+'">'+hint+'</small>':'');if(ismix)d.innerHTML+='<div class="actions"><button id="mute-'+k+'">M</button><button id="solo-'+k+'">S</button></div>';parent.append(d);$(k).oninput=e=>set(k,e.target.value);if(ismix){for(const [prefix,store,desc] of [['mute-',muted,'Mute'],['solo-',solo,'Solo']]){const b=$(prefix+k);b.setAttribute('aria-label',desc+' '+label);b.setAttribute('aria-pressed','false');b.onclick=()=>{store.has(k)?store.delete(k):store.add(k);mixApply();};}}}
 base.forEach(x=>control(x,$('controls')));director.forEach(x=>control(x,$('director')));dna.forEach(x=>control(x,$('dna')));mixer.forEach(x=>control(x,$('mixer'),true));
 const e=document.createElement('div');e.innerHTML='<label for="era">Production year</label><select id="era"></select>';$('controls').append(e);for(let i=1978;i<=1990;i++)$('era').add(new Option(String(i),String(i)));$('era').onchange=x=>set('era',x.target.value);
-const s=document.createElement('div');s.innerHTML='<label for="seed">Film seed</label><input id="seed" type="number" min="1" max="9999" step="1">';$('controls').append(s);$('seed').onchange=x=>set('seed',Math.max(1,Math.min(9999,Math.round(Number(x.target.value)||84))));$('new').onclick=()=>{set('seed',1+Math.floor(Math.random()*9999));};$('randomdna').onclick=()=>{for(const [k] of dna)set(k,Math.round(Math.random()*100)/100);};$('resetdna').onclick=()=>{for(const [k,,v] of dna)set(k,v);};
+const s=document.createElement('div');s.innerHTML='<label for="seed">Film seed</label><input id="seed" type="number" min="1" max="9999" step="1">';$('controls').append(s);$('seed').onchange=x=>set('seed',Math.max(1,Math.min(9999,Math.round(Number(x.target.value)||84))));$('new').onclick=()=>{
+ let seed=1+Math.floor(Math.random()*9999);
+ if(isV8()&&studioPlan&&window.BMMStudio){
+  const old=studioPlan;let best=-Infinity;
+  for(let i=0;i<48;i++){
+   const n=1+Math.floor(Math.random()*9999),mask=Math.floor(gene(n,110)*8),st=Math.floor(gene(n*7+113,130)*8);
+   const p=BMMStudio.select(n,values.era,mask,st);
+   const different=p.ids.filter((x,j)=>x!==old.ids[j]).length;
+   const shared=p.ids.filter(x=>x&&old.ids.includes(x)).length;
+   const score=different*2-shared*3+(p.profile!==old.profile?10:0)+(p.kit!==old.kit?2:0)+Math.random();
+   if(score>best&&n!==values.seed){best=score;seed=n;}
+  }
+ }
+ set('seed',seed);
+};$('randomdna').onclick=()=>{for(const [k] of dna)set(k,Math.round(Math.random()*100)/100);};$('resetdna').onclick=()=>{for(const [k,,v] of dna)set(k,v);};
 $('resetmix').onclick=()=>{muted.clear();solo.clear();for(const [k,,v] of mixer)values[k]=v;mixApply();update();};
 function compat(){const ready=dna.every(([k])=>available.has(k));const cinematic=director.every(([k])=>available.has(k));for(const k of extended){$(k).disabled=!available.has(k);if(k.startsWith('mix')){$('mute-'+k).disabled=!available.has(k);$('solo-'+k).disabled=!available.has(k);}}$('resetmix').disabled=!mixer.some(([k])=>available.has(k));$('randomdna').disabled=!ready;$('resetdna').disabled=!ready;$('engine').textContent=ready?(isV8()?'ENGINE · V0.8':isV7()?'ENGINE · V0.7':isV6()?'ENGINE · V0.6':isV5()?'ENGINE · V0.5':'ENGINE · V0.4'):cinematic?'ENGINE · V0.3.1':'ENGINE · LEGACY';$('studioMode').disabled=!isV8();$('compat').hidden=ready;$('compat').textContent=ready?'':'The existing engine remains playable. Film DNA controls unlock after the v0.4 RNBO export is installed; the film profile is a preview of the new engine.';}
 function loadScript(url){return new Promise((resolve,reject)=>{const t=document.createElement('script');t.src=url;t.onload=resolve;t.onerror=()=>{t.remove();reject(Error('Could not load RNBO runtime.'));};document.head.append(t);});}
