@@ -1,3 +1,12 @@
+# v0.7 — Themes & Form
+Download and open B-Movie Machine v0.7.maxpat. Export Web Export after testing. The currently deployed v0.6 engine stays intact until then.
+
+- Independent scene harmony family, tonal region and harmonic pace derived from the film seed; B/C sections can change family and tonal center; family-specific cadences and tonic coda. No new instrument required.
+- Four seeded cue forms (32, 36 or 40 bars): intro, main theme, contrasting sections, possible reprises, coda, then repeat. Some reprises are shortened. Alien encounter and suspense keep free-time gestures while their harmonic form develops.
+- Repeated four-bar themes with rhythmic cells, chord-tone anchors, varied articulation and note holds. Leadless films transfer melody to their existing ostinato instrument. Accompaniment ducks during foreground lead phrases. End credits reuse opening melodic material, adapted to harmony and meter.
+- The site displays a planned cue form and base scene harmony/pace; not a live section readout. Development controls contrast, Theme controls melodic prominence, Melodic character controls connectedness. Existing 32 parameters and v0.6 drum kits retained.
+- Approximate DSP simulation verified 72 seed/scene combinations and nine full form cycles before final cadence refinements. Native RNBO compilation and audio quality need testing. Prior compiled engine remains available at commit c7a5afb885724aba6b8088ae0d095e20cbe26a23.
+
 # v0.6 — Score languages & harmonic rhythm
 Open B-Movie Machine v0.6.maxpat and export after testing. Eight independent score styles, eight harmonic families, five seed-derived harmonic pace classes, and a sixteenth-note harmonic clock. Movement ranges from 128 ticks to 2 ticks per chord at extremes. Danger changes event density, articulation, accents and fills as well as modest tempo variation. Tension changes dissonance and textures, Darkness has a wider filter range, Complexity adds counterpoint and rhythmic events, and Cheesiness favors triadic hooks. Four arrangement sections and additional synthesized models including a feedback plucked-string approximation. Website indicates seed-derived style, harmonic grammar and pace; actual chords and timing vary with controls and scene. All 32 parameters preserved; v0.5 remains deployed until new export. Simulated 88 seed/scene combinations with approximate DSP; native RNBO compilation and listening still required.
 
