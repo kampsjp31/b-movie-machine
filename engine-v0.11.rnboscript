@@ -1605,6 +1605,11 @@ if (orchBudget11 > bmm_rank11(9,orchRotation)) orchOnAux = 1;
 if (hasLead == 0 && hasArp == 0) orchOnHarmony = 0;
 if (hasBass == 0) orchOnSub = 0;
 if (hasKit == 0) orchOnAux = 0;
+if (play && orchTick == 1 && hasLead == 1 && orchBudget11 > 2 && complexity > 0.32 && theme > 0.2 && studioCounter == 0 && studioLead == 0 && (melodyOn == 0 || 0 >= melodyHold) && (tick == floor(meter*0.5) || tick == floor(meter*0.75)) && (formPart == 1 || formPart == 2)) {
+    lastCounter = bmm_chordnote7(lastMelody-5-bmm_mod(cueBar,3),chordRoot,third,fifthSize,extSize);
+    lastCounter = bmm_oct7(lastCounter,lastCounter,48,79);
+    counterHz = bmm_hz(lastCounter); counterEnv = 0.54; counterAttack = 0; studioCounter = 1;
+}
 let beatSec11 = 60/max(35,beatTempo);
 let arpPeriod11 = 2+floor(3*dnaC);
 if (organization > 0.85) arpPeriod11 = 2;
@@ -1911,7 +1916,7 @@ if (sceneNow == 2 || sceneNow == 3) {
     if (hasLead == 0) out6 = out6*(0.12+0.88*melodyGate);
 }
 out9 = counterHz/2048;
-out10 = counterEnv*counterAttack*mixlead*theme*hasLead*(1-0.8*melodyGate)*expressive;
+out10 = counterEnv*counterAttack*theme*hasLead*(1-0.8*melodyGate)*expressive;
 out11 = pad1Hz/2048;
 out12 = pad2Hz/2048;
 out13 = pad3Hz/2048;
