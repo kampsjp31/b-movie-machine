@@ -174,7 +174,15 @@ function autoTick(){if(!playing||$('mode').value!=='auto')return;const frac=(ctx
 $('start').onclick=async()=>{if(loading)return;loading=true;$('start').disabled=true;status.textContent='Loading RNBO score engine…';try{await init();await ctx.resume();if(isV10()){
  if($('mode').value==='auto')values.scene=0;
  update();
- if(studio&&cuePlan){status.textContent='Preparing the opening studio…';await studio.prepare(cuePlan);}
+ if(studio&&cuePlan){
+ status.textContent='Preparing the opening studio…';
+ for(let attempt=0;attempt<4;attempt++){
+  const plan=cuePlan,key=[values.seed,values.era,values.scene].join('/');
+  await studio.prepare(plan);
+  if(key===[values.seed,values.era,values.scene].join('/'))break;
+  update();
+ }
+}
  send('seed',values.seed);send('era',values.era);send('scene',values.scene);send('transition',values.transition);
  activeScene=values.scene;$('activeCue').textContent='Playing: '+scenes[activeScene][0];$('transitionProgress').value=0;
 }
