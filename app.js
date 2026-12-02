@@ -129,19 +129,28 @@ function control([k,label,v,hint],parent,ismix=false){const d=document.createEle
 base.forEach(x=>control(x,$('controls')));director.forEach(x=>control(x,$('director')));dna.forEach(x=>control(x,$('dna')));mixer.forEach(x=>control(x,$('mixer'),true));
 const e=document.createElement('div');e.innerHTML='<label for="era">Production year</label><select id="era"></select>';$('controls').append(e);for(let i=1978;i<=1990;i++)$('era').add(new Option(String(i),String(i)));$('era').onchange=x=>set('era',x.target.value);
 const s=document.createElement('div');s.innerHTML='<label for="seed">Film seed</label><input id="seed" type="number" min="1" max="9999" step="1">';$('controls').append(s);$('seed').onchange=x=>set('seed',Math.max(1,Math.min(9999,Math.round(Number(x.target.value)||84))));$('new').onclick=()=>{
+ const year=1978+Math.floor(Math.random()*13);
  let seed=1+Math.floor(Math.random()*9999);
  if(isV8()&&studioPlan&&window.BMMStudio){
   const old=studioPlan;let best=-Infinity;
   for(let i=0;i<48;i++){
    const n=1+Math.floor(Math.random()*9999),mask=Math.floor(gene(n,110)*8),st=Math.floor(gene(n*7+113,130)*8);
-   const p=BMMStudio.select(n,values.era,mask,st);
+   const p=BMMStudio.select(n,year,mask,st);
    const different=p.ids.filter((x,j)=>x!==old.ids[j]).length;
    const shared=p.ids.filter(x=>x&&old.ids.includes(x)).length;
    const score=different*2-shared*3+(p.profile!==old.profile?10:0)+(p.kit!==old.kit?2:0)+Math.random();
    if(score>best&&n!==values.seed){best=score;seed=n;}
   }
  }
- set('seed',seed);
+ // Apply both values as one film request, avoiding duplicate sample loads.
+ values.era=year;values.seed=seed;update();
+ if(isV10()){
+  if(device&&playing)requestCue();
+  else if(!loading){send('era',year);send('seed',seed);}
+ }else{
+  send('era',year);send('seed',seed);
+  if(studio&&studioPlan)studio.configure(studioPlan);
+ }
 };$('randomdna').onclick=()=>{for(const [k] of dna)set(k,Math.round(Math.random()*100)/100);};$('resetdna').onclick=()=>{for(const [k,,v] of dna)set(k,v);};
 $('resetmix').onclick=()=>{muted.clear();solo.clear();for(const [k,,v] of mixer)values[k]=v;mixApply();update();};
 function compat(){const ready=dna.every(([k])=>available.has(k));const cinematic=director.every(([k])=>available.has(k));for(const k of extended){$(k).disabled=!available.has(k);if(k.startsWith('mix')){$('mute-'+k).disabled=!available.has(k);$('solo-'+k).disabled=!available.has(k);}}$('resetmix').disabled=!mixer.some(([k])=>available.has(k));$('randomdna').disabled=!ready;$('resetdna').disabled=!ready;$('engine').textContent=ready?(isV10()?'ENGINE · V0.10':isV9()?'ENGINE · V0.9':isV8()?'ENGINE · V0.8':isV7()?'ENGINE · V0.7':isV6()?'ENGINE · V0.6':isV5()?'ENGINE · V0.5':'ENGINE · V0.4'):cinematic?'ENGINE · V0.3.1':'ENGINE · LEGACY';$('studioMode').disabled=!isV8();$('transitionMode').disabled=!isV10();$('transitionPanel').hidden=!isV10();$('compat').hidden=ready;$('compat').textContent=ready?'':'The existing engine remains playable. Film DNA controls unlock after the v0.4 RNBO export is installed; the film profile is a preview of the new engine.';}
