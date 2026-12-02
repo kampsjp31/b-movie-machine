@@ -1,7 +1,7 @@
 /* 32-channel procedural orchestra: base 26 channels plus ten packed voices. */
 class BMMVintageStudio extends AudioWorkletProcessor {
  constructor(){
-  super();this.banks=null;this.drums=null;this.year=1984;this.active=false;this.mix=[1,1,1,1];this.drive=1;this.width=1;this.wet=.2;this.blend=0;this.prime=false;this.voices=Array.from({length:18},()=>null);this.orchestra=[];this.orchestraTreatments=[];this.orchestraMix=Array(10).fill(.85);this.counterGain=.85;this.counterBank=null;this.lastRoster=0;this.liveMask=0;this.hits=Array.from({length:5},()=>null);this.tails=[];this.dl=new Float32Array(Math.ceil(sampleRate*.51));this.dr=new Float32Array(this.dl.length);this.di=0;this.lowL=0;this.lowR=0;this.gate=0;this.sceneBanks=new Map();this.scene=-1;this.treatments=[];this.report=0;this.lastPhase=0;this.planReady=false;this.room=[.037,.053,.071,.089].map(t=>new Float32Array(Math.max(2,Math.round(sampleRate*t))));this.roomIndex=[0,0,0,0];
+  super();this.banks=null;this.drums=null;this.year=1984;this.active=false;this.mix=[1,1,1,1];this.drive=1;this.width=1;this.wet=.2;this.blend=0;this.prime=false;this.voices=Array.from({length:18},()=>null);this.orchestra=[];this.orchestraTreatments=[];this.orchestraMix=Array(10).fill(.85);this.counterGain=.8;this.counterBank=null;this.lastRoster=0;this.liveMask=0;this.sectionGain=.9;this.hits=Array.from({length:5},()=>null);this.tails=[];this.dl=new Float32Array(Math.ceil(sampleRate*.51));this.dr=new Float32Array(this.dl.length);this.di=0;this.lowL=0;this.lowR=0;this.gate=0;this.sceneBanks=new Map();this.scene=-1;this.treatments=[];this.report=0;this.lastPhase=0;this.planReady=false;this.room=[.037,.053,.071,.089].map(t=>new Float32Array(Math.max(2,Math.round(sampleRate*t))));this.roomIndex=[0,0,0,0];
   this.port.onmessage=({data:m})=>{
    if(m.type==='orchestraMix'){this.orchestraMix=m.gains.map(x=>Math.max(0,Math.min(1,Number(x)||0)));this.counterGain=Math.max(0,Math.min(1,Number(m.counterGain)||0));return;}
    if(m.type==='sceneBank'){this.sceneBanks.delete(m.scene);this.sceneBanks.set(m.scene,m);while(this.sceneBanks.size>3){const k=[...this.sceneBanks.keys()].find(k=>k!==this.scene&&k!==m.scene);if(k===undefined)break;this.sceneBanks.delete(k);}this.port.postMessage({type:'prepared',id:m.id});return;}
@@ -16,7 +16,7 @@ if(m.type==='bank'){this.banks=m.voices;this.drums=m.drums;this.year=m.year;this
   if(this.tails.length>48)this.tails.splice(0,this.tails.length-48);
   this.voices.fill(null);this.hits.fill(null);
   const m=this.sceneBanks.get(scene);this.scene=scene;this.planReady=!!m;
-  this.banks=m?.voices||null;this.drums=m?.drums||null;this.orchestra=m?.orchestra||[];this.orchestraTreatments=m?.orchestraTreatments||[];this.counterBank=m?.counter||m?.voices?.[2]||null;
+  this.banks=m?.voices||null;this.drums=m?.drums||null;this.orchestra=m?.orchestra||[];this.sectionGain=.90/(1+.055*this.orchestra.filter(Boolean).length);this.orchestraTreatments=m?.orchestraTreatments||[];this.counterBank=m?.counter||m?.voices?.[2]||null;
   if(m){this.year=m.year;this.mix=m.mix;this.drive=m.drive;this.width=m.width;this.wet=m.wet;this.treatments=m.treatments||[];}
   this.prime=true;
   this.port.postMessage({type:'cue',scene,progress:this.lastPhase,ready:!!m});
@@ -93,7 +93,7 @@ if(m.type==='bank'){this.banks=m.voices;this.drums=m.drums;this.year=m.year;this
      extraL+=yl;extraR+=yr;extraSendL+=yl*t.wet;extraSendR+=yr*t.wet;
     }
     // Keep the original score forward; normalize only the additional section.
-    const sectionGain=.90/(1+.055*this.orchestra.filter(Boolean).length);
+    const sectionGain=this.sectionGain;
     l+=extraL*sectionGain;r+=extraR*sectionGain;sendL+=extraSendL*sectionGain;sendR+=extraSendR*sectionGain;
     const da=Math.max(0,g(20,i)),dw=[.61,.48,.24,.24,.40];
     for(let k=0;k<5;k++){const q=this.hits[k];if(!q)continue;q.gain=q.vel*da*dw[k];const y=this.read(q)*q.gain;l+=y*(k===2?.8:1);r+=y*(k===3?.8:1);if(q.pos>=q.s.l.length-1)this.hits[k]=null;}
