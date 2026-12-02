@@ -11,6 +11,53 @@ function gene(s,i){let z=mod(s*73+i*7919+1543,65521);z=mod(z*127+31*mod(z,251)+1
 const gm=(id,label,loop=false)=>({id:'gm:'+id,label,loop,gm:id});
 const fp=(id,label,repo,roots,suffix='',loop=false)=>({id,label,loop,roots,base:FP+repo+'/main/samples/',suffix});
 const bank={
+ analogBass2:gm("synth_bass_2","Bright analog bass",false),
+ picked:gm("electric_bass_pick","Picked electric bass",false),
+ fretless:gm("fretless_bass","Fretless bass",false),
+ upright:gm("acoustic_bass","Upright bass",false),
+ contra:gm("contrabass","Bowed double bass",true),
+ poly:gm("pad_3_polysynth","Analog polysynth",true),
+ string2:gm("synth_strings_2","Dark synth strings",true),
+ brass2:gm("synth_brass_2","Bright synth brass",true),
+ fifths:gm("lead_7_fifths","Fifths lead",true),
+ chiff:gm("lead_4_chiff","Breathy digital lead",true),
+ calliope:gm("lead_3_calliope","Calliope lead",true),
+ rockorgan:gm("rock_organ","Rock organ",true),
+ percorgan:gm("percussive_organ","Percussive organ",false),
+ church:gm("church_organ","Pipe organ",true),
+ ep2:gm("electric_piano_2","Digital electric piano",false),
+ elecgrand:gm("electric_grand_piano","Electric grand",false),
+ clean:gm("electric_guitar_clean","Clean electric guitar",false),
+ muted:gm("electric_guitar_muted","Muted guitar",false),
+ nylon:gm("acoustic_guitar_nylon","Nylon guitar",false),
+ dist:gm("distortion_guitar","Distortion guitar",true),
+ harp:gm("orchestral_harp","Harp",false),
+ celesta:gm("celesta","Celesta",false),
+ marimba:gm("marimba","Marimba",false),
+ glock:gm("glockenspiel","Glockenspiel",false),
+ kalimba:gm("kalimba","Kalimba",false),
+ koto:gm("koto","Koto",false),
+ cello:gm("cello","Cello",true),
+ tremolo:gm("tremolo_strings","Tremolo strings",true),
+ slowstrings:gm("string_ensemble_2","Slow orchestral strings",true),
+ trumpet:gm("trumpet","Trumpet",true),
+ trombone:gm("trombone","Trombone",true),
+ brasssect:gm("brass_section","Brass section",true),
+ sax:gm("tenor_sax","Tenor saxophone",true),
+ oboe:gm("oboe","Oboe",true),
+ clarinet:gm("clarinet","Clarinet",true),
+ bassoon:gm("bassoon","Bassoon",true),
+ shakuhachi:gm("shakuhachi","Shakuhachi",true),
+ halo:gm("pad_7_halo","Digital halo pad",true),
+ metallic:gm("pad_6_metallic","Metallic digital pad",true),
+ sweep:gm("pad_8_sweep","Sweeping digital pad",true),
+ scifi:gm("fx_8_scifi","Sci-fi texture",true),
+ soundtrack:gm("fx_2_soundtrack","Digital soundtrack texture",true),
+ goblins:gm("fx_6_goblins","Uncanny digital texture",true),
+ synthchoir:gm("synth_choir","Synthetic choir",true),
+ reverse:gm("reverse_cymbal","Reverse cymbal texture",false),
+ taiko:gm("taiko_drum","Taiko percussion",false),
+ timp:gm("timpani","Timpani",false),
  analogBass:gm('synth_bass_1','Analog synth bass'),
  saw:gm('lead_2_sawtooth','Analog saw lead',true),
  pulse:gm('lead_1_square','Analog pulse lead',true),
@@ -46,29 +93,30 @@ const kitDef={
  tr909:{label:'909-style rendered kit',urls:['kicks/punch-01.wav','snares/snap-01.wav','hats/closed-02.wav','hats/open-02.wav','percs/tom-02.wav'].map(n=>RAW+'octalmusic/octal-samples/main/samples/'+n)},
  tr505:{label:'TR-505 recordings',urls:['tr505-kick.wav','tr505-snare.wav','tr505-hihat-closed.wav','tr505-hihat-open.wav','tr505-tom-m.wav'].map(n=>OR+'TR-505/samples/'+n)}
 };
+// Studio identity is intentionally independent of the score's style code.
+const profiles=[["Analog sequencer",["analogBass","analogBass2"],["pulse","saw","poly"],["saw","pulse","fifths"],["strings","poly","warm"],["tr808","cr78","tr909"],[1.1,1.1,0.9,0.85],0.95,0.85,0.15],["Synth-pop studio",["analogBass2","fmbass","picked"],["clav","fmep","ep2","percorgan"],["brass","fmbrass","calliope","chiff"],["poly","string2","warm"],["linn","tr505","tr808"],[1.05,1,0.95,0.8],1.15,1.15,0.13],["Electric funk",["slap","finger","picked"],["clav","muted","clean","percorgan"],["sax","rhodes","fmep","trumpet"],["rhodes","elecgrand","ep2","organ"],["linn","tr909","tr505"],[1.15,1.1,1,0.75],1.05,0.95,0.08],["Symphonic adventure",["contra","upright","cello"],["pizz","harp","marimba"],["horn","trumpet","trombone"],["orch","slowstrings","brasssect"],["cr78","linn"],[0.9,0.8,1.15,1.05],1.05,1.15,0.2],["Progressive rock",["picked","finger","analogBass"],["rockorgan","muted","percorgan"],["dist","guitar","rockorgan"],["organ","church","strings"],["linn","tr909","tr505"],[1.05,0.95,1.15,0.8],1.25,0.85,0.11],["Intimate chamber score",["upright","cello","contra"],["harp","nylon","celesta"],["oboe","clarinet","flute","cello"],["slowstrings","piano","orch"],["cr78","linn"],[0.75,0.9,1.15,0.8],0.8,0.9,0.18],["Noir jazz studio",["upright","fretless","finger"],["vibes","rhodes","nylon"],["sax","clarinet","rhodes"],["piano","rhodes","elecgrand"],["cr78","linn"],[1,0.95,1.1,0.8],0.85,0.7,0.08],["Electronic horror",["analogBass2","contra","analogBass"],["glock","celesta","bell"],["bassoon","shakuhachi","bell"],["tremolo","church","string2"],["cr78","tr808"],[1,0.8,0.95,1.1],0.85,1.15,0.26],["Percussive fantasy",["upright","contra","fretless"],["marimba","kalimba","koto","pizz"],["flute","oboe","vibes","shakuhachi"],["harp","piano","pizz"],["cr78","tr505","linn"],[0.8,1.2,1.05,0.7],1.05,1.05,0.12],["FM recording studio",["fmbass","analogBass2"],["fmep","ep2","fmbrass"],["fmbrass","fmep","ep2"],["fmep","fmbrass","ep2","strings"],["tr909","linn","tr505"],[1.05,1,1.1,0.8],1.15,1,0.16],["Digital dreamscape",["fretless","fmbass"],["crystal","celesta","glock"],["halo","newage","shakuhachi"],["atmosphere","sweep","synthchoir"],["tr505","tr909"],[0.8,0.9,1.05,1.05],1.1,1.4,0.28],["Industrial electronics",["analogBass2","fmbass"],["metallic","pulse","hit"],["fifths","dist","scifi"],["metallic","goblins","soundtrack"],["tr909","tr505","tr808"],[1.2,1.05,1.1,0.8],1.35,1.1,0.12],["Minimal keyboard score",["analogBass","upright","finger"],["piano","clav","rhodes"],["piano","elecgrand","organ","fmep"],["piano","rhodes","poly","fmep"],["cr78","linn"],[0.85,0.8,1.2,0.75],0.9,0.65,0.11],["Cosmic orchestral hybrid",["contra","fmbass","analogBass"],["hit","crystal","harp"],["horn","shakuhachi","chiff","scifi"],["choir","synthchoir","halo","slowstrings"],["linn","tr909","tr505"],[1,0.9,1.1,1],1.05,1.35,0.24]];
+const digital=new Set(['crystal','atmosphere','newage','hit','halo','metallic','sweep','scifi','soundtrack','goblins','synthchoir','chiff','calliope']);
+const fm=new Set(['fmbass','fmep','fmbrass','ep2']);
+function eligible(id,year){return !(year<1983&&fm.has(id)||year<1987&&digital.has(id));}
 function select(seed,year,mask,style,models){
  const allowed=year<1980?['cr78']:year<1982?['cr78','tr808']:year<1983?['tr808','linn','cr78']:year<1986?['tr808','linn','tr909']:['linn','tr909','tr505','tr808'];
  const pick=(names,i)=>names[Math.floor(gene(seed*19+year*11,i)*names.length)];
- const early=year<1983, late=year>=1987;
- let bassChoices=['analogBass','finger','analogBass','slap'];
- let arpChoices=['pulse','saw','clav','rhodes','pizz','organ'];
- let leadChoices=['saw','pulse','brass','organ','guitar','flute','vibes'];
- let chordChoices=['warm','strings','brass','orch','organ','rhodes'];
- if(!early){bassChoices=['fmbass','analogBass','fmbass','slap','finger'];arpChoices=['fmep','pulse','vibes','clav','fmbrass','bell'];leadChoices=['fmbrass','fmep','saw','guitar','vibes','bell','flute'];chordChoices=['fmbrass','strings','warm','fmep','orch','choir'];}
- if(late){arpChoices.push('crystal','hit');leadChoices.push('crystal','atmosphere','horn');chordChoices.push('newage','atmosphere','choir','crystal');}
- // Respect the established film's stylistic DNA. Only the sound palette changes.
- if(style===2){bassChoices=early?['slap','finger','analogBass']:['slap','fmbass','finger'];arpChoices=early?['clav','rhodes','pulse']:['clav','fmep','vibes'];}
- if(style===3){leadChoices=early?['horn','brass','saw']:['horn','fmbrass','brass'];chordChoices=early?['orch','strings','warm']:['orch','fmbrass','strings'];}
- if(style===4||style===5){arpChoices=early?['bell','vibes','pizz']:['bell','vibes','crystal','fmep'];if(!late)arpChoices=arpChoices.filter(x=>x!=='crystal');leadChoices=early?['flute','bell','saw']:['bell','fmep','flute'];chordChoices=late?['atmosphere','choir','newage']:['warm','strings','orch'];}
- if(style===6){bassChoices=early?['analogBass','finger']:['fmbass','analogBass'];leadChoices=['guitar','saw','pulse'];}
- if(style===7){leadChoices=early?['rhodes','flute','vibes']:['fmep','vibes','rhodes'];chordChoices=early?['rhodes','piano','organ']:['fmep','piano','rhodes'];}
+ const pool=profiles.filter((p,i)=>i!==9||year>=1983).filter(p=>!['Digital dreamscape','Industrial electronics','Cosmic orchestral hybrid'].includes(p[0])||year>=1987);
+ const profile=pick(pool,601);
  const roles=[mask!==6,![4,7].includes(mask),![2,5].includes(mask),![1,5].includes(mask)];
- const choices=[bassChoices,arpChoices,leadChoices,chordChoices];
- const ids=choices.map((c,i)=>roles[i]?pick(c,410+i+((models&&models[i])||0)):null);
- // Keep late digital instruments distinct without making every ensemble a pad.
- const kit=![3,4,6].includes(mask)?pick(allowed,430):null;
+ const ids=[];const used=new Set();
+ const fallbacks=[['analogBass','finger','upright'],['clav','pizz','vibes','pulse'],['saw','flute','horn','rhodes'],['warm','orch','strings','organ']];
+ for(let i=0;i<4;i++){
+  if(!roles[i]){ids.push(null);continue;}
+  let choices=profile[i+1].filter(x=>eligible(x,year)&&!used.has(x));
+  if(!choices.length)choices=fallbacks[i].filter(x=>!used.has(x));
+  const id=pick(choices,610+i*17+((models&&models[i])||0));
+  ids.push(id);used.add(id);
+ }
+ const preferred=profile[5].filter(x=>allowed.includes(x));
+ const kit=![3,4,6].includes(mask)?pick(preferred.length?preferred:allowed,690):null;
  const era=year<1980?'Tape / early analog':year<1983?'Analog / early drum machines':year<1987?'FM + digital drum machines':'Late digital / sampled hybrid';
- return {ids,kit,year,era,labels:ids.map(x=>x?bank[x].label:'Absent'),kitLabel:kit?kitDef[kit].label:'No drum kit'};
+ return {ids,kit,year,era,profile:profile[0],mix:profile[6],drive:profile[7],width:profile[8],wet:profile[9],labels:ids.map(x=>x?bank[x].label:'Absent'),kitLabel:kit?kitDef[kit].label:'No drum kit'};
 }
 function midi(s){const m=/^([A-G])([#b]?)(-?\d+)$/.exec(s);if(!m)return NaN;return 12*(+m[3]+1)+({C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]])+(m[2]==='#'?1:m[2]==='b'?-1:0);}
 async function get(url,kind='arrayBuffer'){const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),18000);try{const r=await fetch(url,{signal:ac.signal,mode:'cors'});if(!r.ok)throw Error('HTTP '+r.status+' '+url);return await r[kind]();}finally{clearTimeout(timer);}}
@@ -76,7 +124,7 @@ function pcm(b,root,loop=false){let l=new Float32Array(b.getChannelData(0)),r=b.
 class Studio {
  constructor(ctx,node,status){this.ctx=ctx;this.node=node;this.status=status;this.token=0;this.cache=new Map();this.current='';this.enabled=true;this.ready=false;this.plan=null;}
  static async create(ctx,source,dest,status){
-  await ctx.audioWorklet.addModule('./studio-worklet.js?v=8');
+  await ctx.audioWorklet.addModule('./studio-worklet.js?v=8.1');
   const node=new AudioWorkletNode(ctx,'bmm-vintage-studio',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2],channelCount:24,channelCountMode:'explicit',channelInterpretation:'discrete'});
   source.connect(node);node.connect(dest);return new Studio(ctx,node,status);
  }
@@ -98,16 +146,19 @@ class Studio {
  }
  async drums(id){if(!id)return null;const k=kitDef[id];return this.cached('kit:'+id,async()=>({label:k.label,samples:await Promise.all(k.urls.map(u=>this.decode(u,60,false)))}));}
  async configure(plan){
-  const key=JSON.stringify([plan.ids,plan.kit,plan.year]);if(key===this.current)return;
+  const key=JSON.stringify([plan.ids,plan.kit,plan.year,plan.profile]);if(key===this.current)return;
   this.current=key;this.plan=plan;const token=++this.token;this.ready=false;
   this.node.port.postMessage({type:'active',value:false});
   this.status('Loading '+plan.era+' instruments… (original synths remain available)');
   try{
-   const [bass,arp,lead,chord,drums]=await Promise.all([...plan.ids.map(id=>this.instrument(id)),this.drums(plan.kit)]);
+   const backups=['analogBass','clav','saw','warm'];
+   const [bass,arp,lead,chord,drums]=await Promise.all([...plan.ids.map(async(id,i)=>{
+     try{return await this.instrument(id);}catch(e){if(!id||id===backups[i])throw e;const b=await this.instrument(backups[i]);return {...b,substitute:true};}
+   }),this.drums(plan.kit).catch(async e=>{if(plan.kit==='tr909')throw e;const b=await this.drums('tr909');return {...b,substitute:true};})]);
    if(token!==this.token)return;
-   this.node.port.postMessage({type:'bank',voices:[bass,arp,lead,chord],drums,year:plan.year});
+   this.node.port.postMessage({type:'bank',voices:[bass,arp,lead,chord],drums,year:plan.year,mix:plan.mix,drive:plan.drive,width:plan.width,wet:plan.wet});
    this.ready=true;this.node.port.postMessage({type:'active',value:this.enabled});
-   this.status(this.enabled?'Vintage studio ready · '+plan.kitLabel:'Original RNBO instruments selected.');
+   const voices=[bass,arp,lead,chord];const substitutions=voices.filter(x=>x?.substitute).map(x=>x.label);if(drums?.substitute)substitutions.push(drums.label);this.status(this.enabled?'Vintage studio ready · '+plan.profile+' · '+(drums?.label||'No drums')+(substitutions.length?' · Backup sounds: '+substitutions.join(', '):''):'Original RNBO instruments selected.');
   }catch(e){if(token!==this.token)return;this.current='';this.ready=false;this.status('Vintage samples unavailable; playing original RNBO audio. '+e.message);console.warn(e);}
  }
  setEnabled(v){this.enabled=!!v;this.node.port.postMessage({type:'active',value:this.enabled&&this.ready});this.status(this.enabled?(this.ready?'Vintage studio ready.':'Vintage studio loading / unavailable; original sound active.'):'Original RNBO instruments selected.');}
