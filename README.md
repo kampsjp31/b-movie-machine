@@ -1,3 +1,6 @@
+# v0.8 — Vintage Studios
+See [STUDIO-CREDITS.md](STUDIO-CREDITS.md) for source licenses and test/export steps. The v0.7.1 composition and stereo rendering are unchanged; v0.8 adds 22 side channels consumed by a separate vintage sample renderer. v0.7.1 stays deployed until a new export is provided.
+
 # v0.7 — Themes & Form
 Download and open B-Movie Machine v0.7.maxpat. Export Web Export after testing. The currently deployed v0.6 engine stays intact until then.
 
