@@ -5,7 +5,7 @@ const director=[['development','Musical development',.78,'Static / evolving'],['
 const dna=[["tonality","Tonality",0.75,"Chromatic / tonal"],["movement","Harmonic movement",0.5,"Long drones / frequent changes"],["organization","Rhythmic organization",0.65,"Free time / regular meter"],["melody","Melodic character",0.7,"Angular / lyrical"],["repetition","Repetition",0.4,"Evolving / recurring motifs"],["orchestration","Orchestration",0.7,"Sparse / layered"],["synthetic","Instrument character",0.65,"Rounded / electronic"],["experimental","Experimentalism",0.3,"Familiar / microtonal and inharmonic"],["production","Production aesthetic",0.5,"Analog / digital"]];
 const mixer=[['mixbass','Bass',.8],['mixarp','Ostinato',.75],['mixlead','Themes',.8],['mixpad','Pads & drone',.85],['mixdrums','Percussion',.75],['mixfx','Brass & hits',.75]];
 const values={play:0,scene:0,era:1984,seed:84};for(const [k,,v] of [...base,...director,...dna,...mixer])values[k]=v;
-const $=id=>document.getElementById(id);let ctx,device,analyser,recordDest,recorder,loading=false,patcher,available=new Set(),started=0,autoStart=0,autoIndex=-1,playing=false;const muted=new Set(),solo=new Set();
+const $=id=>document.getElementById(id);let studio=null,studioPlan=null,ctx,device,analyser,recordDest,recorder,loading=false,patcher,available=new Set(),started=0,autoStart=0,autoIndex=-1,playing=false;const muted=new Set(),solo=new Set();
 const required=['play','scene','era','seed',...base.map(x=>x[0])],extended=[...director,...dna,...mixer].map(x=>x[0]);
 const filmGenres=['Science fiction','Supernatural horror','Action thriller','Romantic drama','Fantasy adventure','Teen comedy'];
 const pitchModes=['Natural minor','Major','Phrygian','Lydian','Altered seven-note','Dorian'];
@@ -13,7 +13,8 @@ const sounds=['Harmonic analog','FM','Pulse width','Ring modulation','Rounded ad
 const models=['Analog bass','FM electric piano','Pulse synth','Organ','Plucked strings','Metallic bells','Bowed texture','Brass synth','Mallets','Distorted guitar-style','String machine','Breathy flute-style','Resonant plucked string','Reed-like','Digital stepped synth','Inharmonic metallic'];
 const kits=['808-inspired','909-inspired','Digital gated','Deep electronic'];
 function hasRole(mask,role){return !(role===0&&mask===6||role===1&&[4,7].includes(mask)||role===2&&[2,5].includes(mask)||role===3&&[1,5].includes(mask)||role===4&&[3,4,6].includes(mask));}
-function isV7(){return (patcher?.desc?.meta?.filename||'').includes('v0.7');}
+function isV8(){return (patcher?.desc?.meta?.filename||'').includes('v0.8')&&patcher?.desc?.numOutputChannels===24;}
+function isV7(){return isV8()||(patcher?.desc?.meta?.filename||'').includes('v0.7');}
 function isV6(){return isV7()||(patcher?.desc?.meta?.filename||'').includes('v0.6');}
 function isV5(){return isV6()||(patcher?.desc?.meta?.filename||'').includes('v0.5');}
 const styles=["Analog motorik","New wave / synth-pop","Electro-funk","Cinematic fanfare","Minimal horror","Ambient sci-fi","Industrial action","Jazz-influenced drama"],families=["Functional/modal","Chromatic mediants","Pedal / suspended","Descending bass","Cycle of fifths","12-bar blues","Parallel planing","Diminished thriller"],paces=["Slow (4 bars)","Broad (2 bars)","Moderate (1 bar)","Quick (2 beats)","Rapid (1 beat)"];
@@ -51,6 +52,13 @@ $('filmTheme').textContent=v7?(sc===2||sc===6?'Free-time gestures':hasRole(mask,
 if(modern){$('filmBass').textContent=hasRole(mask,0)?models[bm]:'Absent';$('filmLead').textContent=hasRole(mask,2)?models[lm]:'Absent';$('filmPad').textContent=hasRole(mask,3)?models[cm]:'Absent';}
  $('filmArp').textContent=modern?(hasRole(mask,1)?models[am]:'Absent'):'Seeded synth';
  $('filmKit').textContent=modern?(hasRole(mask,4)?kits[Math.floor(gene(n,111)*4)]:'No drum kit'):'Original electronic kit';
+ if(isV8()&&window.BMMStudio){
+   studioPlan=BMMStudio.select(n,year,mask,st,[bm,am,lm,cm]);
+   if($('studioMode').value==='vintage'){
+    $('filmBass').textContent=studioPlan.labels[0];$('filmArp').textContent=studioPlan.labels[1];$('filmLead').textContent=studioPlan.labels[2];$('filmPad').textContent=studioPlan.labels[3];$('filmKit').textContent=studioPlan.kitLabel;
+   }
+   $('studioPalette').textContent=studioPlan.era+' · '+studioPlan.kitLabel;
+ }else $('studioPalette').textContent='Install v0.8 RNBO export to unlock';
  $('filmProduction').textContent=year<=1980?'Tape / analog':year<=1983?'Early digital / analog':year<=1986?'FM / digital hybrid':'Late digital hybrid';
 }
 
@@ -60,7 +68,7 @@ const status=$('status');
 function parameter(name){return device?.parameters.find(p=>p.id===name||p.name===name||p.id?.split('/').pop()===name);}
 function send(k,v){const p=parameter(k);if(p)p.value=v;}
 function mixApply(){for(const [k] of mixer){send(k,muted.has(k)||(solo.size&&!solo.has(k))?0:values[k]);const m=$('mute-'+k),s=$('solo-'+k);if(m){m.classList.toggle('active',muted.has(k));s.classList.toggle('active',solo.has(k));m.setAttribute('aria-pressed',String(muted.has(k)));s.setAttribute('aria-pressed',String(solo.has(k)));}}}
-function set(k,v){values[k]=Number(v);if(k.startsWith('mix'))mixApply();else send(k,values[k]);update();}
+function set(k,v){values[k]=Number(v);if(k.startsWith('mix'))mixApply();else send(k,values[k]);update();if((k==='seed'||k==='era')&&studio&&studioPlan)studio.configure(studioPlan);}
 function update(){const i=values.scene;$('sceneTitle').textContent=scenes[i][0];$('sceneDesc').textContent=scenes[i][1];$('display').textContent='SCENE '+String(i+1).padStart(2,'0')+' / '+values.era;document.querySelectorAll('[data-scene]').forEach(b=>{const active=Number(b.dataset.scene)===i;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});for(const [k] of [...base,...director,...dna,...mixer]){if($('v-'+k))$('v-'+k).textContent=Math.round(values[k]*100)+'%';if($(k))$(k).value=values[k];}filmProfile();for(const [k,v] of Object.entries(controlDescriptions)){const el=$('hint-'+k);if(el&&isV6()){const q=isV7()&&v7Descriptions[k]?v7Descriptions[k]:v;el.textContent=q[0]+' → '+q[1];}}$('seed').value=values.seed;$('era').value=values.era;}
 function selectScene(i,manual){if(manual&&$('mode').value==='auto'){$('mode').value='manual';modeChanged();}set('scene',i);}
 scenes.forEach(([name],i)=>{const b=document.createElement('button');b.className='cue';const n=document.createElement('span');n.textContent='CUE '+String(i+1).padStart(2,'0');b.append(n,document.createTextNode(name));b.dataset.scene=i;b.onclick=()=>selectScene(i,true);$('scenes').append(b);});
@@ -69,12 +77,28 @@ base.forEach(x=>control(x,$('controls')));director.forEach(x=>control(x,$('direc
 const e=document.createElement('div');e.innerHTML='<label for="era">Production year</label><select id="era"></select>';$('controls').append(e);for(let i=1978;i<=1990;i++)$('era').add(new Option(String(i),String(i)));$('era').onchange=x=>set('era',x.target.value);
 const s=document.createElement('div');s.innerHTML='<label for="seed">Film seed</label><input id="seed" type="number" min="1" max="9999" step="1">';$('controls').append(s);$('seed').onchange=x=>set('seed',Math.max(1,Math.min(9999,Math.round(Number(x.target.value)||84))));$('new').onclick=()=>{set('seed',1+Math.floor(Math.random()*9999));};$('randomdna').onclick=()=>{for(const [k] of dna)set(k,Math.round(Math.random()*100)/100);};$('resetdna').onclick=()=>{for(const [k,,v] of dna)set(k,v);};
 $('resetmix').onclick=()=>{muted.clear();solo.clear();for(const [k,,v] of mixer)values[k]=v;mixApply();update();};
-function compat(){const ready=dna.every(([k])=>available.has(k));const cinematic=director.every(([k])=>available.has(k));for(const k of extended){$(k).disabled=!available.has(k);if(k.startsWith('mix')){$('mute-'+k).disabled=!available.has(k);$('solo-'+k).disabled=!available.has(k);}}$('resetmix').disabled=!mixer.some(([k])=>available.has(k));$('randomdna').disabled=!ready;$('resetdna').disabled=!ready;$('engine').textContent=ready?(isV7()?'ENGINE · V0.7':isV6()?'ENGINE · V0.6':isV5()?'ENGINE · V0.5':'ENGINE · V0.4'):cinematic?'ENGINE · V0.3.1':'ENGINE · LEGACY';$('compat').hidden=ready;$('compat').textContent=ready?'':'The existing engine remains playable. Film DNA controls unlock after the v0.4 RNBO export is installed; the film profile is a preview of the new engine.';}
+function compat(){const ready=dna.every(([k])=>available.has(k));const cinematic=director.every(([k])=>available.has(k));for(const k of extended){$(k).disabled=!available.has(k);if(k.startsWith('mix')){$('mute-'+k).disabled=!available.has(k);$('solo-'+k).disabled=!available.has(k);}}$('resetmix').disabled=!mixer.some(([k])=>available.has(k));$('randomdna').disabled=!ready;$('resetdna').disabled=!ready;$('engine').textContent=ready?(isV8()?'ENGINE · V0.8':isV7()?'ENGINE · V0.7':isV6()?'ENGINE · V0.6':isV5()?'ENGINE · V0.5':'ENGINE · V0.4'):cinematic?'ENGINE · V0.3.1':'ENGINE · LEGACY';$('studioMode').disabled=!isV8();$('compat').hidden=ready;$('compat').textContent=ready?'':'The existing engine remains playable. Film DNA controls unlock after the v0.4 RNBO export is installed; the film profile is a preview of the new engine.';}
 function loadScript(url){return new Promise((resolve,reject)=>{const t=document.createElement('script');t.src=url;t.onload=resolve;t.onerror=()=>{t.remove();reject(Error('Could not load RNBO runtime.'));};document.head.append(t);});}
 async function getPatch(){if(patcher)return patcher;const res=await fetch('./patch.export.json',{cache:'no-cache'});if(!res.ok)throw Error('RNBO export not available (HTTP '+res.status+').');const p=await res.json();if(!p.desc?.meta?.rnboversion)throw Error('Invalid RNBO export.');available=new Set(p.desc.parameters.map(x=>x.paramId||x.name));const missing=required.filter(k=>!available.has(k));if(missing.length)throw Error('Missing RNBO parameters: '+missing.join(', '));patcher=p;compat();filmProfile();return p;}
 for(const k of extended){$(k).disabled=true;if(k.startsWith('mix')){$('mute-'+k).disabled=true;$('solo-'+k).disabled=true;}}$('resetmix').disabled=true;$('randomdna').disabled=true;$('resetdna').disabled=true;
 getPatch().then(()=>{if(!loading&&!playing)status.textContent='Ready. Start soundtrack to enable audio.';}).catch(err=>{status.textContent=err.message;});
-async function init(){if(device)return;if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();await ctx.resume();const p=await getPatch();if(!window.RNBO)await loadScript('https://cdn.cycling74.com/rnbo/'+encodeURIComponent(p.desc.meta.rnboversion)+'/rnbo.min.js');const next=await window.RNBO.createDevice({context:ctx,patcher:p});device=next;const missing=required.filter(k=>!parameter(k));if(missing.length){device=null;throw Error('Device missing parameters: '+missing.join(', '));}analyser=ctx.createAnalyser();analyser.fftSize=2048;device.node.connect(analyser);analyser.connect(ctx.destination);if(ctx.createMediaStreamDestination&&window.MediaRecorder){recordDest=ctx.createMediaStreamDestination();analyser.connect(recordDest);$('record').disabled=false;}for(const [k,v] of Object.entries(values))if(!k.startsWith('mix'))send(k,v);mixApply();}
+async function init(){if(device)return;if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();await ctx.resume();const p=await getPatch();if(!window.RNBO)await loadScript('https://cdn.cycling74.com/rnbo/'+encodeURIComponent(p.desc.meta.rnboversion)+'/rnbo.min.js');const next=await window.RNBO.createDevice({context:ctx,patcher:p});device=next;const missing=required.filter(k=>!parameter(k));if(missing.length){device=null;throw Error('Device missing parameters: '+missing.join(', '));}analyser=ctx.createAnalyser();analyser.fftSize=2048;
+if(isV8()){
+ try{
+  if(!window.BMMStudio)throw Error('Studio module unavailable');
+  studio=await BMMStudio.Studio.create(ctx,device.node,analyser,msg=>{$('studioStatus').textContent=msg;});
+  studio.setEnabled($('studioMode').value==='vintage');
+  filmProfile();
+  if(studioPlan)studio.configure(studioPlan);
+ }catch(err){
+  // Never allow the 22 non-audio control channels to reach the speakers.
+  const split=ctx.createChannelSplitter(24),merge=ctx.createChannelMerger(2);device.node.connect(split);split.connect(merge,0,0);split.connect(merge,1,1);merge.connect(analyser);
+  $('studioStatus').textContent='Studio unavailable: '+err.message+' · original stereo fallback.';
+  console.warn(err);
+ }
+}else device.node.connect(analyser);
+analyser.connect(ctx.destination);if(ctx.createMediaStreamDestination&&window.MediaRecorder){recordDest=ctx.createMediaStreamDestination();analyser.connect(recordDest);$('record').disabled=false;}for(const [k,v] of Object.entries(values))if(!k.startsWith('mix'))send(k,v);mixApply();}
+$('studioMode').onchange=()=>{if(studio)studio.setEnabled($('studioMode').value==='vintage');update();};
 const timeline=[[0,0],[.12,6],[.24,2],[.38,1],[.52,3],[.65,6],[.75,7],[.83,4],[.94,5]];
 function modeChanged(){const auto=$('mode').value==='auto';$('duration').disabled=!auto;if(auto&&playing){autoStart=ctx.currentTime;autoIndex=-1;autoTick();}}
 $('mode').onchange=modeChanged;$('duration').onchange=()=>{if(playing&&$('mode').value==='auto'){autoStart=ctx.currentTime;autoIndex=-1;autoTick();}};modeChanged();
