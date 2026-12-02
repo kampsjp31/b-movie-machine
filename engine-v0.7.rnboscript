@@ -754,11 +754,12 @@ if (play) {
         if (formPart==2 && movement>0.06 && 0.96>movement) harmonyLength=max(2,harmonyLength*0.5);
         if (formPart==3 && movement>0.06 && 0.96>movement) harmonyLength=max(2,harmonyLength*0.75);
         let cadence=0;
-        if (sceneNow!=2 && sceneNow!=6 && movement>0.06 && 0.96>movement) {
+        if (sceneNow!=2 && sceneNow!=6 && movement>0.06 && 0.96>movement && formPart!=0 && formPart!=3) {
             if (partBar==partLength-1 && tick==0) cadence=1;
             if (partBar==partLength-1 && tick==floor(meter*0.5)) cadence=2;
         }
-        if ((harmonyAge>=harmonyLength && cadenceHold==0) || sectionChord== -1 || cadence>0) {
+        let introChange=formPart==0 && partBar==2 && tick==0 && sectionChord==0 && movement>0.06;
+        if ((harmonyAge>=harmonyLength && cadenceHold==0) || sectionChord== -1 || cadence>0 || introChange) {
             if (cadence>0) cadenceHold=1;
             harmonyAge=0; chordCount=chordCount+1; sectionChord=sectionChord+1;
             let sectionSeed=seedNow+formPart*1103;
@@ -780,12 +781,27 @@ if (play) {
                 if (sceneNow==6 && bmm_mod(sectionChord,4)==1) offset=1;
                 if (sceneNow==7 && bmm_mod(sectionChord,4)==2) offset=7;
             }
-            if (formPart==2 && development>0.3) offset=bmm_mod(offset+3+2*floor(bmm_gene(cueSeed,354)*2),12);
-            if (formPart==3 && development>0.3) offset=bmm_mod(offset+7,12);
+            // Each cue starts from a different characteristic region of the film key.
+            let anchor=0;
+            if (sceneNow==1) anchor=0;
+            if (sceneNow==2) anchor=6;
+            if (sceneNow==3) anchor=bmm_degree(3,effectiveMode);
+            if (sceneNow==4) anchor=3;
+            if (sceneNow==6) anchor=1;
+            if (sceneNow==7) anchor=7;
+            if (0.2>harmony) anchor=bmm_degree(bmm_mod(sceneNow,7),effectiveMode);
+            if (formPart==2 && development>0.3) anchor=bmm_mod(anchor+3+2*floor(bmm_gene(cueSeed,354)*2),12);
+            if (formPart==3 && development>0.3) anchor=bmm_mod(anchor+7,12);
+            offset=bmm_mod(offset+anchor,12);
             if (formPart==4 && sectionChord==0) offset=7;
             if (formPart==4 && sectionChord>0) offset=0;
-            if (cadence==1) { offset=7; step=4; }
-            if (cadence==2) { offset=0; step=0; }
+            let approach=7;
+            if (fam==1 || fam==3) approach=8;
+            if (fam==2 || fam==5) approach=10;
+            if (fam==6 || fam==7) approach=6;
+            if (formPart==4) { anchor=0; approach=7; }
+            if (cadence==1) { offset=bmm_mod(anchor+approach,12); step=4; }
+            if (cadence==2) { offset=anchor; step=0; }
             if (0.22>repetition && formCycle>0 && cadence==0 && harmonicChoice>0.7) offset=bmm_mod(offset+5,12);
             chordStep=step;
             root=43+filmKey; chordRoot=root+offset;
@@ -807,8 +823,8 @@ if (play) {
             if (sceneNow==2 && experimental>0.5) { third=1+floor(dnaD*5); fifthSize=6; extSize=13; }
             if (sceneNow==3 && fam!=7) { fifthSize=7; if (harmonicChoice>0.5) extSize=14; }
             if (sceneNow==1 && fam==2) { third=7; fifthSize=12; extSize=19; }
-            if (cadence==1 || (formPart==4 && sectionChord==0)) { third=4; fifthSize=7; extSize=10; }
-            if (cadence==2 || (formPart==4 && sectionChord>0)) {
+            if ((cadence==1 && approach==7) || (formPart==4 && sectionChord==0)) { third=4; fifthSize=7; extSize=10; }
+            if ((cadence==2 && (fam==0 || fam==4 || formPart==4)) || (formPart==4 && sectionChord>0)) {
                 third=bmm_degree(2,effectiveMode); fifthSize=7; extSize=12;
             }
             padTarget1=bmm_oct7(chordRoot+12,padTarget1,48,72);
@@ -987,7 +1003,7 @@ if (play) {
             if (tick==6 && rr>0.3) arpTrig=1;
         }
         if (filmKind==0 && sceneNow!=0 && sceneNow!=5 && sceneNow!=1 && sceneNow!=4 && sceneNow!=7) { kickTrig=0; snareTrig=0; hatTrig=0; }
-        if (filmKind==1 && sceneNow!=3 && sceneNow!=5 && sceneNow!=7) bassNote=root-12;
+        if (filmKind==1 && sceneNow==6) bassNote=root-12;
         if (0.2>organization && sceneNow!=1 && sceneNow!=4) {
             if (rr>0.5) leadTrig=0;
             if (zz>0.6) arpTrig=0;
