@@ -1,7 +1,7 @@
 /* Sample-accurate 24-channel RNBO bridge. Channels 1-2 are legacy fallback. */
 class BMMVintageStudio extends AudioWorkletProcessor {
  constructor(){
-  super();this.banks=null;this.drums=null;this.year=1984;this.active=false;this.mix=[1,1,1,1];this.drive=1;this.width=1;this.wet=.2;this.blend=0;this.prime=false;this.voices=Array.from({length:8},()=>null);this.hits=Array.from({length:5},()=>null);this.tails=[];this.dl=new Float32Array(Math.ceil(sampleRate*.51));this.dr=new Float32Array(this.dl.length);this.di=0;this.lowL=0;this.lowR=0;this.gate=0;this.sceneBanks=new Map();this.scene=-1;this.treatments=[];this.report=0;this.lastPhase=0;this.planReady=false;
+  super();this.banks=null;this.drums=null;this.year=1984;this.active=false;this.mix=[1,1,1,1];this.drive=1;this.width=1;this.wet=.2;this.blend=0;this.prime=false;this.voices=Array.from({length:8},()=>null);this.hits=Array.from({length:5},()=>null);this.tails=[];this.dl=new Float32Array(Math.ceil(sampleRate*.51));this.dr=new Float32Array(this.dl.length);this.di=0;this.lowL=0;this.lowR=0;this.gate=0;this.sceneBanks=new Map();this.scene=-1;this.treatments=[];this.report=0;this.lastPhase=0;this.planReady=false;this.room=[.037,.053,.071,.089].map(t=>new Float32Array(Math.max(2,Math.round(sampleRate*t))));this.roomIndex=[0,0,0,0];
   this.port.onmessage=({data:m})=>{
    if(m.type==='sceneBank'){this.sceneBanks.set(m.scene,m);this.port.postMessage({type:'prepared',id:m.id});return;}
    if(m.type==='removeSceneBank'){this.sceneBanks.delete(m.scene);return;}
@@ -10,7 +10,7 @@ if(m.type==='bank'){this.banks=m.voices;this.drums=m.drums;this.year=m.year;this
  handoff(scene,reset){
   // Outgoing notes become tails with their existing patch treatment. Preserve
   // the stereo delay memory. Do not re-trigger them with the new scene's pitch.
-  for(const q of this.voices){if(q&&q.gain>.0001){q.tailGain=q.gain;q.release=1;q.tailDecay=Math.max(.35,q.treatment?.release||.65);this.tails.push(q);}}
+  for(const q of this.voices){if(q&&q.gain>.0001){q.tailGain=q.gain;q.release=1;q.tailDecay=this.lastPhase>0?Math.max(.35,q.treatment?.release||.65):.045;this.tails.push(q);}}
   for(const q of this.hits){if(q&&q.gain>.0001){q.tailGain=q.gain;q.release=1;q.tailDecay=.24;this.tails.push(q);}}
   if(this.tails.length>32)this.tails.splice(0,this.tails.length-32);
   this.voices.fill(null);this.hits.fill(null);
@@ -20,8 +20,8 @@ if(m.type==='bank'){this.banks=m.voices;this.drums=m.drums;this.year=m.year;this
   this.prime=true;
   this.port.postMessage({type:'cue',scene,progress:this.lastPhase,ready:!!m});
  }
- clear(){this.voices.fill(null);this.hits.fill(null);this.tails=[];this.dl.fill(0);this.dr.fill(0);this.lowL=0;this.lowR=0;}
- closest(bank,hz,treatment,pan){if(!bank||!bank.samples.length||!(hz>0))return null;const n=69+12*Math.log2(hz/440);let sample=bank.samples[0];for(const s of bank.samples)if(Math.abs(s.root-n)<Math.abs(sample.root-n))sample=s;return {s:sample,pos:0,step:Math.pow(2,(n-sample.root)/12)*sample.rate/sampleRate,gain:0,vel:1,release:1,treatment,pan,lp:0};}
+ clear(){this.voices.fill(null);this.hits.fill(null);this.tails=[];this.dl.fill(0);this.dr.fill(0);this.lowL=0;this.lowR=0;for(const b of this.room)b.fill(0);this.roomIndex.fill(0);}
+ closest(bank,hz,treatment,pan){if(!bank||!bank.samples.length||!(hz>0))return null;const n=69+12*Math.log2(hz/440);let sample=bank.samples[0];for(const s of bank.samples)if(Math.abs(s.root-n)<Math.abs(sample.root-n))sample=s;return {s:sample,pos:0,step:Math.pow(2,(n-sample.root)/12)*sample.rate/sampleRate,gain:0,vel:1,release:1,treatment,pan,lp:0,filterCoef:1-Math.exp(-6.2831853*Math.min(treatment?.cutoff||18000,sampleRate*.46)/sampleRate)};}
  replace(slots,index,v){const old=slots[index];if(old){old.release=1;old.tailGain=old.gain??0;old.tailDecay=.035;this.tails.push(old);if(this.tails.length>32)this.tails.shift();}slots[index]=v;}
  read(v){
   if(!v)return 0;const s=v.s,l=s.l;let p=v.pos;
@@ -61,7 +61,7 @@ if(m.type==='bank'){this.banks=m.voices;this.drums=m.drums;this.year=m.year;this
     for(let v=0;v<8;v++){const q=this.voices[v];if(!q)continue;let amp=Math.max(0,g(gch[v],i))*weights[v]*this.mix[v<3?v:v===3?2:3];if(v===1&&g(3,i)<.04)amp*=1.12;const t=q.treatment||{attack:.02,cutoff:18000,wet:.15};
      const rate=amp>q.gain?1/Math.max(.004,t.attack):100;
      q.gain+=(amp-q.gain)*Math.min(1,rate/sampleRate);
-     const raw=this.read(q),coef=1-Math.exp(-6.2831853*Math.min(t.cutoff,sampleRate*.46)/sampleRate);
+     const raw=this.read(q),coef=q.filterCoef;
      q.lp+=(raw-q.lp)*coef;
      const y=q.lp*q.gain,pan=Math.max(-.95,Math.min(.95,q.pan||0)),yl=y*(1-pan*.65),yr=y*(1+pan*.65);
      l+=yl;r+=yr;sendL+=yl*t.wet;sendR+=yr*t.wet;}
@@ -70,7 +70,7 @@ if(m.type==='bank'){this.banks=m.voices;this.drums=m.drums;this.year=m.year;this
     for(let t=this.tails.length-1;t>=0;t--){
      const q=this.tails[t];q.release*=Math.exp(-1/(sampleRate*(q.tailDecay||.035)));
      const raw=this.read(q),color=q.treatment;let y=raw;
-     if(color){q.lp+=(raw-q.lp)*(1-Math.exp(-6.2831853*Math.min(color.cutoff,sampleRate*.46)/sampleRate));y=q.lp;}
+     if(color){q.lp+=(raw-q.lp)*q.filterCoef;y=q.lp;}
      y*=q.tailGain*q.release;const pan=q.pan||0,yl=y*(1-pan*.65),yr=y*(1+pan*.65);
      l+=yl;r+=yr;sendL+=yl*(color?.wet||.1);sendR+=yr*(color?.wet||.1);
      if(q.release<.003||q.pos>=q.s.l.length-1&&!q.s.loop)this.tails.splice(t,1);
@@ -80,6 +80,16 @@ if(m.type==='bank'){this.banks=m.voices;this.drums=m.drums;this.year=m.year;this
     const size=this.dl.length,delay1=Math.floor(sampleRate*(old?.116:late?.173:.141)),delay2=Math.floor(sampleRate*(old?.183:late?.267:.219));
     const eL=this.dl[(this.di-delay1+size)%size],eR=this.dr[(this.di-delay2+size)%size];this.dl[this.di]=sendL+l*this.wet*.3+eR*.38;this.dr[this.di]=sendR+r*this.wet*.3+eL*.38;this.di=(this.di+1)%size;
     l+=eR*(old?.66:late?1.1:.85);r+=eL*(old?.66:late?1.1:.85);
+    // Four short feedback combs give each instrument its own diffuse
+    // room send, rather than only repeating a long stereo echo.
+    let roomL=0,roomR=0;
+    for(let j=0;j<4;j++){
+      const buf=this.room[j],idx=this.roomIndex[j],z=buf[idx];
+      buf[idx]=(j%2===0?sendL:sendR)*.55+z*(.72-j*.025);
+      this.roomIndex[j]=(idx+1)%buf.length;
+      if(j%2===0){roomL+=z;roomR+=z*.22;}else{roomR+=z;roomL+=z*.22;}
+    }
+    l+=roomL*.35;r+=roomR*.35;
     const hz=old?6800:late?15000:10000,coef=Math.min(1,6.2831853*hz/sampleRate);this.lowL+=(l-this.lowL)*coef;this.lowR+=(r-this.lowR)*coef;
     const drive=(old?1.32:late?1.04:1.16)*this.drive;
     l=Math.tanh(this.lowL*drive)*master;r=Math.tanh(this.lowR*drive)*master;
