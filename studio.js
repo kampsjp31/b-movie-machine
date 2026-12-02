@@ -110,7 +110,7 @@ function select(seed,year,mask,style,models){
   if(!roles[i]){ids.push(null);continue;}
   let choices=profile[i+1].filter(x=>eligible(x,year)&&!used.has(x));
   if(!choices.length)choices=fallbacks[i].filter(x=>!used.has(x));
-  const id=pick(choices,610+i*17+((models&&models[i])||0));
+  const id=pick(choices,610+i*17);
   ids.push(id);used.add(id);
  }
  const preferred=profile[5].filter(x=>allowed.includes(x));
@@ -154,7 +154,7 @@ class Studio {
    const backups=['analogBass','clav','saw','warm'];
    const [bass,arp,lead,chord,drums]=await Promise.all([...plan.ids.map(async(id,i)=>{
      try{return await this.instrument(id);}catch(e){if(!id||id===backups[i])throw e;const b=await this.instrument(backups[i]);return {...b,substitute:true};}
-   }),this.drums(plan.kit).catch(async e=>{if(plan.kit==='tr909')throw e;const b=await this.drums('tr909');return {...b,substitute:true};})]);
+   }),this.drums(plan.kit).catch(async e=>{const backup=plan.year>=1983?'tr909':plan.year>=1980?'tr808':'cr78';if(plan.kit===backup)throw e;const b=await this.drums(backup);return {...b,substitute:true};})]);
    if(token!==this.token)return;
    this.node.port.postMessage({type:'bank',voices:[bass,arp,lead,chord],drums,year:plan.year,mix:plan.mix,drive:plan.drive,width:plan.width,wet:plan.wet});
    this.ready=true;this.node.port.postMessage({type:'active',value:this.enabled});
