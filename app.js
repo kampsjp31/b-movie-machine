@@ -4,7 +4,8 @@ const base=[['tension','Tension',.65,'Relaxed / unstable'],['danger','Danger',.4
 const director=[['development','Musical development',.78,'Static / evolving'],['harmony','Harmonic adventure',.62,'Tonal / experimental'],['scale','Cinematic scale',.7,'Intimate / epic'],['rhythm','Rhythmic emphasis',.45,'Ambient / driving'],['dynamics','Dynamic range',.8,'Even / dramatic'],['theme','Thematic presence',.65,'Abstract / melodic'],['space','Spatial depth',.72,'Dry / immersive']];
 const dna=[["tonality","Tonality",0.75,"Chromatic / tonal"],["movement","Harmonic movement",0.5,"Long drones / frequent changes"],["organization","Rhythmic organization",0.65,"Free time / regular meter"],["melody","Melodic character",0.7,"Angular / lyrical"],["repetition","Repetition",0.4,"Evolving / recurring motifs"],["orchestration","Orchestration",0.7,"Sparse / layered"],["synthetic","Instrument character",0.65,"Rounded / electronic"],["experimental","Experimentalism",0.3,"Familiar / microtonal and inharmonic"],["production","Production aesthetic",0.5,"Analog / digital"]];
 const mixer=[['mixbass','Bass',.8],['mixarp','Ostinato',.75],['mixlead','Themes',.8],['mixpad','Pads & drone',.85],['mixdrums','Percussion',.75],['mixfx','Brass & hits',.75]];
-const values={play:0,scene:0,era:1984,seed:84,transition:12};for(const [k,,v] of [...base,...director,...dna,...mixer])values[k]=v;
+const orchestraMixer=[["mixcounter","Countermelody",0.8],["mixorch0","Melodic harmony",0.85],["mixorch1","Sub-bass",0.85],["mixorch2","Arpeggiator B",0.85],["mixorch3","Chord accompaniment",0.85],["mixorch4","High strings / pad",0.85],["mixorch5","Low strings / pad",0.85],["mixorch6","Rhythmic synth",0.85],["mixorch7","Brass accents",0.85],["mixorch8","Mallet percussion",0.85],["mixorch9","Auxiliary percussion",0.85]];
+const values={play:0,scene:0,era:1984,seed:84,transition:12};for(const [k,,v] of [...base,...director,...dna,...mixer,...orchestraMixer])values[k]=v;
 const $=id=>document.getElementById(id);let studio=null,studioPlan=null,cuePlan=null,requestSerial=0,pendingCue=false,activeScene=0,ctx,device,analyser,recordDest,recorder,loading=false,patcher,available=new Set(),started=0,autoStart=0,autoIndex=-1,playing=false;const muted=new Set(),solo=new Set();
 const required=['play','scene','era','seed',...base.map(x=>x[0])],extended=[...director,...dna,...mixer].map(x=>x[0]);
 const filmGenres=['Science fiction','Supernatural horror','Action thriller','Romantic drama','Fantasy adventure','Teen comedy'];
@@ -13,7 +14,8 @@ const sounds=['Harmonic analog','FM','Pulse width','Ring modulation','Rounded ad
 const models=['Analog bass','FM electric piano','Pulse synth','Organ','Plucked strings','Metallic bells','Bowed texture','Brass synth','Mallets','Distorted guitar-style','String machine','Breathy flute-style','Resonant plucked string','Reed-like','Digital stepped synth','Inharmonic metallic'];
 const kits=['808-inspired','909-inspired','Digital gated','Deep electronic'];
 function hasRole(mask,role){return !(role===0&&mask===6||role===1&&[4,7].includes(mask)||role===2&&[2,5].includes(mask)||role===3&&[1,5].includes(mask)||role===4&&[3,4,6].includes(mask));}
-function isV10(){return (patcher?.desc?.meta?.filename||'').includes('v0.10')&&patcher?.desc?.numOutputChannels===26&&available.has('transition');}
+function isV11(){return (patcher?.desc?.meta?.filename||'').includes('v0.11')&&patcher?.desc?.numOutputChannels===32&&available.has('transition');}
+function isV10(){return isV11()||((patcher?.desc?.meta?.filename||'').includes('v0.10')&&patcher?.desc?.numOutputChannels===26&&available.has('transition'));}
 function isV9(){return isV10()||((patcher?.desc?.meta?.filename||'').includes('v0.9')&&patcher?.desc?.numOutputChannels===24);}
 function isV8(){return isV9()||((patcher?.desc?.meta?.filename||'').includes('v0.8')&&patcher?.desc?.numOutputChannels===24);}
 function isV7(){return isV8()||(patcher?.desc?.meta?.filename||'').includes('v0.7');}
@@ -71,11 +73,19 @@ if(modern){$('filmBass').textContent=hasRole(mask,0)?models[bm]:'Absent';$('film
  if(isV8()&&window.BMMStudio){
    studioPlan=BMMStudio.select(n,year,mask,st,[bm,am,lm,cm]);
    cuePlan=isV10()?BMMStudio.arrangeScene(studioPlan,n,sc):studioPlan;
+   if(isV11())cuePlan=BMMStudio.orchestraPlan(studioPlan,cuePlan,n);
    if($('studioMode').value==='vintage'){
     $('filmBass').textContent=cuePlan.labels[0];$('filmArp').textContent=cuePlan.labels[1];$('filmLead').textContent=cuePlan.labels[2];$('filmPad').textContent=cuePlan.labels[3];$('filmKit').textContent=cuePlan.kitLabel;
    }
    $('studioPalette').textContent=studioPlan.profile+' · '+studioPlan.era+' · '+studioPlan.kitLabel+(isV10()?' · '+cuePlan.cueName+' arrangement':'');
-   if(isV10())$('studioCollection').textContent='Film collection: '+[...new Set(cuePlan.collection.flat())].map(id=>BMMStudio.bank[id].label).join(' · ');
+   if(isV10())$('studioCollection').textContent='Film collection: '+[...new Set([...cuePlan.collection.flat(),...(cuePlan.orchestraIds||[]).filter(Boolean),...(cuePlan.counterId?[cuePlan.counterId]:[])])].map(id=>BMMStudio.bank[id].label).join(' · ');
+   if(isV11()){
+    const core=studioPlan.ids.filter(Boolean).length+(studioPlan.kit?1:0)+(studioPlan.ids[2]?1:0)+1;
+    const additional=cuePlan.orchestraIds.filter(Boolean).length;
+    $('orchestraSummary').textContent=(core+additional)+' available layers · '+additional+' added parts · '+studioPlan.profile;
+    $('orchestraCounterLabel').textContent=cuePlan.counterLabel;
+    for(let i=0;i<10;i++)$('orchestraLabel'+i).textContent=cuePlan.orchestraLabels[i]+(cuePlan.orchestraIds[i]?' · '+cuePlan.orchestraTreatments[i].label:'');
+   }
    else $('studioCollection').textContent='';
  }else $('studioPalette').textContent='Install v0.8 RNBO export to unlock';
  $('filmProduction').textContent=year<=1980?'Tape / analog':year<=1983?'Early digital / analog':year<=1986?'FM / digital hybrid':'Late digital hybrid';
@@ -86,7 +96,15 @@ const v7Descriptions={development:['Simpler arrangement','Contrasting B/C harmon
 const status=$('status');
 function parameter(name){return device?.parameters.find(p=>p.id===name||p.name===name||p.id?.split('/').pop()===name);}
 function send(k,v){const p=parameter(k);if(p)p.value=v;}
-function mixApply(){for(const [k] of mixer){send(k,muted.has(k)||(solo.size&&!solo.has(k))?0:values[k]);const m=$('mute-'+k),s=$('solo-'+k);if(m){m.classList.toggle('active',muted.has(k));s.classList.toggle('active',solo.has(k));m.setAttribute('aria-pressed',String(muted.has(k)));s.setAttribute('aria-pressed',String(solo.has(k)));}}}
+function mixApply(){
+ const gain=k=>muted.has(k)||(solo.size&&!solo.has(k))?0:values[k];
+ for(const [k] of mixer)send(k,gain(k));
+ for(const [k] of [...mixer,...orchestraMixer]){
+  const m=$('mute-'+k),s=$('solo-'+k);
+  if(m){m.classList.toggle('active',muted.has(k));s.classList.toggle('active',solo.has(k));m.setAttribute('aria-pressed',String(muted.has(k)));s.setAttribute('aria-pressed',String(solo.has(k)));}
+ }
+ if(isV11()&&studio)studio.setOrchestraMix(Array.from({length:10},(_,i)=>gain('mixorch'+i)),gain('mixcounter'));
+}
 function set(k,v){
  values[k]=Number(v);
  if(isV10()&&(k==='seed'||k==='era'||k==='scene')){
@@ -113,6 +131,10 @@ async function requestCue(){
 function cueTelemetry(m){
  if(!playing)return;
  activeScene=m.scene;
+ if(isV11()){
+  const roster=m.roster||0,live=m.live||0;
+  for(let i=0;i<10;i++)$('orchestraLive'+i).textContent=(live&(1<<i))?'Playing':(roster&(1<<i))?'In arrangement':'Resting';
+ }
  const p=Math.max(0,Math.min(1,m.progress||0));
  $('activeCue').textContent='Playing: '+scenes[activeScene][0];
  if(pendingCue)return;
@@ -122,11 +144,12 @@ function cueTelemetry(m){
  else if(activeScene===values.scene)$('transitionStatus').textContent='Scene established'+(m.ready?'':' · original stereo fallback');
  else $('transitionStatus').textContent='Waiting for musical handoff…';
 }
-function update(){const i=values.scene;$('sceneTitle').textContent=scenes[i][0];$('sceneDesc').textContent=scenes[i][1];$('display').textContent='SCENE '+String(i+1).padStart(2,'0')+' / '+values.era;document.querySelectorAll('[data-scene]').forEach(b=>{const active=Number(b.dataset.scene)===i;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});for(const [k] of [...base,...director,...dna,...mixer]){if($('v-'+k))$('v-'+k).textContent=Math.round(values[k]*100)+'%';if($(k))$(k).value=values[k];}filmProfile();for(const [k,v] of Object.entries(controlDescriptions)){const el=$('hint-'+k);if(el&&isV6()){const q=isV7()&&v7Descriptions[k]?v7Descriptions[k]:v;el.textContent=q[0]+' → '+q[1];}}$('seed').value=values.seed;$('era').value=values.era;}
+function update(){const i=values.scene;$('sceneTitle').textContent=scenes[i][0];$('sceneDesc').textContent=scenes[i][1];$('display').textContent='SCENE '+String(i+1).padStart(2,'0')+' / '+values.era;document.querySelectorAll('[data-scene]').forEach(b=>{const active=Number(b.dataset.scene)===i;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});for(const [k] of [...base,...director,...dna,...mixer,...orchestraMixer]){if($('v-'+k))$('v-'+k).textContent=Math.round(values[k]*100)+'%';if($(k))$(k).value=values[k];}filmProfile();for(const [k,v] of Object.entries(controlDescriptions)){const el=$('hint-'+k);if(el&&isV6()){const q=isV7()&&v7Descriptions[k]?v7Descriptions[k]:v;el.textContent=q[0]+' → '+q[1];}}$('seed').value=values.seed;$('era').value=values.era;}
 function selectScene(i,manual){if(manual&&$('mode').value==='auto'){$('mode').value='manual';modeChanged();}set('scene',i);}
 scenes.forEach(([name],i)=>{const b=document.createElement('button');b.className='cue';const n=document.createElement('span');n.textContent='CUE '+String(i+1).padStart(2,'0');b.append(n,document.createTextNode(name));b.dataset.scene=i;b.onclick=()=>selectScene(i,true);$('scenes').append(b);});
 function control([k,label,v,hint],parent,ismix=false){const d=document.createElement('div');d.className=ismix?'mix':'control';d.innerHTML='<label for="'+k+'">'+label+' <span id="v-'+k+'"></span></label><input id="'+k+'" type="range" min="0" max="1" step=".01" value="'+v+'">'+(hint?'<small id="hint-'+k+'">'+hint+'</small>':'');if(ismix)d.innerHTML+='<div class="actions"><button id="mute-'+k+'">M</button><button id="solo-'+k+'">S</button></div>';parent.append(d);$(k).oninput=e=>set(k,e.target.value);if(ismix){for(const [prefix,store,desc] of [['mute-',muted,'Mute'],['solo-',solo,'Solo']]){const b=$(prefix+k);b.setAttribute('aria-label',desc+' '+label);b.setAttribute('aria-pressed','false');b.onclick=()=>{store.has(k)?store.delete(k):store.add(k);mixApply();};}}}
 base.forEach(x=>control(x,$('controls')));director.forEach(x=>control(x,$('director')));dna.forEach(x=>control(x,$('dna')));mixer.forEach(x=>control(x,$('mixer'),true));
+orchestraMixer.forEach((x,i)=>{control(x,$('orchestraMixer'),true);const label=document.createElement('small');label.id=i===0?'orchestraCounterLabel':'orchestraLabel'+(i-1);$('orchestraMixer').lastElementChild.append(label);if(i>0){const live=document.createElement('small');live.id='orchestraLive'+(i-1);$('orchestraMixer').lastElementChild.append(live);}});
 const e=document.createElement('div');e.innerHTML='<label for="era">Production year</label><select id="era"></select>';$('controls').append(e);for(let i=1978;i<=1990;i++)$('era').add(new Option(String(i),String(i)));$('era').onchange=x=>set('era',x.target.value);
 const s=document.createElement('div');s.innerHTML='<label for="seed">Film seed</label><input id="seed" type="number" min="1" max="9999" step="1">';$('controls').append(s);$('seed').onchange=x=>set('seed',Math.max(1,Math.min(9999,Math.round(Number(x.target.value)||84))));$('new').onclick=()=>{
  const year=1978+Math.floor(Math.random()*13);
@@ -152,8 +175,8 @@ const s=document.createElement('div');s.innerHTML='<label for="seed">Film seed</
   if(studio&&studioPlan)studio.configure(studioPlan);
  }
 };$('randomdna').onclick=()=>{for(const [k] of dna)set(k,Math.round(Math.random()*100)/100);};$('resetdna').onclick=()=>{for(const [k,,v] of dna)set(k,v);};
-$('resetmix').onclick=()=>{muted.clear();solo.clear();for(const [k,,v] of mixer)values[k]=v;mixApply();update();};
-function compat(){const ready=dna.every(([k])=>available.has(k));const cinematic=director.every(([k])=>available.has(k));for(const k of extended){$(k).disabled=!available.has(k);if(k.startsWith('mix')){$('mute-'+k).disabled=!available.has(k);$('solo-'+k).disabled=!available.has(k);}}$('resetmix').disabled=!mixer.some(([k])=>available.has(k));$('randomdna').disabled=!ready;$('resetdna').disabled=!ready;$('engine').textContent=ready?(isV10()?'ENGINE · V0.10':isV9()?'ENGINE · V0.9':isV8()?'ENGINE · V0.8':isV7()?'ENGINE · V0.7':isV6()?'ENGINE · V0.6':isV5()?'ENGINE · V0.5':'ENGINE · V0.4'):cinematic?'ENGINE · V0.3.1':'ENGINE · LEGACY';$('studioMode').disabled=!isV8();$('transitionMode').disabled=!isV10();$('transitionPanel').hidden=!isV10();$('compat').hidden=ready;$('compat').textContent=ready?'':'The existing engine remains playable. Film DNA controls unlock after the v0.4 RNBO export is installed; the film profile is a preview of the new engine.';}
+$('resetmix').onclick=()=>{muted.clear();solo.clear();for(const [k,,v] of [...mixer,...orchestraMixer])values[k]=v;mixApply();update();};
+function compat(){const ready=dna.every(([k])=>available.has(k));const cinematic=director.every(([k])=>available.has(k));for(const k of extended){$(k).disabled=!available.has(k);if(k.startsWith('mix')){$('mute-'+k).disabled=!available.has(k);$('solo-'+k).disabled=!available.has(k);}}$('resetmix').disabled=!mixer.some(([k])=>available.has(k));$('randomdna').disabled=!ready;$('resetdna').disabled=!ready;$('engine').textContent=ready?(isV11()?'ENGINE · V0.11':isV10()?'ENGINE · V0.10':isV9()?'ENGINE · V0.9':isV8()?'ENGINE · V0.8':isV7()?'ENGINE · V0.7':isV6()?'ENGINE · V0.6':isV5()?'ENGINE · V0.5':'ENGINE · V0.4'):cinematic?'ENGINE · V0.3.1':'ENGINE · LEGACY';$('studioMode').disabled=!isV8();$('transitionMode').disabled=!isV10();$('transitionPanel').hidden=!isV10();$('orchestraPanel').hidden=!isV11();for(const [k] of orchestraMixer){$(k).disabled=!isV11();$('mute-'+k).disabled=!isV11();$('solo-'+k).disabled=!isV11();}$('compat').hidden=ready;$('compat').textContent=ready?'':'The existing engine remains playable. Film DNA controls unlock after the v0.4 RNBO export is installed; the film profile is a preview of the new engine.';}
 function loadScript(url){return new Promise((resolve,reject)=>{const t=document.createElement('script');t.src=url;t.onload=resolve;t.onerror=()=>{t.remove();reject(Error('Could not load RNBO runtime.'));};document.head.append(t);});}
 async function getPatch(){if(patcher)return patcher;const res=await fetch('./patch.export.json',{cache:'no-cache'});if(!res.ok)throw Error('RNBO export not available (HTTP '+res.status+').');const p=await res.json();if(!p.desc?.meta?.rnboversion)throw Error('Invalid RNBO export.');available=new Set(p.desc.parameters.map(x=>x.paramId||x.name));const missing=required.filter(k=>!available.has(k));if(missing.length)throw Error('Missing RNBO parameters: '+missing.join(', '));patcher=p;compat();filmProfile();return p;}
 for(const k of extended){$(k).disabled=true;if(k.startsWith('mix')){$('mute-'+k).disabled=true;$('solo-'+k).disabled=true;}}$('resetmix').disabled=true;$('randomdna').disabled=true;$('resetdna').disabled=true;
@@ -162,13 +185,13 @@ async function init(){if(device)return;if(!ctx)ctx=new(window.AudioContext||wind
 if(isV8()){
  try{
   if(!window.BMMStudio)throw Error('Studio module unavailable');
-  studio=await BMMStudio.Studio.create(ctx,device.node,analyser,msg=>{$('studioStatus').textContent=msg;},isV10()?26:24,cueTelemetry);
+  studio=await BMMStudio.Studio.create(ctx,device.node,analyser,msg=>{$('studioStatus').textContent=msg;},isV11()?32:isV10()?26:24,cueTelemetry);
   studio.setEnabled($('studioMode').value==='vintage');
   filmProfile();
   if(studioPlan&&!isV10())studio.configure(studioPlan);
  }catch(err){
   // Never allow the 22 non-audio control channels to reach the speakers.
-  const split=ctx.createChannelSplitter(isV10()?26:24),merge=ctx.createChannelMerger(2);device.node.connect(split);split.connect(merge,0,0);split.connect(merge,1,1);merge.connect(analyser);
+  const split=ctx.createChannelSplitter(isV11()?32:isV10()?26:24),merge=ctx.createChannelMerger(2);device.node.connect(split);split.connect(merge,0,0);split.connect(merge,1,1);merge.connect(analyser);
   $('studioStatus').textContent='Studio unavailable: '+err.message+' · original stereo fallback.';
   console.warn(err);
  }
