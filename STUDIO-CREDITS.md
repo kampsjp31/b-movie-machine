@@ -17,3 +17,6 @@ The vintage engine loads only the current film's assigned banks; absent roles ar
 
 ## Test/export
 Open B-Movie Machine v0.8.maxpat, test its original stereo output in Max, export the RNBO web patch. The new export should report 32 parameters, 24 output channels and filename B-Movie Machine v0.8.maxpat. The website can still use v0.7.1 until the new export is installed. A/B using the sound-engine dropdown. Change year or seed to select different banks. Test 1978 versus 1984 versus 1989. The bridge, browser JS and worklet have been syntax checked and tested using mocked PCM buffers; native compilation, real network sample loading and browser audition are not yet verified.
+
+## Vintage Studios 8.1
+Added 47 additional FluidR3 GM sample banks (74 defined in total) and 14 studio profiles. The same source and license attribution applies to the additional banks. Random film selects a contrasting profile among 48 candidate seeds at the selected year. Instrument selection remains reproducible by seed and year. If a bank fails to decode, the renderer attempts a role-compatible replacement, and reports backup sounds in the studio status. Original RNBO audio remains the last resort. The compiled 0.8 score engine is unchanged.
