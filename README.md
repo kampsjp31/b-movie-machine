@@ -1,3 +1,7 @@
+# v0.9 — Love & First Contact
+
+Targeted composition update to scenes 2 and 3; the 24-channel Vintage Studio bridge and 32 parameters stay compatible. Love has seeded major/minor ballad vocabularies, a lyrical eight-bar theme, varied accompaniment, cadences and long note holds. Alien encounter has a recurring three-tone signal, suspended contact harmonies, an agitated chromatic middle, open discovery and a departing coda. No changes to the other six scene rules or the Vintage Studios 8.1 sound banks. Export B-Movie Machine v0.9.maxpat in RNBO and replace patch.export.json; previous v0.8 remains deployed until the export is supplied. Native compilation and listening need verification.
+
 # v0.8 — Vintage Studios
 See [STUDIO-CREDITS.md](STUDIO-CREDITS.md) for source licenses and test/export steps. The v0.7.1 composition and stereo rendering are unchanged; v0.8 adds 22 side channels consumed by a separate vintage sample renderer. v0.7.1 stays deployed until a new export is provided.
 
