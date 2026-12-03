@@ -175,6 +175,8 @@ function arrangeScene(base,seed,scene){
   const cutoff=Math.min(19000,Math.max(900,color[0]*variation*(i===0?.65:i===3?.88:1)));
   const wet=Math.min(.55,color[1]*variation*(i===0?.3:i===3?1.2:1));
   const attack=color[2]*(i===0?.65:i===3?1.35:1)*variation;
+  if(scene===6&&i===1)return {cutoff:Math.min(4800,cutoff*1.7),wet:wet*.65,attack:.012*variation,pan:.08,release:.32,label:'Muted / defined pulse'};
+  if(scene===6&&i===0)return {cutoff:Math.min(2600,cutoff*1.4),wet:wet*.65,attack:.018*variation,pan:0,release:.55,label:'Low / focused'};
   return {cutoff,wet,attack,pan:color[3]*(i%2===0?1:-1)*variation,release:color[4],label:color[5]};
  });
  const labels=ids.map((x,i)=>x?bank[x].label+' · '+treatments[i].label:'Absent');
