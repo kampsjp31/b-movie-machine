@@ -129,7 +129,7 @@ const cuePalette={
  6:[['contra','upright','analogBass'],['pizz','bell','kalimba','celesta','muted'],['bassoon','cello','shakuhachi','clarinet','scifi'],['tremolo','string2','church','warm','goblins']],
  7:[['contra','finger','analogBass2'],['harp','pizz','poly','marimba'],['horn','trumpet','brasssect','brass','fmbrass'],['orch','strings','brasssect','poly','slowstrings']]
 };
-const cueMix={1:[1.14,1.2,1,.72],2:[.86,.84,1.08,1.1],3:[.84,.91,1.12,1.12],4:[1.1,1.08,1.12,1],6:[.86,.88,.95,1.1],7:[.96,1,1.12,1.09]};
+const cueMix={1:[1.14,1.2,1,.72],2:[.86,.84,1.08,1.1],3:[.84,.91,1.12,1.12],4:[1.1,1.16,1.16,1.03],5:[1.02,.88,1.22,1.13],6:[.86,.88,.95,1.1],7:[.96,1,1.12,1.09]};
 // A bounded collection per film: signature bank plus at most two alternative
 // instruments per active role. Scene changes retain at least one signature.
 function filmCollection(base,seed){
@@ -151,7 +151,7 @@ const cueColor=[
  [4200,.38,.075,.09,1.2,'Filtered / spacious'],
  [3300,.32,.085,-.04,1.1,'Warm / soft'],
  [14500,.17,.012,.06,.35,'Bold / wide'],
- [11000,.22,.035,0,.65,'Reprise / wider'],
+ [13700,.23,.022,.025,.7,'Triumphant / expansive'],
  [2300,.25,.065,-.08,.85,'Dark / distant'],
  [12500,.24,.035,.04,.7,'Open / expansive']
 ];
