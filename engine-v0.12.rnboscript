@@ -7,7 +7,8 @@
 @state suspensePhase12 = new phasor();
 @state suspenseOver12 = new phasor();
 @state suspenseBeat12 = new phasor();
-@state suspenseShape12 = 0;
+@state suspenseShadeA12 = new phasor();
+@state suspenseShadeB12 = new phasor();
 @state orchCapacity = 0;
 @state orchRotation = 0;
 @state orchThemeNote = 60;
@@ -894,7 +895,7 @@ if (play && changeCue10 == 1) {
     }
     if (sceneNow == 2) { quietAnchor = 6; formCode = 3; }
     if (sceneNow == 6) { suspenseKind12 = floor(bmm_gene(seedNow*29+211,1220)*4); formCode = 3; }
-    suspenseDrone12 = 0; suspenseShape12 = 0;
+    suspenseDrone12 = 0;
     quietStage = 0;
     formPart = 0; bmmSectionBar = -1; partLength = 4; formBlock = 0; formCycle = 0; sectionChord = -1; cadenceHold = 0;
     melodyHold = 0; melodyOn = 0; melodicArp = 0; melodyGate = 0;
@@ -2039,9 +2040,16 @@ let susP12 = suspensePhase12.next(susHz12);
 let susO12 = suspenseOver12.next(susHz12*1.503);
 let susB12 = suspenseBeat12.next(susHz12*1.004);
 let susD12 = (0.62*sin(susP12*6.2831853)+0.24*sin(susB12*6.2831853)+0.14*tension*sin(susO12*6.2831853));
+let susShadeA12 = sin(suspenseShadeA12.next(bmm_hz(chordRoot+24+third))*6.2831853);
+let susShadeB12 = sin(suspenseShadeB12.next(bmm_hz(chordRoot+24+fifthSize))*6.2831853);
 if (sceneNow == 6) {
     ts = ts*0.48;
     fx = impact*mixfx*(0.40+0.12*danger);
+    let susShadeLevel12 = 0.025+0.04*tension;
+    if (hasBed == 1) susShadeLevel12 = susShadeLevel12*0.25;
+    if (formPart == 0 || formPart == 4) susShadeLevel12 = susShadeLevel12*0.35;
+    fx = fx+(susShadeA12+susShadeB12)*susShadeLevel12*suspenseDrone12*mixfx;
+    fx = fx+(susShadeA12+susShadeB12)*hitEnv*hitEnv*mixfx*0.065;
     fx = fx+susD12*suspenseDrone12*mixfx*0.23;
 }
 if ((sceneNow == 7 || sceneNow == 4) && hasLead == 1) fx = fx+brass*swell*leadEnv*mixfx*0.14*scale;
