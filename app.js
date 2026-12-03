@@ -1,5 +1,5 @@
 'use strict';
-const scenes=[['Opening credits','The story begins.'],['Car chase','The city streets are no longer safe.'],['Alien encounter','Something is out there.'],['Love scene','An unexpected connection.'],['Final battle','There is no turning back.'],['End credits','The survivors disappear into the night.'],['Suspense','Every shadow hides a secret.'],['Hero arrives','Someone has come to save the day.']];
+const scenes=[['Opening credits','The story begins.'],['Car chase','The city streets are no longer safe.'],['Alien encounter','Something is out there.'],['Love scene','An unexpected connection.'],['Final battle','There is no turning back.'],['End credits','The survivors disappear into the night.'],['Suspense','A low pedal, insistent pulse and distant impacts.'],['Hero arrives','Someone has come to save the day.']];
 const base=[['tension','Tension',.65,'Relaxed / unstable'],['danger','Danger',.4,'Calm / urgent'],['cheese','Cheesiness',.2,'Serious / straight to VHS'],['complexity','Complexity',.55,'Simple / intricate'],['darkness','Darkness',.55,'Bright / ominous'],['volume','Master volume',.65,'Output level']];
 const director=[['development','Musical development',.78,'Static / evolving'],['harmony','Harmonic adventure',.62,'Tonal / experimental'],['scale','Cinematic scale',.7,'Intimate / epic'],['rhythm','Rhythmic emphasis',.45,'Ambient / driving'],['dynamics','Dynamic range',.8,'Even / dramatic'],['theme','Thematic presence',.65,'Abstract / melodic'],['space','Spatial depth',.72,'Dry / immersive']];
 const dna=[["tonality","Tonality",0.75,"Chromatic / tonal"],["movement","Harmonic movement",0.5,"Long drones / frequent changes"],["organization","Rhythmic organization",0.65,"Free time / regular meter"],["melody","Melodic character",0.7,"Angular / lyrical"],["repetition","Repetition",0.4,"Evolving / recurring motifs"],["orchestration","Orchestration",0.7,"Sparse / layered"],["synthetic","Instrument character",0.65,"Rounded / electronic"],["experimental","Experimentalism",0.3,"Familiar / microtonal and inharmonic"],["production","Production aesthetic",0.5,"Analog / digital"]];
@@ -14,7 +14,8 @@ const sounds=['Harmonic analog','FM','Pulse width','Ring modulation','Rounded ad
 const models=['Analog bass','FM electric piano','Pulse synth','Organ','Plucked strings','Metallic bells','Bowed texture','Brass synth','Mallets','Distorted guitar-style','String machine','Breathy flute-style','Resonant plucked string','Reed-like','Digital stepped synth','Inharmonic metallic'];
 const kits=['808-inspired','909-inspired','Digital gated','Deep electronic'];
 function hasRole(mask,role){return !(role===0&&mask===6||role===1&&[4,7].includes(mask)||role===2&&[2,5].includes(mask)||role===3&&[1,5].includes(mask)||role===4&&[3,4,6].includes(mask));}
-function isV11(){return (patcher?.desc?.meta?.filename||'').includes('v0.11')&&patcher?.desc?.numOutputChannels===32&&available.has('transition');}
+function isV12(){return (patcher?.desc?.meta?.filename||'').includes('v0.12')&&patcher?.desc?.numOutputChannels===32&&available.has('transition');}
+function isV11(){return isV12()||((patcher?.desc?.meta?.filename||'').includes('v0.11')&&patcher?.desc?.numOutputChannels===32&&available.has('transition'));}
 function isV10(){return isV11()||((patcher?.desc?.meta?.filename||'').includes('v0.10')&&patcher?.desc?.numOutputChannels===26&&available.has('transition'));}
 function isV9(){return isV10()||((patcher?.desc?.meta?.filename||'').includes('v0.9')&&patcher?.desc?.numOutputChannels===24);}
 function isV8(){return isV9()||((patcher?.desc?.meta?.filename||'').includes('v0.8')&&patcher?.desc?.numOutputChannels===24);}
@@ -65,6 +66,22 @@ if(isV9()&&(sc===2||sc===3)){
   $('filmPace').textContent=values.movement<.22?'4 bars per chord':values.movement>.94?'Half-bar changes':values.movement>.72?'1 bar per chord':'2 bars; faster in tension section';
   $('filmForm').textContent='Signal (4) · Contact (8) · Tension (8) · Discovery (8) · Departure (4)';
   $('filmTheme').textContent='Recurring three-tone contact motif';
+ }
+}
+if(isV12()){
+ const ts=sc===5?0:sc, tonal=[0,1,4,5,7].includes(sc)&&(values.tonality>.86||(values.tonality>.55&&gene(n+ts*193,1232)>.28));
+ if(tonal){
+  const variant=Math.floor(gene(n*17+39,1230)*4);
+  $('filmHarmony').textContent=['Tonal · I–vi–IV–V','Tonal · I–IV–vi–V','Tonal · modal descent','Tonal · predominant–dominant'][variant];
+  $('filmPace').textContent=values.movement<=.06?'Long sustain':values.movement>=.96?'Fast harmonic motion':values.movement<.28||sc===1&&values.movement<.65?'2 bars per chord':values.movement>.78?'Half-bar changes':'1 bar per chord';
+  $('filmTheme').textContent='Repeated four-bar phrase · chord-tone arrivals';
+ }
+ if(sc===6){
+  const kind=Math.floor(gene(n*29+211,1220)*4);
+  $('filmHarmony').textContent=['Pedal drone / suspended minor ninth','Pedal ostinato / minor ninths','Pedal / semitone and tritone clusters','Heartbeat / diminished chords'][kind];
+  $('filmPace').textContent=values.movement<.06?'Long sustain':values.movement<.25?'4 bars per chord':'2–4 bars; faster during build';
+  $('filmForm').textContent='Watch (4) · Approach (8) · Escalation (8) · Aftershock (8) · Unresolved (4)';
+  $('filmTheme').textContent=['Slow-breathing drone','Repeating low sequencer','Uneven chromatic pulse','Heartbeat / sparse impact'][kind];
  }
 }
 if(modern){$('filmBass').textContent=hasRole(mask,0)?models[bm]:'Absent';$('filmLead').textContent=hasRole(mask,2)?models[lm]:'Absent';$('filmPad').textContent=hasRole(mask,3)?models[cm]:'Absent';}
@@ -176,7 +193,7 @@ const s=document.createElement('div');s.innerHTML='<label for="seed">Film seed</
  }
 };$('randomdna').onclick=()=>{for(const [k] of dna)set(k,Math.round(Math.random()*100)/100);};$('resetdna').onclick=()=>{for(const [k,,v] of dna)set(k,v);};
 $('resetmix').onclick=()=>{muted.clear();solo.clear();for(const [k,,v] of [...mixer,...orchestraMixer])values[k]=v;mixApply();update();};
-function compat(){const ready=dna.every(([k])=>available.has(k));const cinematic=director.every(([k])=>available.has(k));for(const k of extended){$(k).disabled=!available.has(k);if(k.startsWith('mix')){$('mute-'+k).disabled=!available.has(k);$('solo-'+k).disabled=!available.has(k);}}$('resetmix').disabled=!mixer.some(([k])=>available.has(k));$('randomdna').disabled=!ready;$('resetdna').disabled=!ready;$('engine').textContent=ready?(isV11()?'ENGINE · V0.11':isV10()?'ENGINE · V0.10':isV9()?'ENGINE · V0.9':isV8()?'ENGINE · V0.8':isV7()?'ENGINE · V0.7':isV6()?'ENGINE · V0.6':isV5()?'ENGINE · V0.5':'ENGINE · V0.4'):cinematic?'ENGINE · V0.3.1':'ENGINE · LEGACY';$('studioMode').disabled=!isV8();$('transitionMode').disabled=!isV10();$('transitionPanel').hidden=!isV10();$('orchestraPanel').hidden=!isV11();for(const [k] of orchestraMixer){$(k).disabled=!isV11();$('mute-'+k).disabled=!isV11();$('solo-'+k).disabled=!isV11();}$('compat').hidden=ready;$('compat').textContent=ready?'':'The existing engine remains playable. Film DNA controls unlock after the v0.4 RNBO export is installed; the film profile is a preview of the new engine.';}
+function compat(){const ready=dna.every(([k])=>available.has(k));const cinematic=director.every(([k])=>available.has(k));for(const k of extended){$(k).disabled=!available.has(k);if(k.startsWith('mix')){$('mute-'+k).disabled=!available.has(k);$('solo-'+k).disabled=!available.has(k);}}$('resetmix').disabled=!mixer.some(([k])=>available.has(k));$('randomdna').disabled=!ready;$('resetdna').disabled=!ready;$('engine').textContent=ready?(isV12()?'ENGINE · V0.12':isV11()?'ENGINE · V0.11':isV10()?'ENGINE · V0.10':isV9()?'ENGINE · V0.9':isV8()?'ENGINE · V0.8':isV7()?'ENGINE · V0.7':isV6()?'ENGINE · V0.6':isV5()?'ENGINE · V0.5':'ENGINE · V0.4'):cinematic?'ENGINE · V0.3.1':'ENGINE · LEGACY';$('studioMode').disabled=!isV8();$('transitionMode').disabled=!isV10();$('transitionPanel').hidden=!isV10();$('orchestraPanel').hidden=!isV11();for(const [k] of orchestraMixer){$(k).disabled=!isV11();$('mute-'+k).disabled=!isV11();$('solo-'+k).disabled=!isV11();}$('compat').hidden=ready;$('compat').textContent=ready?'':'The existing engine remains playable. Film DNA controls unlock after the v0.4 RNBO export is installed; the film profile is a preview of the new engine.';}
 function loadScript(url){return new Promise((resolve,reject)=>{const t=document.createElement('script');t.src=url;t.onload=resolve;t.onerror=()=>{t.remove();reject(Error('Could not load RNBO runtime.'));};document.head.append(t);});}
 async function getPatch(){if(patcher)return patcher;const res=await fetch('./patch.export.json',{cache:'no-cache'});if(!res.ok)throw Error('RNBO export not available (HTTP '+res.status+').');const p=await res.json();if(!p.desc?.meta?.rnboversion)throw Error('Invalid RNBO export.');available=new Set(p.desc.parameters.map(x=>x.paramId||x.name));const missing=required.filter(k=>!available.has(k));if(missing.length)throw Error('Missing RNBO parameters: '+missing.join(', '));patcher=p;compat();filmProfile();return p;}
 for(const k of extended){$(k).disabled=true;if(k.startsWith('mix')){$('mute-'+k).disabled=true;$('solo-'+k).disabled=true;}}$('resetmix').disabled=true;$('randomdna').disabled=true;$('resetdna').disabled=true;
