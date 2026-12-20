@@ -14,7 +14,8 @@ const sounds=['Harmonic analog','FM','Pulse width','Ring modulation','Rounded ad
 const models=['Analog bass','FM electric piano','Pulse synth','Organ','Plucked strings','Metallic bells','Bowed texture','Brass synth','Mallets','Distorted guitar-style','String machine','Breathy flute-style','Resonant plucked string','Reed-like','Digital stepped synth','Inharmonic metallic'];
 const kits=['808-inspired','909-inspired','Digital gated','Deep electronic'];
 function hasRole(mask,role){return !(role===0&&mask===6||role===1&&[4,7].includes(mask)||role===2&&[2,5].includes(mask)||role===3&&[1,5].includes(mask)||role===4&&[3,4,6].includes(mask));}
-function isV13(){return (patcher?.desc?.meta?.filename||'').includes('v0.13')&&patcher?.desc?.numOutputChannels===32&&available.has('transition');}
+function isV14(){return (patcher?.desc?.meta?.filename||'').includes('v0.14')&&patcher?.desc?.numOutputChannels===32&&available.has('transition');}
+function isV13(){return isV14()||(patcher?.desc?.meta?.filename||'').includes('v0.13')&&patcher?.desc?.numOutputChannels===32&&available.has('transition');}
 function isV12(){return isV13()||((patcher?.desc?.meta?.filename||'').includes('v0.12')&&patcher?.desc?.numOutputChannels===32&&available.has('transition'));}
 function isV11(){return isV12()||((patcher?.desc?.meta?.filename||'').includes('v0.11')&&patcher?.desc?.numOutputChannels===32&&available.has('transition'));}
 function isV10(){return isV11()||((patcher?.desc?.meta?.filename||'').includes('v0.10')&&patcher?.desc?.numOutputChannels===26&&available.has('transition'));}
@@ -104,6 +105,19 @@ if(isV13()){
   $('filmPace').textContent='One chord per bar · IV–V–I final cadence';
   $('filmForm').textContent='Welcome (4) · Main theme (8) · Contrast (8) · Triumphant reprise (8) · Finale (4)';
   $('filmTheme').textContent=hookName+' · opening-title theme returns';
+ }
+ if(isV14()){
+  const cell=['Rising stepwise','Repeated note','Falling stepwise','Rising triad'][hook];
+  if(sc===0||sc===5){
+   const major=sc===5||mode===1||mode===3;
+   $('filmPitch').textContent=keys[key]+(major?' major':' minor');
+   $('filmHarmony').textContent=major?'I–IV–vi–V · I–IV–V–I':'i–iv–VI–V · i–iv–V–i';
+   $('filmPace').textContent='One chord per bar';
+   $('filmMeter').textContent=sc===5||values.organization>.92?'4/4':gene(n,4)>.7?'3/4':'4/4';
+   $('filmForm').textContent='Theme (8) · Contrast (8) · Reprise (8) · Break (4) · Coda (4)';
+   $('filmTheme').textContent=cell+(sc===5?' · major-key reprise':' · eight-bar theme');
+  }
+  if([1,4,7].includes(sc))$('filmTheme').textContent=cell+' · three-note title motif';
  }
 }
 if(modern){$('filmBass').textContent=hasRole(mask,0)?models[bm]:'Absent';$('filmLead').textContent=hasRole(mask,2)?models[lm]:'Absent';$('filmPad').textContent=hasRole(mask,3)?models[cm]:'Absent';}
@@ -215,9 +229,9 @@ const s=document.createElement('div');s.innerHTML='<label for="seed">Film seed</
  }
 };$('randomdna').onclick=()=>{for(const [k] of dna)set(k,Math.round(Math.random()*100)/100);};$('resetdna').onclick=()=>{for(const [k,,v] of dna)set(k,v);};
 $('resetmix').onclick=()=>{muted.clear();solo.clear();for(const [k,,v] of [...mixer,...orchestraMixer])values[k]=v;mixApply();update();};
-function compat(){const ready=dna.every(([k])=>available.has(k));const cinematic=director.every(([k])=>available.has(k));for(const k of extended){$(k).disabled=!available.has(k);if(k.startsWith('mix')){$('mute-'+k).disabled=!available.has(k);$('solo-'+k).disabled=!available.has(k);}}$('resetmix').disabled=!mixer.some(([k])=>available.has(k));$('randomdna').disabled=!ready;$('resetdna').disabled=!ready;$('engine').textContent=ready?(isV13()?'ENGINE · V0.13':isV12()?'ENGINE · V0.12':isV11()?'ENGINE · V0.11':isV10()?'ENGINE · V0.10':isV9()?'ENGINE · V0.9':isV8()?'ENGINE · V0.8':isV7()?'ENGINE · V0.7':isV6()?'ENGINE · V0.6':isV5()?'ENGINE · V0.5':'ENGINE · V0.4'):cinematic?'ENGINE · V0.3.1':'ENGINE · LEGACY';$('studioMode').disabled=!isV8();$('transitionMode').disabled=!isV10();$('transitionPanel').hidden=!isV10();$('orchestraPanel').hidden=!isV11();for(const [k] of orchestraMixer){$(k).disabled=!isV11();$('mute-'+k).disabled=!isV11();$('solo-'+k).disabled=!isV11();}$('compat').hidden=ready;$('compat').textContent=ready?'':'The existing engine remains playable. Film DNA controls unlock after the v0.4 RNBO export is installed; the film profile is a preview of the new engine.';}
+function compat(){const ready=dna.every(([k])=>available.has(k));const cinematic=director.every(([k])=>available.has(k));for(const k of extended){$(k).disabled=!available.has(k);if(k.startsWith('mix')){$('mute-'+k).disabled=!available.has(k);$('solo-'+k).disabled=!available.has(k);}}$('resetmix').disabled=!mixer.some(([k])=>available.has(k));$('randomdna').disabled=!ready;$('resetdna').disabled=!ready;$('engine').textContent=ready?(isV14()?'ENGINE · V0.14':isV13()?'ENGINE · V0.13':isV12()?'ENGINE · V0.12':isV11()?'ENGINE · V0.11':isV10()?'ENGINE · V0.10':isV9()?'ENGINE · V0.9':isV8()?'ENGINE · V0.8':isV7()?'ENGINE · V0.7':isV6()?'ENGINE · V0.6':isV5()?'ENGINE · V0.5':'ENGINE · V0.4'):cinematic?'ENGINE · V0.3.1':'ENGINE · LEGACY';$('studioMode').disabled=!isV8();$('transitionMode').disabled=!isV10();$('transitionPanel').hidden=!isV10();$('orchestraPanel').hidden=!isV11();for(const [k] of orchestraMixer){$(k).disabled=!isV11();$('mute-'+k).disabled=!isV11();$('solo-'+k).disabled=!isV11();}$('compat').hidden=ready;$('compat').textContent=ready?'':'The existing engine remains playable. Film DNA controls unlock after the v0.4 RNBO export is installed; the film profile is a preview of the new engine.';}
 function loadScript(url){return new Promise((resolve,reject)=>{const t=document.createElement('script');t.src=url;t.onload=resolve;t.onerror=()=>{t.remove();reject(Error('Could not load RNBO runtime.'));};document.head.append(t);});}
-async function getPatch(){if(patcher)return patcher;const res=await fetch('./patch.export.json',{cache:'no-cache'});if(!res.ok)throw Error('RNBO export not available (HTTP '+res.status+').');const p=await res.json();if(!p.desc?.meta?.rnboversion)throw Error('Invalid RNBO export.');available=new Set(p.desc.parameters.map(x=>x.paramId||x.name));const missing=required.filter(k=>!available.has(k));if(missing.length)throw Error('Missing RNBO parameters: '+missing.join(', '));patcher=p;compat();filmProfile();return p;}
+async function getPatch(){if(patcher)return patcher;const res=await fetch('./patch.export.json?v=14',{cache:'no-cache'});if(!res.ok)throw Error('RNBO export not available (HTTP '+res.status+').');const p=await res.json();if(!p.desc?.meta?.rnboversion)throw Error('Invalid RNBO export.');available=new Set(p.desc.parameters.map(x=>x.paramId||x.name));const missing=required.filter(k=>!available.has(k));if(missing.length)throw Error('Missing RNBO parameters: '+missing.join(', '));patcher=p;compat();filmProfile();return p;}
 for(const k of extended){$(k).disabled=true;if(k.startsWith('mix')){$('mute-'+k).disabled=true;$('solo-'+k).disabled=true;}}$('resetmix').disabled=true;$('randomdna').disabled=true;$('resetdna').disabled=true;
 getPatch().then(()=>{if(!loading&&!playing)status.textContent='Ready. Start soundtrack to enable audio.';}).catch(err=>{status.textContent=err.message;});
 async function init(){if(device)return;if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();await ctx.resume();const p=await getPatch();if(!window.RNBO)await loadScript('https://cdn.cycling74.com/rnbo/'+encodeURIComponent(p.desc.meta.rnboversion)+'/rnbo.min.js');const next=await window.RNBO.createDevice({context:ctx,patcher:p});device=next;const missing=required.filter(k=>!parameter(k));if(missing.length){device=null;throw Error('Device missing parameters: '+missing.join(', '));}analyser=ctx.createAnalyser();analyser.fftSize=2048;
